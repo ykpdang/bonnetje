@@ -51,6 +51,8 @@ from bonnetje.db.models import AppUser, WebSession
 from bonnetje.login_names import normalize_optional
 
 SESSION_COOKIE = "bonnetje_session"
+# A used session is extended when this long has passed since its last extension.
+RENEW_AFTER = timedelta(days=1)
 DEV_ISSUER = "dev"
 DEV_SUBJECT = "dev"
 DEV_NAME = "Dev user"
@@ -273,9 +275,10 @@ async def use_session(token: str, session_days: int | None) -> tuple[UUID, bool]
     """Look up the user of a session token and renew the session when it is used.
 
     An expired session is deleted and never renewed. A session is renewed to
-    session_days from now at most once a day: when it ends sooner than session_days
-    minus one day from now. The renewal is one conditional update, so parallel requests
-    on one session renew it once between them.
+    session_days from now at most once a day, or once per half of session_days when
+    that is shorter: when more than that has passed since it was last extended. The
+    renewal is one conditional update, so parallel requests on one session renew it once
+    between them.
 
     :param token: The session token from the cookie.
     :param session_days: How many days a session lasts, or None to not renew.
@@ -302,7 +305,8 @@ async def use_session(token: str, session_days: int | None) -> tuple[UUID, bool]
             .where(
                 WebSession.token_hash == token_hash,
                 WebSession.expires_at > now,
-                WebSession.expires_at < now + timedelta(days=session_days - 1),
+                WebSession.expires_at
+                < now + timedelta(days=session_days) - min(RENEW_AFTER, timedelta(days=session_days) / 2),
             )
             .values(expires_at=now + timedelta(days=session_days))
             .returning(WebSession.token_hash)

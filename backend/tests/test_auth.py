@@ -239,6 +239,24 @@ async def test_renewal_uses_the_saved_days(
     assert abs(expires_at - (datetime.now(UTC) + timedelta(days=7))) < timedelta(minutes=1)
 
 
+@pytest.mark.parametrize(("left", "renewed"), [("11 hours", True), ("23 hours", False)])
+async def test_one_day_sessions_renew_after_half_a_day(
+    clear_app_settings: None, api_client: httpx.AsyncClient, owner_url: str, left: str, renewed: bool
+) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await owner_fetch(owner_url, "update instance_setting set session_days = 1")
+    await owner_fetch(
+        owner_url,
+        f"update web_session set expires_at = now() + interval '{left}' where token_hash = $1",
+        token_hash(token),
+    )
+
+    response = await api_client.get("/api/me")
+
+    assert response.status_code == 200
+    assert ("set-cookie" in response.headers) is renewed
+
+
 async def test_expired_session_is_not_renewed(api_client: httpx.AsyncClient, owner_url: str) -> None:
     token = api_client.cookies[SESSION_COOKIE]
     await owner_fetch(
