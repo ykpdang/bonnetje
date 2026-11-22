@@ -4,11 +4,11 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from bonnetje.api.auth import SESSION_COOKIE, session_user
+from bonnetje.api.auth import SESSION_COOKIE, request_settings, set_session_cookie, use_session
 from bonnetje.api.errors import ApiError
 from bonnetje.db.engine import user_session
 from bonnetje.db.models import HouseholdMember
@@ -29,17 +29,25 @@ CSRF_VALUE = "bonnetje"
 SAFE_METHODS = frozenset({"GET", "HEAD"})
 
 
-async def current_user(request: Request) -> UUID:
+async def current_user(request: Request, response: Response) -> UUID:
     """Return the logged-in user from the session cookie.
 
+    Using a session renews it (see use_session); the response then carries the session
+    cookie again, so the browser's copy lasts as long as the session.
+
     :param request: The request.
+    :param response: The response, to renew the session cookie on.
     :return: The user id.
     :raises ApiError: 401 not_authenticated without a valid, unexpired session.
     """
     token = request.cookies.get(SESSION_COOKIE)
-    user_id = await session_user(token) if token else None
-    if user_id is None:
+    settings = await request_settings(request)
+    used = await use_session(token, settings.session_days) if token else None
+    if used is None:
         raise ApiError(401, "not_authenticated", "Not authenticated")
+    user_id, renewed = used
+    if renewed and token:
+        set_session_cookie(response, settings, token)
     return user_id
 
 

@@ -1,6 +1,7 @@
+import asyncio
 import hashlib
 from collections.abc import AsyncIterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
@@ -168,6 +169,90 @@ async def test_session_row_stores_only_hash(api_client: httpx.AsyncClient, owner
     assert timedelta(days=29, hours=23) < rows[0]["left"] <= timedelta(days=30)
     leaked = await owner_fetch(owner_url, "select 1 from web_session where token_hash = $1", token)
     assert leaked == []
+
+
+async def session_expiry(owner_url: str, token: str) -> Any:
+    rows = await owner_fetch(owner_url, "select expires_at from web_session where token_hash = $1", token_hash(token))
+    return rows[0]["expires_at"]
+
+
+async def test_session_renews_when_used_after_a_day(api_client: httpx.AsyncClient, owner_url: str) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await owner_fetch(
+        owner_url,
+        "update web_session set expires_at = now() + interval '10 days' where token_hash = $1",
+        token_hash(token),
+    )
+
+    response = await api_client.get("/api/me")
+
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"]
+    assert f"{SESSION_COOKIE}={token}" in cookie
+    assert "Max-Age=2592000" in cookie
+    assert "HttpOnly" in cookie
+    expires_at = await session_expiry(owner_url, token)
+    assert abs(expires_at - (datetime.now(UTC) + timedelta(days=30))) < timedelta(minutes=1)
+
+
+async def test_session_used_within_a_day_is_not_written(api_client: httpx.AsyncClient, owner_url: str) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    before = await session_expiry(owner_url, token)
+
+    response = await api_client.get("/api/me")
+
+    assert response.status_code == 200
+    assert "set-cookie" not in response.headers
+    assert await session_expiry(owner_url, token) == before
+
+
+async def test_parallel_requests_renew_once(api_client: httpx.AsyncClient, owner_url: str) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await owner_fetch(
+        owner_url,
+        "update web_session set expires_at = now() + interval '10 days' where token_hash = $1",
+        token_hash(token),
+    )
+
+    responses = await asyncio.gather(*(api_client.get("/api/me") for _ in range(8)))
+
+    assert [response.status_code for response in responses] == [200] * 8
+    assert sum("set-cookie" in response.headers for response in responses) == 1
+
+
+async def test_renewal_uses_the_saved_days(
+    clear_app_settings: None, api_client: httpx.AsyncClient, owner_url: str
+) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await owner_fetch(owner_url, "update instance_setting set session_days = 7")
+    await owner_fetch(
+        owner_url,
+        "update web_session set expires_at = now() + interval '3 days' where token_hash = $1",
+        token_hash(token),
+    )
+
+    response = await api_client.get("/api/me")
+
+    assert response.status_code == 200
+    assert "Max-Age=604800" in response.headers["set-cookie"]
+    expires_at = await session_expiry(owner_url, token)
+    assert abs(expires_at - (datetime.now(UTC) + timedelta(days=7))) < timedelta(minutes=1)
+
+
+async def test_expired_session_is_not_renewed(api_client: httpx.AsyncClient, owner_url: str) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await owner_fetch(
+        owner_url,
+        "update web_session set expires_at = now() - interval '1 second' where token_hash = $1",
+        token_hash(token),
+    )
+
+    response = await api_client.get("/api/me")
+
+    assert response.status_code == 401
+    assert "set-cookie" not in response.headers
+    rows = await owner_fetch(owner_url, "select 1 from web_session where token_hash = $1", token_hash(token))
+    assert rows == []
 
 
 async def test_logout_deletes_session(api_client: httpx.AsyncClient, owner_url: str) -> None:

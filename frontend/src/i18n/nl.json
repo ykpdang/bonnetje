@@ -1177,8 +1177,8 @@
           "help": "Zet dit uit als mensen alleen met single sign-on mogen inloggen. Je moet zelf eerst met single sign-on kunnen inloggen."
         },
         "session_days": {
-          "label": "Dagen ingelogd blijven",
-          "help": "Hoe lang een login geldig blijft voordat mensen opnieuw moeten inloggen."
+          "label": "Uitloggen na zoveel dagen zonder gebruik",
+          "help": "Elk bezoek houdt een login actief. Mensen moeten opnieuw inloggen als ze de app zoveel dagen niet hebben gebruikt."
         },
         "notifications_enabled": {
           "label": "Meldingen",

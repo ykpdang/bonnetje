@@ -1177,8 +1177,8 @@
           "help": "Turn this off to let people log in with single sign-on only. You need a single sign-on login yourself first."
         },
         "session_days": {
-          "label": "Days to stay logged in",
-          "help": "How long a login lasts before people must log in again."
+          "label": "Log out after this many days without use",
+          "help": "Every visit keeps a login going. People must log in again after this many days without using the app."
         },
         "notifications_enabled": {
           "label": "Notifications",

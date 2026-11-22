@@ -39,7 +39,7 @@ from authlib.integrations.starlette_client import (  # pyrefly: ignore[untyped-i
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from joserfc.errors import JoseError
-from sqlalchemy import delete, insert, select, text
+from sqlalchemy import delete, insert, select, text, update
 from sqlalchemy.exc import DBAPIError
 
 from bonnetje.api import schemas
@@ -269,13 +269,21 @@ async def create_first_admin(
         raise
 
 
-async def session_user(token: str) -> UUID | None:
-    """Look up the user of a session token. An expired session is deleted.
+async def use_session(token: str, session_days: int | None) -> tuple[UUID, bool] | None:
+    """Look up the user of a session token and renew the session when it is used.
+
+    An expired session is deleted and never renewed. A session is renewed to
+    session_days from now at most once a day: when it ends sooner than session_days
+    minus one day from now. The renewal is one conditional update, so parallel requests
+    on one session renew it once between them.
 
     :param token: The session token from the cookie.
-    :return: The user id, or None when the session is unknown or expired.
+    :param session_days: How many days a session lasts, or None to not renew.
+    :return: The user id and whether this call renewed the session, or None when the
+        session is unknown or expired.
     """
     token_hash = hash_token(token)
+    now = datetime.now(UTC)
     async with system_session() as session:
         row = (
             await session.execute(
@@ -284,10 +292,33 @@ async def session_user(token: str) -> UUID | None:
         ).first()
         if row is None:
             return None
-        if row.expires_at <= datetime.now(UTC):
+        if row.expires_at <= now:
             await session.execute(delete(WebSession).where(WebSession.token_hash == token_hash))
             return None
-        return row.user_id
+        if session_days is None:
+            return row.user_id, False
+        renewed = await session.execute(
+            update(WebSession)
+            .where(
+                WebSession.token_hash == token_hash,
+                WebSession.expires_at > now,
+                WebSession.expires_at < now + timedelta(days=session_days - 1),
+            )
+            .values(expires_at=now + timedelta(days=session_days))
+            .returning(WebSession.token_hash)
+        )
+        return row.user_id, renewed.first() is not None
+
+
+async def session_user(token: str) -> UUID | None:
+    """Look up the user of a session token, without renewing it. An expired session is
+    deleted.
+
+    :param token: The session token from the cookie.
+    :return: The user id, or None when the session is unknown or expired.
+    """
+    used = await use_session(token, None)
+    return None if used is None else used[0]
 
 
 async def end_session(token: str) -> None:

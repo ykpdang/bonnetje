@@ -52,7 +52,7 @@ People can log in with a local account (username or email, and a password), thro
 | `BONNETJE_OIDC_CLIENT_ID` | none | Client id registered with the provider. |
 | `BONNETJE_OIDC_CLIENT_SECRET` | none | Client secret registered with the provider. Secret. |
 | `BONNETJE_OIDC_PROVIDER_NAME` | first part of the issuer's host name | Name on the login button, for example `authentik`. |
-| `BONNETJE_SESSION_DAYS` | `30` | Days a login lasts, 1 to 365. Admin page. |
+| `BONNETJE_SESSION_DAYS` | `30` | Days without use after which a login ends, 1 to 365. Using the app renews a login once a day. Admin page. |
 | `BONNETJE_SETUP_TOKEN` | made at first start | Token that creates the first admin, at least 24 characters. Without it, the api makes a random one while no user exists and prints it once in its log. Secret. |
 | `BONNETJE_AUTH_MODE` | `normal` | `normal` offers local accounts and OIDC. `dev` logs anyone in without a password and only runs on localhost. `oidc` is read as `normal`. |
 | `BONNETJE_DEV_ALLOWED_HOSTS` | empty | Comma-separated host names that dev mode answers besides localhost, to reach a dev instance from another device over a VPN you trust. Everyone who can reach those names is logged in without a password. In Compose, also set `BONNETJE_BIND` so the port is reachable. |
