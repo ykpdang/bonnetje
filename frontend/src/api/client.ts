@@ -1,3 +1,5 @@
+import { checkUser, ME_PATH, recall, remember } from "./storedAnswers";
+
 /** Error raised for any non-2xx API response. */
 export class ApiError extends Error {
   constructor(
@@ -71,6 +73,11 @@ async function goToLogin() {
   window.location.assign(await loginTarget(pathname + search));
 }
 
+/** Whether a response carries JSON. */
+function isJson(res: Response): boolean {
+  return /^application\/json\b/i.test(res.headers.get("Content-Type") ?? "");
+}
+
 /**
  * Send an API request.
  *
@@ -78,18 +85,26 @@ async function goToLogin() {
  * to log in, returning to the current path afterwards. A 401 from /auth/ (a
  * wrong password) is only raised.
  *
+ * The JSON answers of GET requests to /api/ are stored on the device. When such
+ * a request cannot reach the server, the stored answer of the same address is
+ * returned instead, if there is one.
+ *
  * :return: the parsed JSON body, or undefined for an empty response.
  * :raises ApiError: for any non-2xx status.
+ * :raises TypeError: when the server cannot be reached and nothing is stored.
  */
-export async function request<T>(
-  method: string,
-  path: string,
-  opts: RequestOptions = {},
-): Promise<T> {
+export function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
+  const answer = send<T>(method, path, opts);
+  if (method === "GET" && path === ME_PATH) checkUser(answer);
+  return answer;
+}
+
+async function send<T>(method: string, path: string, opts: RequestOptions): Promise<T> {
   let url = path;
   if (opts.params) {
     url += "?" + new URLSearchParams(opts.params).toString();
   }
+  const storable = method === "GET" && path.startsWith("/api/");
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["X-Requested-With"] = "bonnetje";
   let body: BodyInit | undefined;
@@ -100,7 +115,14 @@ export async function request<T>(
     body = opts.form;
   }
 
-  const res = await fetch(url, { method, headers, body, credentials: "same-origin" });
+  let res: Response;
+  try {
+    res = await fetch(url, { method, headers, body, credentials: "same-origin" });
+  } catch (error) {
+    const stored = storable ? await recall(url) : undefined;
+    if (stored) return stored.body as T;
+    throw error;
+  }
 
   if (res.status === 401 && !path.startsWith("/auth/")) {
     await goToLogin();
@@ -122,5 +144,7 @@ export async function request<T>(
   }
   if (res.status === 204) return undefined as T;
   const text = await res.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  const data = text ? JSON.parse(text) : undefined;
+  if (storable && text && isJson(res)) remember(url, data);
+  return data as T;
 }

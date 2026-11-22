@@ -4,7 +4,8 @@
   },
   "startupError": "Er ging iets mis bij het starten van de app. Laad de pagina opnieuw om het nog eens te proberen.",
   "offline": {
-    "message": "Je bent offline"
+    "message": "Je bent offline",
+    "storedData": "Je bent offline. Je ziet de gegevens van {time}."
   },
   "nav": {
     "main": "Hoofdmenu",

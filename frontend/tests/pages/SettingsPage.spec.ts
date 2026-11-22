@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { http, HttpResponse } from "msw";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { settled } from "../network";
+import { apiConnection, settled } from "../network";
+import { request } from "../../src/api/client";
 import { server } from "../../src/mocks/node";
 import { fixtures } from "../../src/mocks/fixtures";
 import { i18n } from "../../src/i18n";
@@ -294,5 +295,19 @@ describe("SettingsPage", () => {
     await wrapper.find('[data-test="logout"]').trigger("click");
     await settled();
     expect(replace).toHaveBeenCalledWith("/bye");
+  });
+
+  it("deletes the data stored for use without a connection on logout", async () => {
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, replace: vi.fn() } as Location);
+    server.use(http.post("/auth/logout", () => HttpResponse.json({ redirect: "/bye" })));
+    const connection = apiConnection();
+    const wrapper = await mountPage();
+    connection.down = true;
+    await expect(request("GET", "/api/me")).resolves.toBeDefined();
+    connection.down = false;
+    await wrapper.find('[data-test="logout"]').trigger("click");
+    await settled();
+    connection.down = true;
+    await expect(request("GET", "/api/me")).rejects.toThrow(TypeError);
   });
 });

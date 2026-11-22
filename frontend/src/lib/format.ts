@@ -163,6 +163,11 @@ export function formatWeekdayName(weekday: number): string {
   return dateFormat("weekdayName", { weekday: "long" }).format(parseDay(`2025-01-${String(6 + weekday).padStart(2, "0")}`));
 }
 
+/** The time of day of a timestamp, for example "14:32". */
+export function formatTime(iso: string): string {
+  return dateFormat("time", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+}
+
 /** A date with a time, for example "17 Nov 2026, 10:00". */
 export function formatDateTime(iso: string): string {
   return dateFormat("dateTime", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));

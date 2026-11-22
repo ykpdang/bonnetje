@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { http, HttpResponse } from "msw";
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from "vue-router";
-import { settled } from "../network";
+import { apiConnection, settled } from "../network";
+import { request } from "../../src/api/client";
 import { server } from "../../src/mocks/node";
 import { i18n } from "../../src/i18n";
 import { routes } from "../../src/router";
@@ -245,6 +246,21 @@ describe("AppShell", () => {
       document.body.querySelector<HTMLElement>('[data-test="account-menu"] [data-test="menu-logout"]')!.click();
       await settled();
       expect(replace).toHaveBeenCalledWith("/bye");
+    });
+
+    it("deletes the data stored for use without a connection", async () => {
+      vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, replace: vi.fn() } as Location);
+      server.use(http.post("/auth/logout", () => HttpResponse.json({ redirect: "/bye" })));
+      const user = await mountAt("/", false, true);
+      const connection = apiConnection();
+      await open(user, "account-button");
+      connection.down = true;
+      await expect(request("GET", "/api/me")).resolves.toMatchObject({ id: "u" });
+      connection.down = false;
+      document.body.querySelector<HTMLElement>('[data-test="account-menu"] [data-test="menu-logout"]')!.click();
+      await settled();
+      connection.down = true;
+      await expect(request("GET", "/api/me")).rejects.toThrow(TypeError);
     });
 
     it("says so when it fails, and keeps the menu open", async () => {

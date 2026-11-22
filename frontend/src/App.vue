@@ -5,11 +5,11 @@ import { useRoute, useRouter } from "vue-router";
 import AppShell from "./components/AppShell.vue";
 import AuthLayout from "./components/AuthLayout.vue";
 import Banner from "./components/Banner.vue";
-import { useOnline } from "./composables/useOnline";
+import { useOfflineNotice } from "./composables/useOnline";
 import { useScopeNotice } from "./composables/useScope";
 
 const { t } = useI18n();
-const online = useOnline();
+const offlineNotice = useOfflineNotice();
 const route = useRoute();
 const router = useRouter();
 const { scopeWasReset, dismiss } = useScopeNotice();
@@ -31,11 +31,11 @@ watch(() => route.path, dismiss);
 <template>
   <template v-if="ready">
     <AuthLayout v-if="bare">
-      <Banner v-if="!online" tone="warning" class="mb-lg">{{ t("offline.message") }}</Banner>
+      <Banner v-if="offlineNotice" tone="warning" class="mb-lg">{{ offlineNotice }}</Banner>
       <RouterView />
     </AuthLayout>
     <AppShell v-else>
-      <Banner v-if="!online" tone="warning" class="mb-lg">{{ t("offline.message") }}</Banner>
+      <Banner v-if="offlineNotice" tone="warning" class="mb-lg">{{ offlineNotice }}</Banner>
       <Banner v-if="scopeWasReset" tone="info" class="mb-lg" data-test="scope-reset">
         {{ t("scope.reset") }}
       </Banner>

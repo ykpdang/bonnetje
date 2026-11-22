@@ -5,6 +5,7 @@ import { fixtures } from "../src/mocks/fixtures";
 import { handlers, makeDb } from "../src/mocks/handlers";
 import { server } from "../src/mocks/node";
 import { i18n } from "../src/i18n";
+import { forgetStoredAnswers } from "../src/api/storedAnswers";
 import { clearMe } from "../src/composables/useMe";
 import { clearScopeNotice } from "../src/composables/useScope";
 import { helpOpen, searchOpen } from "../src/composables/useShortcuts";
@@ -39,11 +40,12 @@ beforeEach(() => {
     server.use(http.all("*", () => delay(RESPONSE_DELAY_MS).then(() => undefined)));
   }
 });
-afterEach(() => {
+afterEach(async () => {
   server.resetHandlers();
   forgetRequests();
   if (hasDom) stopToday();
   clearMe();
+  await forgetStoredAnswers();
   clearScopeNotice();
   searchOpen.value = false;
   helpOpen.value = false;

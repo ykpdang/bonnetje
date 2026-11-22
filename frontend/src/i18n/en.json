@@ -4,7 +4,8 @@
   },
   "startupError": "Something went wrong while starting the app. Reload the page to try again.",
   "offline": {
-    "message": "You're offline"
+    "message": "You're offline",
+    "storedData": "You're offline. Showing data from {time}."
   },
   "nav": {
     "main": "Main navigation",

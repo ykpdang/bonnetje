@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "../../src/mocks/node";
 import { ApiError, request, safeNext } from "../../src/api/client";
+import { forgetStoredAnswers, storedSince } from "../../src/api/storedAnswers";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -143,5 +144,120 @@ describe("request", () => {
     await request("GET", "/api/lines", { params: { scope: "household:1", from: "2026-01-01" } });
     expect(new URL(url).searchParams.get("scope")).toBe("household:1");
     expect(new URL(url).searchParams.get("from")).toBe("2026-01-01");
+  });
+});
+
+describe("request without a connection", () => {
+  const me = (id: string) => () => HttpResponse.json({ id, display_name: id });
+  const noConnection = () => HttpResponse.error();
+
+  it("answers a GET with the last stored answer of the same user and address", async () => {
+    server.use(
+      http.get("/api/me", me("a")),
+      http.get("/api/lines", ({ request }) => HttpResponse.json([new URL(request.url).searchParams.get("from")])),
+    );
+    await request("GET", "/api/me");
+    await request("GET", "/api/lines", { params: { from: "2026-01-01" } });
+    server.use(http.get("/api/*", noConnection));
+    await expect(request("GET", "/api/lines", { params: { from: "2026-01-01" } })).resolves.toEqual(["2026-01-01"]);
+    await expect(request("GET", "/api/me")).resolves.toEqual({ id: "a", display_name: "a" });
+  });
+
+  it("fails as before when nothing is stored for the address", async () => {
+    server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json([])));
+    await request("GET", "/api/me");
+    await request("GET", "/api/lines", { params: { from: "2026-01-01" } });
+    server.use(http.get("/api/*", noConnection));
+    await expect(request("GET", "/api/lines", { params: { from: "2026-02-01" } })).rejects.toThrow(TypeError);
+  });
+
+  it("never stores or replays a change", async () => {
+    server.use(http.get("/api/me", me("a")), http.patch("/api/groups/g", () => HttpResponse.json({ id: "g" })));
+    await request("GET", "/api/me");
+    await request("PATCH", "/api/groups/g", { json: { name: "x" } });
+    server.use(http.all("/api/*", noConnection));
+    await expect(request("PATCH", "/api/groups/g", { json: { name: "x" } })).rejects.toThrow(TypeError);
+    await expect(request("GET", "/api/groups/g")).rejects.toThrow(TypeError);
+  });
+
+  it("never stores answers that are not JSON", async () => {
+    server.use(
+      http.get("/api/me", me("a")),
+      http.get("/api/export.csv", () => new HttpResponse("a,b", { headers: { "Content-Type": "text/csv" } })),
+    );
+    await request("GET", "/api/me");
+    await request("GET", "/api/export.csv").catch(() => undefined);
+    server.use(http.get("/api/*", noConnection));
+    await expect(request("GET", "/api/export.csv")).rejects.toThrow(TypeError);
+  });
+
+  it("never replaces a 401 with a stored answer", async () => {
+    server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json([1])));
+    await request("GET", "/api/me");
+    await request("GET", "/api/lines");
+    window.history.replaceState(null, "", "/receipts");
+    const assign = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign } as Location);
+    server.use(
+      http.get("/api/lines", () => HttpResponse.json({ detail: "not_authenticated" }, { status: 401 })),
+      http.get("/auth/config", () => HttpResponse.json({ methods: ["local"], setup_required: false })),
+    );
+    const err = (await request("GET", "/api/lines").catch((e: unknown) => e)) as ApiError;
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(401);
+    expect(assign).toHaveBeenCalledWith("/login?next=%2Freceipts");
+  });
+
+  it("deletes everything stored when /api/me names another user, before any stored answer is used", async () => {
+    server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json(["of a"])));
+    await request("GET", "/api/me");
+    await request("GET", "/api/lines");
+    // User b's /api/me answers after the request for lines has failed.
+    let answerMe = () => {};
+    const meHeld = new Promise<void>((resolve) => (answerMe = resolve));
+    server.use(
+      http.get("/api/me", async () => {
+        await meHeld;
+        return HttpResponse.json({ id: "b", display_name: "b" });
+      }),
+      http.get("/api/lines", noConnection),
+    );
+    const meOfB = request("GET", "/api/me");
+    const lines = request("GET", "/api/lines").then(
+      (body) => ({ body }),
+      (error: unknown) => ({ error }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    answerMe();
+    await expect(meOfB).resolves.toEqual({ id: "b", display_name: "b" });
+    expect(await lines).toEqual({ error: expect.any(TypeError) });
+    server.use(http.get("/api/me", noConnection));
+    await expect(request("GET", "/api/me")).resolves.toEqual({ id: "b", display_name: "b" });
+  });
+
+  it("forgets everything stored on request", async () => {
+    server.use(http.get("/api/me", me("a")));
+    await request("GET", "/api/me");
+    await forgetStoredAnswers();
+    server.use(http.get("/api/me", noConnection));
+    await expect(request("GET", "/api/me")).rejects.toThrow(TypeError);
+  });
+
+  it("tells when the oldest stored answer in use arrived, until a fresh answer arrives", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-23T10:00:00Z"));
+    server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json([])));
+    await request("GET", "/api/me");
+    vi.setSystemTime(new Date("2026-11-23T11:00:00Z"));
+    await request("GET", "/api/lines");
+    expect(storedSince.value).toBeNull();
+    server.use(http.get("/api/*", noConnection));
+    await request("GET", "/api/lines");
+    expect(storedSince.value).toBe(Date.parse("2026-11-23T11:00:00Z"));
+    await request("GET", "/api/me");
+    expect(storedSince.value).toBe(Date.parse("2026-11-23T10:00:00Z"));
+    server.use(http.get("/api/lines", () => HttpResponse.json([])));
+    await request("GET", "/api/lines");
+    expect(storedSince.value).toBeNull();
   });
 });

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
+import { http, HttpResponse } from "msw";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { settled } from "./network";
+import { request } from "../src/api/client";
 import { server } from "../src/mocks/node";
 import { fixtures } from "../src/mocks/fixtures";
 import { handlers, makeDb } from "../src/mocks/handlers";
@@ -49,5 +51,19 @@ describe("App", () => {
   it("shows other pages in the app shell", async () => {
     const wrapper = await mountAt("/settings");
     expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(true);
+  });
+
+  it("starts without a connection with the stored user, without sending the browser to log in", async () => {
+    const me = { id: "u", email: null, display_name: "Stored Dana", username: null, is_admin: false, households: [] };
+    server.use(http.get("/api/me", () => HttpResponse.json(me)));
+    await request("GET", "/api/me");
+    server.use(http.all("*", () => HttpResponse.error()));
+    const assign = vi.fn();
+    const replace = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, pathname: "/", assign, replace } as Location);
+    const wrapper = await mountAt("/");
+    expect(wrapper.find('[data-test="account-button"]').text()).toContain("Stored Dana");
+    expect(assign).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
+import { http, HttpResponse } from "msw";
 import { createMemoryHistory, createRouter } from "vue-router";
+import { settled } from "./network";
+import { request } from "../src/api/client";
+import { server } from "../src/mocks/node";
 import { i18n } from "../src/i18n";
 import { routes } from "../src/router";
 import App from "../src/App.vue";
@@ -63,5 +67,32 @@ describe("pwa", () => {
     await flushPromises();
     expect(wrapper.text()).not.toContain("You're offline");
     wrapper.unmount();
+  });
+
+  describe("offline banner with stored data", () => {
+    /** Store /api/me at `storedAt`, then open the settings at `now` without a connection. */
+    async function openOfflineAt(storedAt: string, now: string) {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(storedAt));
+      await request("GET", "/api/me");
+      vi.setSystemTime(new Date(now));
+      server.use(http.get("/api/*", () => HttpResponse.error()));
+      const router = createRouter({ history: createMemoryHistory(), routes });
+      router.push("/settings");
+      await router.isReady();
+      const wrapper = mount(App, { global: { plugins: [router, i18n], stubs: { EChart: true } } });
+      await settled();
+      return wrapper;
+    }
+
+    it("tells the time of the stored data from today", async () => {
+      const wrapper = await openOfflineAt("2026-11-23T13:32:00Z", "2026-11-23T15:00:00Z");
+      expect(wrapper.text()).toContain("You're offline. Showing data from 14:32.");
+    });
+
+    it("adds the date when the stored data is from another day", async () => {
+      const wrapper = await openOfflineAt("2026-11-21T13:32:00Z", "2026-11-23T15:00:00Z");
+      expect(wrapper.text()).toContain("You're offline. Showing data from Sat 21 Nov, 14:32.");
+    });
   });
 });

@@ -3,6 +3,7 @@ import { ref } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { logout } from "../api/endpoints";
+import { forgetStoredAnswers } from "../api/storedAnswers";
 
 /**
  * The rows of the personal menu: the pages that have no tab, then Log out.
@@ -22,6 +23,7 @@ async function logOut() {
   failed.value = false;
   try {
     const { redirect } = await logout();
+    await forgetStoredAnswers();
     // Replace, so Back does not return to a page with the account's data.
     window.location.replace(redirect);
   } catch {

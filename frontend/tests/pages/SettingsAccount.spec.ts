@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { http, HttpResponse } from "msw";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { settled } from "../network";
+import { apiConnection, settled } from "../network";
+import { request } from "../../src/api/client";
 import { server } from "../../src/mocks/node";
 import { fixtures, USER_A, USER_B } from "../../src/mocks/fixtures";
 import { handlers, makeDb } from "../../src/mocks/handlers";
@@ -340,6 +341,24 @@ describe("your data", () => {
     await settled();
     expect(assign).toHaveBeenCalledWith("/login");
     expect(db.users.some((u) => u.id === USER_A)).toBe(false);
+  });
+
+  it("deletes the data stored for use without a connection with the account", async () => {
+    serve();
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign: vi.fn() } as Location);
+    const connection = apiConnection();
+    const wrapper = await mountPage();
+    connection.down = true;
+    await expect(request("GET", "/api/me")).resolves.toBeDefined();
+    connection.down = false;
+    await wrapper.find('[data-test="delete-account"]').trigger("click");
+    await settled();
+    type('[data-test="delete-confirm"]', "anna@example.com");
+    await settled();
+    (find('[data-test="confirm-delete"]') as HTMLButtonElement).click();
+    await settled();
+    connection.down = true;
+    await expect(request("GET", "/api/me")).rejects.toThrow(TypeError);
   });
 
   it("uses the display name without an email", async () => {

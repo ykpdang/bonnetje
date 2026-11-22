@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { ACCOUNT_EXPORT_URL, deleteAccount } from "../../api/endpoints";
+import { forgetStoredAnswers } from "../../api/storedAnswers";
 import { useMe } from "../../composables/useMe";
 import { errorText } from "../../lib/apiErrors";
 import AppButton from "../AppButton.vue";
@@ -54,6 +55,7 @@ async function confirmDelete() {
   busy.value = true;
   try {
     await deleteAccount(typed.value.trim());
+    await forgetStoredAnswers();
     window.location.assign("/login");
   } catch (e) {
     error.value = errorText(e);

@@ -1,5 +1,18 @@
 import { flushPromises } from "@vue/test-utils";
+import { http, HttpResponse } from "msw";
 import { server } from "../src/mocks/node";
+
+/**
+ * Make GET requests to /api/ fail as without a connection while `down` is
+ * true. Handlers added after this one come first, so add it last.
+ *
+ * :return: the switch, with `down` false.
+ */
+export function apiConnection() {
+  const connection = { down: false };
+  server.use(http.get("/api/*", () => (connection.down ? HttpResponse.error() : undefined)));
+  return connection;
+}
 
 /**
  * Requests that MSW has seen start and not yet finish. A response takes a

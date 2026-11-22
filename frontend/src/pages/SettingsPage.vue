@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ApiError } from "../api/client";
 import { linkAhAccount, logout, syncNow, unlinkAhAccount } from "../api/endpoints";
+import { forgetStoredAnswers } from "../api/storedAnswers";
 import type { AhAccount, Platform } from "../api/types";
 import AppButton from "../components/AppButton.vue";
 import AppDialog from "../components/AppDialog.vue";
@@ -99,6 +100,7 @@ async function logOut() {
   actionError.value = null;
   try {
     const { redirect } = await logout();
+    await forgetStoredAnswers();
     // Replace, so Back does not return to this page with the account's data.
     window.location.replace(redirect);
   } catch {
