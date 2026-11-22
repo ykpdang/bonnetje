@@ -210,8 +210,7 @@ def detect_spending(inp: AnalyticsInput) -> list[Scored]:
         usual > 0
         and total >= usual * config.SPEND_MIN_RATIO[period.kind]
         and extra >= config.SPEND_MIN_CENTS[period.kind]
-        and extra / max(_MAD_SCALE * _mad(totals, usual), config.SPEND_MAD_FLOOR * usual)
-        >= config.SPEND_ROBUST_Z
+        and extra / max(_MAD_SCALE * _mad(totals, usual), config.SPEND_MAD_FLOOR * usual) >= config.SPEND_ROBUST_Z
     ):
         for key, spend in groups.items():
             group_extra = spend.current - median(spend.past)
@@ -225,10 +224,7 @@ def detect_spending(inp: AnalyticsInput) -> list[Scored]:
         spend_up = schemas.SpendUp(
             total_cents=total,
             usual_cents=_round(usual),
-            drivers=[
-                schemas.SpendDriver(group=groups[key].group, extra_cents=_round(cents))
-                for cents, key in drivers
-            ],
+            drivers=[schemas.SpendDriver(group=groups[key].group, extra_cents=_round(cents)) for cents, key in drivers],
             last_year_cents=same_last_year,
         )
         scored.append((extra, spend_up))
@@ -251,16 +247,11 @@ def detect_spending(inp: AnalyticsInput) -> list[Scored]:
         spread = max(_MAD_SCALE * _mad(spend.past, group_usual), mad_floor)
         if rise / spread < config.SPIKE_ROBUST_Z:
             continue
-        if (
-            last_year is not None
-            and spend.current <= config.SPIKE_LAST_YEAR_RATIO * spend.past[last_year]
-        ):
+        if last_year is not None and spend.current <= config.SPIKE_LAST_YEAR_RATIO * spend.past[last_year]:
             continue
         top = None
         if spend.products:
-            webshop_id, (title, cents) = min(
-                spend.products.items(), key=lambda item: (-item[1][1], item[0])
-            )
+            webshop_id, (title, cents) = min(spend.products.items(), key=lambda item: (-item[1][1], item[0]))
             if cents >= config.SPIKE_TOP_PRODUCT_SHARE * rise:
                 top = schemas.TopProduct(webshop_id=webshop_id, title=title, cents=cents)
         tag = None
@@ -387,20 +378,15 @@ def detect_price_rises(inp: AnalyticsInput) -> list[Scored]:
             continue
         last_year = day - timedelta(days=365)
         if any(
-            abs((p.day - last_year).days) <= config.PRICE_SEASON_DAYS
-            and p.cents * config.PRICE_SEASON_RATIO >= now
+            abs((p.day - last_year).days) <= config.PRICE_SEASON_DAYS and p.cents * config.PRICE_SEASON_RATIO >= now
             for p in points
         ):
             continue
-        yearly = Decimal(str(now - usual)) * sum(
-            (_units(p.line, basis) for p in earlier), Decimal(0)
-        )
+        yearly = Decimal(str(now - usual)) * sum((_units(p.line, basis) for p in earlier), Decimal(0))
         if yearly < config.PRICE_MIN_YEARLY_CENTS:
             continue
         before_size = base[-1].line.sales_unit_size
-        resized = latest.weight_amount is None and _sizes_differ(
-            before_size, latest.sales_unit_size
-        )
+        resized = latest.weight_amount is None and _sizes_differ(before_size, latest.sales_unit_size)
         if any(p.day < earliest for p in points):
             months = _MONTHS_PER_YEAR
         else:
@@ -509,9 +495,7 @@ def _lapses_of(product: _Product, first_purchase: date) -> Iterator[_Lapse]:
             continue
         a_year_ago = due - timedelta(days=365)
         season = timedelta(days=config.SEASON_DAYS)
-        if first_purchase <= a_year_ago - season and not any(
-            abs(d - a_year_ago) <= season for d in days
-        ):
+        if first_purchase <= a_year_ago - season and not any(abs(d - a_year_ago) <= season for d in days):
             continue
         yield _Lapse(product, last, due, usual)
 
@@ -660,9 +644,7 @@ def detect_lapses(inp: AnalyticsInput) -> list[Scored]:
             score = abs(monthly) * days / 30
         else:
             window_from = lapse.last - timedelta(days=config.STAPLE_WINDOW_DAYS)
-            spent = sum(
-                line.net_cents for d, line in product.lines if window_from <= d <= lapse.last
-            )
+            spent = sum(line.net_cents for d, line in product.lines if window_from <= d <= lapse.last)
             score = spent / config.STAPLE_WINDOW_DAYS * days
             finding = schemas.StapleLapsed(
                 webshop_id=product.webshop_id,

@@ -167,20 +167,14 @@ def test_csv_formula_cells_are_neutralised(start: str) -> None:
 
 
 async def test_csv_content_disposition(api_client: httpx.AsyncClient) -> None:
-    response = await api_client.get(
-        "/api/export.csv", params={"scope": "me", "from": "2026-11-01", "to": "2026-11-30"}
-    )
+    response = await api_client.get("/api/export.csv", params={"scope": "me", "from": "2026-11-01", "to": "2026-11-30"})
     assert response.status_code == 200
-    assert response.headers["content-disposition"] == (
-        'attachment; filename="bonnetje-2026-11-01-2026-11-30.csv"'
-    )
+    assert response.headers["content-disposition"] == ('attachment; filename="bonnetje-2026-11-01-2026-11-30.csv"')
     assert response.headers["content-type"] == "text/csv; charset=utf-8"
     assert response.content.startswith("\ufeff".encode())
 
 
-async def test_export_me_has_no_member(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_export_me_has_no_member(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     hq_id, _ = await _product(owner, _path())
     receipt_id = await _receipt(owner, user_id, datetime(2026, 11, 21, 12, tzinfo=UTC))
@@ -200,9 +194,7 @@ async def test_export_me_has_no_member(
     assert cells["net_amount"] == "27.32"
 
 
-async def test_export_household_names_members(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_export_household_names_members(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     viewer = await make_api_client("Viewer")
     buyer = await make_api_client("Buyer")
     viewer_id, buyer_id = await _user_id(viewer), await _user_id(buyer)
@@ -211,9 +203,7 @@ async def test_export_household_names_members(
     receipt_id = await _receipt(owner, buyer_id, datetime(2026, 11, 21, 9, tzinfo=UTC))
     await _line(owner, receipt_id, buyer_id, hq_id)
 
-    response = await viewer.get(
-        "/api/export.csv", params={"scope": f"household:{household_id}", **PARAMS}
-    )
+    response = await viewer.get("/api/export.csv", params={"scope": f"household:{household_id}", **PARAMS})
     [header, row] = _rows(response.content.decode("utf-8-sig"))
     cells = dict(zip(header, row, strict=True))
     assert cells["member"] == "Buyer"
@@ -221,7 +211,5 @@ async def test_export_household_names_members(
 
 
 async def test_export_unknown_household_is_404(api_client: httpx.AsyncClient) -> None:
-    response = await api_client.get(
-        "/api/export.csv", params={"scope": f"household:{uuid4()}", **PARAMS}
-    )
+    response = await api_client.get("/api/export.csv", params={"scope": f"household:{uuid4()}", **PARAMS})
     assert response.status_code == 404

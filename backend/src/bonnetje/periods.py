@@ -40,9 +40,7 @@ def period_for(kind: PeriodKind, day: date) -> Period:
         return Period(kind, start, start + timedelta(days=6))
     if kind == "month":
         start = day.replace(day=1)
-        following = (
-            date(day.year + 1, 1, 1) if day.month == 12 else start.replace(month=day.month + 1)
-        )
+        following = date(day.year + 1, 1, 1) if day.month == 12 else start.replace(month=day.month + 1)
         return Period(kind, start, following - timedelta(days=1))
     return Period(kind, date(day.year, 1, 1), date(day.year, 12, 31))
 

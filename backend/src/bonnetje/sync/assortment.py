@@ -106,23 +106,16 @@ async def due(store_id: int, now: datetime, limit: int) -> list[int]:
     :return: Their webshop ids.
     """
     async with system_session() as session:
-        rows = await session.scalars(
-            _DUE, {"store": store_id, "stale": now - REFRESH, "limit": limit}
-        )
+        rows = await session.scalars(_DUE, {"store": store_id, "stale": now - REFRESH, "limit": limit})
         return list(rows)
 
 
-async def _store(
-    store_id: int, statuses: dict[int, str | None], failed: Iterable[int], now: datetime
-) -> None:
+async def _store(store_id: int, statuses: dict[int, str | None], failed: Iterable[int], now: datetime) -> None:
     """Write what AH said, and make the failed products due again after RETRY."""
     async with system_session() as session:
         if statuses:
             answered = insert(StoreAssortment).values(
-                [
-                    {"store_id": store_id, "webshop_id": i, "status": s, "checked_at": now}
-                    for i, s in statuses.items()
-                ]
+                [{"store_id": store_id, "webshop_id": i, "status": s, "checked_at": now} for i, s in statuses.items()]
             )
             await session.execute(
                 answered.on_conflict_do_update(
@@ -134,10 +127,7 @@ async def _store(
                 )
             )
         retry_at = now - REFRESH + RETRY
-        rows = [
-            {"store_id": store_id, "webshop_id": i, "status": None, "checked_at": retry_at}
-            for i in failed
-        ]
+        rows = [{"store_id": store_id, "webshop_id": i, "status": None, "checked_at": retry_at} for i in failed]
         if rows:
             refused = insert(StoreAssortment).values(rows)
             await session.execute(

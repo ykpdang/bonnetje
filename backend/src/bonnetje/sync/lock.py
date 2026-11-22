@@ -95,9 +95,7 @@ async def named_lock(name: str, *, wait_seconds: float = 0.0) -> AsyncGenerator[
 
 
 @asynccontextmanager
-async def _advisory_lock(
-    name: str, wait_seconds: float, busy: Callable[[], LockBusy]
-) -> AsyncGenerator[None]:
+async def _advisory_lock(name: str, wait_seconds: float, busy: Callable[[], LockBusy]) -> AsyncGenerator[None]:
     """Hold the advisory lock of a name, raising busy() when it stays taken."""
     key = {"key": name}
     deadline = time.monotonic() + wait_seconds

@@ -113,7 +113,5 @@ async def visible_user_ids(user_id: UUID, session: AsyncSession) -> list[UUID]:
     :return: The caller and everyone who shares a household with them.
     """
     households = select(HouseholdMember.household_id).where(HouseholdMember.user_id == user_id)
-    members = await session.execute(
-        select(HouseholdMember.user_id).where(HouseholdMember.household_id.in_(households))
-    )
+    members = await session.execute(select(HouseholdMember.user_id).where(HouseholdMember.household_id.in_(households)))
     return [user_id, *{member for member in members.scalars() if member != user_id}]

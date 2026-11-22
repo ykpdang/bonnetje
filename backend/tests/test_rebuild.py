@@ -139,9 +139,7 @@ async def receipts_of(user: UUID) -> dict[str, Receipt]:
 async def lines_of(user: UUID, receipt_id: int) -> list[ReceiptLine]:
     async with user_session(user) as s:
         rows = await s.execute(
-            select(ReceiptLine)
-            .where(ReceiptLine.receipt_id == receipt_id)
-            .order_by(ReceiptLine.line_no)
+            select(ReceiptLine).where(ReceiptLine.receipt_id == receipt_id).order_by(ReceiptLine.line_no)
         )
         return list(rows.scalars())
 
@@ -171,9 +169,7 @@ def fake_format(
     monkeypatch.setitem(registry, format_id, module)
 
 
-async def test_rebuild_after_parser_rev_bump(
-    make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_after_parser_rev_bump(make_user: MakeUser, monkeypatch: pytest.MonkeyPatch) -> None:
     user = await make_user("rebuild")
     pairs = recorded(3)
     ids = await store(user, pairs)
@@ -196,9 +192,7 @@ async def test_rebuild_after_parser_rev_bump(
         assert [line.name for line in lines] == [line.name for line in parsed.lines]
         assert all(line.name.endswith("!") for line in lines)
         assert {line.user_id for line in lines} == {user}
-        assert [line.discount_share_cents for line in lines] == allocate_discounts(
-            parsed.lines, parsed.discounts
-        )
+        assert [line.discount_share_cents for line in lines] == allocate_discounts(parsed.lines, parsed.discounts)
         assert row.reconcile_diff_cents == 0
 
 
@@ -208,16 +202,12 @@ async def test_rebuild_skips_current_rows(make_user: MakeUser) -> None:
     assert await rebuild(user) == RebuildStats(0, 0, 0, 0)
 
 
-async def test_rebuild_uses_each_receipts_own_format(
-    make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_uses_each_receipts_own_format(make_user: MakeUser, monkeypatch: pytest.MonkeyPatch) -> None:
     user = await make_user("own-format")
     pairs = recorded(2)
     await store(user, pairs)
 
-    def reject(
-        list_item: dict[str, Any], detail: dict[str, Any]
-    ) -> tuple[ParsedReceipt, list[str]]:
+    def reject(list_item: dict[str, Any], detail: dict[str, Any]) -> tuple[ParsedReceipt, list[str]]:
         raise AHFormatError("receipt.gql.99", "receipt", "v1 shape")
 
     fake_format(monkeypatch, reject)
@@ -231,17 +221,13 @@ async def test_rebuild_uses_each_receipts_own_format(
         assert all(line.name.endswith("!") for line in await lines_of(user, row.id))
 
 
-async def test_rebuild_failure_keeps_receipt(
-    make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_failure_keeps_receipt(make_user: MakeUser, monkeypatch: pytest.MonkeyPatch) -> None:
     user = await make_user("broken")
     [pair] = recorded(1)
     ids = await store(user, [pair])
     before = await lines_of(user, ids[pair[0]["id"]])
 
-    def reject(
-        list_item: dict[str, Any], detail: dict[str, Any]
-    ) -> tuple[ParsedReceipt, list[str]]:
+    def reject(list_item: dict[str, Any], detail: dict[str, Any]) -> tuple[ParsedReceipt, list[str]]:
         raise AHFormatError("receipt.gql.1", "total", "boom")
 
     monkeypatch.setattr(receipt_gql_1, "PARSER_REV", 2)
@@ -262,9 +248,7 @@ def renamed_total(pair: Pair) -> dict[str, Any]:
     return {"list_item": item, "detail": detail}
 
 
-def accept_grand_total(
-    list_item: dict[str, Any], detail: dict[str, Any]
-) -> tuple[ParsedReceipt, list[str]]:
+def accept_grand_total(list_item: dict[str, Any], detail: dict[str, Any]) -> tuple[ParsedReceipt, list[str]]:
     detail = dict(detail)
     if "grandTotal" in detail:
         detail["total"] = detail.pop("grandTotal")
@@ -295,9 +279,7 @@ async def unparsed_of(user: UUID) -> dict[str, AhUnparsed]:
         return {row.ah_id: row for row in rows}
 
 
-async def test_unquarantine_with_new_format(
-    make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_unquarantine_with_new_format(make_user: MakeUser, monkeypatch: pytest.MonkeyPatch) -> None:
     user = await make_user("unquarantine")
     pairs = recorded(3)
     good, bad = pairs[1], pairs[2]
@@ -314,9 +296,7 @@ async def test_unquarantine_with_new_format(
     parsed, _ = receipt_gql_1.parse(*good)
     lines = await lines_of(user, row.id)
     assert [line.hq_id for line in lines] == [line.hq_id for line in parsed.lines]
-    assert [line.discount_share_cents for line in lines] == allocate_discounts(
-        parsed.lines, parsed.discounts
-    )
+    assert [line.discount_share_cents for line in lines] == allocate_discounts(parsed.lines, parsed.discounts)
     rows = await unparsed_of(user)
     assert rows["R0002"].resolved_at is not None
     assert rows["R0003"].resolved_at is None
@@ -347,15 +327,11 @@ async def test_rebuild_products(owner: Owner, monkeypatch: pytest.MonkeyPatch) -
     assert stats.products == 1
     rows = await owner("select title, hq_id, parsed_with from product")
     assert [tuple(row) for row in rows] == [(raw["title"], raw["hqId"], "product.gql.1@2")]
-    links = await owner(
-        "select taxonomy_id from product_taxonomy where webshop_id = $1", webshop_id
-    )
+    links = await owner("select taxonomy_id from product_taxonomy where webshop_id = $1", webshop_id)
     assert [row["taxonomy_id"] for row in links] == [leaf]
 
 
-async def test_rebuild_gql2_product_sets_prices(
-    owner: Owner, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_gql2_product_sets_prices(owner: Owner, monkeypatch: pytest.MonkeyPatch) -> None:
     raw = next(
         raw
         for raw in gql2_products().values()
@@ -389,9 +365,7 @@ async def test_rebuild_gql2_product_sets_prices(
     assert json.loads(price["offer"])["kind"] == "NATIONAL"
 
 
-async def test_rebuild_gql2_receipt_keeps_its_extras(
-    make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_gql2_receipt_keeps_its_extras(make_user: MakeUser, monkeypatch: pytest.MonkeyPatch) -> None:
     user = await make_user("extras")
     item, detail = receipt_pair("R0003", "gql2")
     receipt, _ = parse_checked("receipt.gql.2", item, detail)
@@ -413,9 +387,7 @@ async def test_rebuild_gql2_receipt_keeps_its_extras(
     assert after.extras is not None and after.extras["payments"]
 
 
-async def test_rebuild_product_corrects_open_size(
-    owner: Owner, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_product_corrects_open_size(owner: Owner, monkeypatch: pytest.MonkeyPatch) -> None:
     webshop_id, raw = next(iter(product_fixture().items()))
     raw = {**raw, "salesUnitSize": "500 g"}
     await owner(
@@ -435,8 +407,7 @@ async def test_rebuild_product_corrects_open_size(
     await rebuild()
 
     rows = await owner(
-        "select sales_unit_size, valid_to is null as open from product_size"
-        " where webshop_id = $1 order by valid_from",
+        "select sales_unit_size, valid_to is null as open from product_size where webshop_id = $1 order by valid_from",
         webshop_id,
     )
     assert [tuple(row) for row in rows] == [("400 gram", False), ("500 g", True)]
@@ -448,9 +419,7 @@ async def test_unquarantine_product_with_new_format(
     user = await make_user("product-unquarantine")
     products = list(product_fixture().items())[:2]
     for webshop_id, raw in products:
-        await owner(
-            "insert into hq_product (hq_id, webshop_id) values ($1, $2)", raw["hqId"], webshop_id
-        )
+        await owner("insert into hq_product (hq_id, webshop_id) values ($1, $2)", raw["hqId"], webshop_id)
         renamed = dict(raw)
         renamed["name"] = renamed.pop("title")
         async with user_session(user) as session:
@@ -481,18 +450,14 @@ async def test_unquarantine_product_with_new_format(
     assert (stats.unquarantined, stats.still_failing) == (1, 1)
     (webshop_id, raw), (other_id, _) = products
     rows = await owner("select webshop_id, title, ah_format, parsed_with from product")
-    assert [tuple(row) for row in rows] == [
-        (webshop_id, raw["title"], "product.gql.99", "product.gql.99@1")
-    ]
+    assert [tuple(row) for row in rows] == [(webshop_id, raw["title"], "product.gql.99", "product.gql.99@1")]
     unparsed = await unparsed_of(user)
     assert unparsed[str(webshop_id)].resolved_at is not None
     assert unparsed[str(other_id)].resolved_at is None
     assert unparsed[str(other_id)].field_path == "hqId"
 
 
-async def test_rebuild_keeps_overrides(
-    make_user: MakeUser, owner: Owner, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_keeps_overrides(make_user: MakeUser, owner: Owner, monkeypatch: pytest.MonkeyPatch) -> None:
     user = await make_user("overrides")
     [pair] = recorded(1)
     ids = await store(user, [pair])
@@ -501,14 +466,10 @@ async def test_rebuild_keeps_overrides(
     assert first is not None and second is not None
     await owner("insert into taxonomy (id, name, parent_id) values (9001, 'Top', null)")
     await owner("insert into taxonomy (id, name, parent_id) values (9002, 'Leaf', 9001)")
-    await owner(
-        "insert into product (webshop_id, hq_id, title) values (77001, $1, 'Product')", first
-    )
+    await owner("insert into product (webshop_id, hq_id, title) values (77001, $1, 'Product')", first)
     await owner("insert into hq_product (hq_id, webshop_id) values ($1, 77001)", first)
     await owner("insert into product_taxonomy (webshop_id, taxonomy_id) values (77001, 9002)")
-    [group] = await owner(
-        "insert into category_group (user_id, name) values ($1, 'Mine') returning id", user
-    )
+    [group] = await owner("insert into category_group (user_id, name) values ($1, 'Mine') returning id", user)
     await owner(
         "insert into category_group_member (group_id, user_id, taxonomy_id) values ($1, $2, 9002)",
         group["id"],
@@ -536,9 +497,7 @@ async def test_rebuild_keeps_overrides(
     assert await groups() == before
 
 
-async def test_rebuild_all_users_lists_every_user(
-    make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_rebuild_all_users_lists_every_user(make_user: MakeUser, monkeypatch: pytest.MonkeyPatch) -> None:
     users = [await make_user("one"), await make_user("two")]
     for user in users:
         await store(user, recorded(1))
@@ -547,9 +506,7 @@ async def test_rebuild_all_users_lists_every_user(
     await rebuild()
 
     for user in users:
-        assert {row.parsed_with for row in (await receipts_of(user)).values()} == {
-            "receipt.gql.1@2"
-        }
+        assert {row.parsed_with for row in (await receipts_of(user)).values()} == {"receipt.gql.1@2"}
 
 
 async def test_all_user_ids_only_for_the_app_role(owner: Owner) -> None:
@@ -573,9 +530,7 @@ class FakeAh:
         self.item, self.detail = receipt_pair(recorded_receipt_ids()[0], "gql2")
         self.products = gql2_products()
         self.convert = {
-            hq_id: webshop_id
-            for hq_id, webshop_id in convert_fixture().items()
-            if webshop_id in self.products
+            hq_id: webshop_id for hq_id, webshop_id in convert_fixture().items() if webshop_id in self.products
         }
         self.refresh_count = 0
         router.post(GRAPHQL_URL).mock(side_effect=self._graphql)
@@ -597,9 +552,7 @@ class FakeAh:
         elif "productConvertId" in query:
             data = {
                 f"c{alias}": self.convert.get(int(hq_id), -1)
-                for alias, hq_id in re.findall(
-                    r"c(\d+): productConvertId\(sourceId: (\d+)\)", query
-                )
+                for alias, hq_id in re.findall(r"c(\d+): productConvertId\(sourceId: (\d+)\)", query)
             }
         else:
             data = {
@@ -666,9 +619,7 @@ async def test_check_ah_refuses_while_account_locked(ah: FakeAh, make_user: Make
 
 
 @pytest.mark.parametrize("state", ["queued", "running"])
-async def test_check_ah_refuses_while_job_active(
-    ah: FakeAh, make_user: MakeUser, owner: Owner, state: str
-) -> None:
+async def test_check_ah_refuses_while_job_active(ah: FakeAh, make_user: MakeUser, owner: Owner, state: str) -> None:
     user = await linked_user(make_user, datetime.now(UTC) - timedelta(hours=1))
     await owner("insert into sync_job (user_id, state) values ($1, $2)", user, state)
     with pytest.raises(AccountBusy, match="sync"):
@@ -679,9 +630,7 @@ async def test_check_ah_refuses_while_job_active(
         pass
 
 
-def test_cli_check_ah_busy(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_check_ah_busy(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     async def busy(user_id: UUID, settings: Settings) -> list[str]:
         raise AccountBusy("a sync is queued or running for this user")
 
@@ -690,9 +639,7 @@ def test_cli_check_ah_busy(
     assert "a sync is queued or running" in capsys.readouterr().err
 
 
-def test_cli_check_ah_exit_codes(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_check_ah_exit_codes(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     user = "00000000-0000-0000-0000-000000000001"
     results: list[list[str]] = [[], ["receipt.gql.1: total: Field required"]]
 
@@ -707,14 +654,10 @@ def test_cli_check_ah_exit_codes(
     assert capsys.readouterr().out == "receipt.gql.1: total: Field required\n"
 
 
-def test_cli_rebuild_prints_stats(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_rebuild_prints_stats(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     calls: list[tuple[UUID | None, str | None]] = []
 
-    async def fake_rebuild(
-        user_id: UUID | None = None, *, quarantine_format: str | None = None
-    ) -> RebuildStats:
+    async def fake_rebuild(user_id: UUID | None = None, *, quarantine_format: str | None = None) -> RebuildStats:
         calls.append((user_id, quarantine_format))
         return RebuildStats(receipts=3, products=2, unquarantined=1, still_failing=0)
 

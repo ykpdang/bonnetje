@@ -33,9 +33,7 @@ def _times(value: Any) -> Any:
         return [_times(item) for item in value]
     if isinstance(value, dict):
         return {
-            key: datetime.fromisoformat(item)
-            if key in TIME_KEYS and isinstance(item, str)
-            else _times(item)
+            key: datetime.fromisoformat(item) if key in TIME_KEYS and isinstance(item, str) else _times(item)
             for key, item in value.items()
         }
     return value
@@ -98,9 +96,7 @@ async def test_requires_a_session(api_client: httpx.AsyncClient) -> None:
     assert response.status_code == 401
 
 
-async def test_lists_own_open_unparsed_items_only(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_lists_own_open_unparsed_items_only(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     me, other = await make_api_client("Me"), await make_api_client("Other")
     me_id, other_id = await _user_id(me), await _user_id(other)
     await _household(owner, me_id, other_id)
@@ -220,9 +216,7 @@ async def test_sorts_products_into_uncategorized_and_estimated(
     assert stranger_found["estimated"] == []
 
 
-async def test_an_accepted_estimate_leaves_the_list(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_an_accepted_estimate_leaves_the_list(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me_id = await _user_id(api_client)
     hq_id, webshop_id = await _product(owner, [], "Vega burger")
     path = [(_new_id(), "Vlees, vis, vega"), (_new_id(), "Vegaburgers")]
@@ -236,9 +230,7 @@ async def test_an_accepted_estimate_leaves_the_list(
     assert (await _quality(api_client))["estimated"] == []
 
 
-async def test_lists_own_receipts_that_do_not_add_up(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_lists_own_receipts_that_do_not_add_up(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     me, partner = await make_api_client("Me"), await make_api_client("Partner")
     me_id, partner_id = await _user_id(me), await _user_id(partner)
     await _household(owner, me_id, partner_id)
@@ -247,9 +239,7 @@ async def test_lists_own_receipts_that_do_not_add_up(
     await _receipt(owner, me_id, AT, total=999)
     theirs = await _receipt(owner, partner_id, AT)
     for receipt_id, diff in ((off, 30), (newer, -5), (theirs, 10)):
-        await owner.execute(
-            "update receipt set reconcile_diff_cents = $2 where id = $1", receipt_id, diff
-        )
+        await owner.execute("update receipt set reconcile_diff_cents = $2 where id = $1", receipt_id, diff)
 
     assert (await _quality(me))["unreconciled"] == [
         {
@@ -270,9 +260,7 @@ async def test_lists_own_receipts_that_do_not_add_up(
     assert [r["id"] for r in (await _quality(partner))["unreconciled"]] == [theirs]
 
 
-async def test_splits_the_last_sync_warnings(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_splits_the_last_sync_warnings(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     me, partner = await make_api_client("Me"), await make_api_client("Partner")
     me_id, partner_id = await _user_id(me), await _user_id(partner)
     await _household(owner, me_id, partner_id)

@@ -20,9 +20,7 @@ TOKENS = {"access_token": "ACCESS-SECRET", "refresh_token": "REFRESH-SECRET", "e
 HEADERS = {"Content-Type": "application/json"}
 
 
-async def _link(
-    client: httpx.AsyncClient, text: str, platform: str | None = None
-) -> httpx.Response:
+async def _link(client: httpx.AsyncClient, text: str, platform: str | None = None) -> httpx.Response:
     body = {"text": text} if platform is None else {"text": text, "platform": platform}
     return await client.post("/api/ah-account/link", json=body)
 
@@ -149,9 +147,7 @@ def _raise_or(outage: httpx.Response | Exception) -> httpx.Response:
 
 
 @respx.mock
-async def test_link_rejected_token_is_exchange_failure(
-    api_client: httpx.AsyncClient, no_backoff: None
-) -> None:
+async def test_link_rejected_token_is_exchange_failure(api_client: httpx.AsyncClient, no_backoff: None) -> None:
     respx.post(TOKEN_URL).respond(401, json={"reason": "INVALID_TOKEN"})
     response = await _link(api_client, CODE)
     assert response.status_code == 422
@@ -173,8 +169,7 @@ async def test_pasted_text_never_persisted(api_client: httpx.AsyncClient, owner_
         )
         for column in columns:
             found = await conn.fetchval(
-                f'select count(*) from "{column["table_name"]}"'
-                f' where "{column["column_name"]}"::text like $1',
+                f'select count(*) from "{column["table_name"]}" where "{column["column_name"]}"::text like $1',
                 f"%{marker}%",
             )
             assert found == 0, (column["table_name"], column["column_name"])
@@ -221,9 +216,7 @@ async def test_link_stores_the_profile_used_for_the_exchange(
 
 
 @respx.mock
-async def test_relink_picks_a_new_profile(
-    api_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_relink_picks_a_new_profile(api_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
     respx.post(TOKEN_URL).respond(200, json=TOKENS)
     profiles = iter([DeviceProfile("iPhone15,2", "18.7"), DeviceProfile("iPhone17,3", "26.1")])
     monkeypatch.setattr(ah_account_route, "pick_device_profile", lambda platform: next(profiles))

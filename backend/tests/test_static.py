@@ -21,9 +21,7 @@ def static_dir(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-async def client(
-    static_dir: Path, app_db: None, monkeypatch: pytest.MonkeyPatch
-) -> httpx.AsyncClient:
+async def client(static_dir: Path, app_db: None, monkeypatch: pytest.MonkeyPatch) -> httpx.AsyncClient:
     monkeypatch.setenv("BONNETJE_AUTH_MODE", "dev")
     get_settings.cache_clear()
     app = create_app(get_settings(), static_dir=static_dir)

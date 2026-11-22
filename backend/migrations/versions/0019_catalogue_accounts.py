@@ -43,9 +43,7 @@ def upgrade() -> None:
         "catalogue_crawl",
         sa.Column("failed", JSONB, nullable=False, server_default="[]"),
     )
-    op.add_column(
-        "catalogue_crawl", sa.Column("stalls", sa.Integer, nullable=False, server_default="0")
-    )
+    op.add_column("catalogue_crawl", sa.Column("stalls", sa.Integer, nullable=False, server_default="0"))
     _replace(" and u.disabled_at is null")
 
 

@@ -38,8 +38,7 @@ _PAID = text(
 ).bindparams(bindparam("users", expanding=True))
 
 _TRACKED_FROM = text(
-    "select user_id, min(purchased_at) from receipt"
-    " where user_id in :users and extras is not null group by user_id"
+    "select user_id, min(purchased_at) from receipt where user_id in :users and extras is not null group by user_id"
 ).bindparams(bindparam("users", expanding=True))
 
 

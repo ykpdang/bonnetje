@@ -59,9 +59,7 @@ async def _view(session: AsyncSession, user_id: UUID, settings: Settings) -> sch
     )
 
 
-async def _owned_target(
-    session: AsyncSession, user_id: UUID, target_id: UUID
-) -> NotificationTarget:
+async def _owned_target(session: AsyncSession, user_id: UUID, target_id: UUID) -> NotificationTarget:
     target = await session.get(NotificationTarget, target_id)
     if target is None or target.user_id != user_id:
         raise ApiError(404, "not_found", "Notification target not found")
@@ -69,9 +67,7 @@ async def _owned_target(
 
 
 @router.get("/notifications")
-async def get_notifications(
-    request: Request, user_id: CurrentUser, session: Db
-) -> schemas.Notifications:
+async def get_notifications(request: Request, user_id: CurrentUser, session: Db) -> schemas.Notifications:
     """Return the user's notification targets and settings.
 
     :param request: The request.
@@ -147,9 +143,7 @@ async def add_notification_target(
     await ensure_setting(session, user_id)
     # Adds of the same user wait for each other here, so they cannot pass the limit together.
     await session.execute(
-        select(NotificationSetting.user_id)
-        .where(NotificationSetting.user_id == user_id)
-        .with_for_update()
+        select(NotificationSetting.user_id).where(NotificationSetting.user_id == user_id).with_for_update()
     )
     limit = settings.notifications_max_targets
     if limit > 0 and not await is_admin(session, user_id):
@@ -164,9 +158,7 @@ async def add_notification_target(
 
 
 @router.delete("/notifications/targets/{target_id}", status_code=204)
-async def delete_notification_target(
-    target_id: UUID, user_id: CurrentUser, session: Db
-) -> Response:
+async def delete_notification_target(target_id: UUID, user_id: CurrentUser, session: Db) -> Response:
     """Remove an Apprise URL.
 
     :param target_id: The target.

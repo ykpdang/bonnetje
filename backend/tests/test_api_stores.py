@@ -113,9 +113,7 @@ async def _status(owner: asyncpg.Connection, store_id: int, webshop_id: int, sta
     )
 
 
-async def test_a_user_finds_chooses_and_clears_their_store(
-    api_client: httpx.AsyncClient, ah: FakeAH
-) -> None:
+async def test_a_user_finds_chooses_and_clears_their_store(api_client: httpx.AsyncClient, ah: FakeAH) -> None:
     assert (await api_client.get("/api/store")).json() == {"available": True, "store": None}
 
     found = await api_client.get("/api/store/search", params={"q": "1012 ab"})
@@ -161,9 +159,7 @@ async def test_a_search_renews_an_expiring_anonymous_session_first(
     assert ah.requests[-1].headers["authorization"] == "Bearer renewed"
 
 
-async def test_a_store_no_search_listed_is_asked_of_ah_once(
-    api_client: httpx.AsyncClient, ah: FakeAH
-) -> None:
+async def test_a_store_no_search_listed_is_asked_of_ah_once(api_client: httpx.AsyncClient, ah: FakeAH) -> None:
     store_id = 100000 + secrets.randbelow(800000)
     ah.stores = [{**MARKTPLEIN, "id": store_id, "name": "Amsterdam Noord"}]
     assert (await _choose(api_client, store_id)).json()["store"]["name"] == "Amsterdam Noord"
@@ -177,9 +173,7 @@ async def test_a_store_no_search_listed_is_asked_of_ah_once(
     assert missing.json()["detail"] == "not_found"
 
 
-async def test_ah_being_down_or_the_feature_off_is_reported(
-    api_client: httpx.AsyncClient, ah: FakeAH
-) -> None:
+async def test_ah_being_down_or_the_feature_off_is_reported(api_client: httpx.AsyncClient, ah: FakeAH) -> None:
     ah.down = True
     down = await api_client.get("/api/store/search", params={"q": "Amsterdam"})
     assert down.status_code == 503

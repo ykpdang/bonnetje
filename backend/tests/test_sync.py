@@ -173,9 +173,7 @@ def ah() -> Iterator[FakeAh]:
         yield FakeAh(router)
 
 
-async def linked_user(
-    make_user: MakeUser, settings: Settings, expires_at: datetime = NOW + timedelta(days=7)
-) -> UUID:
+async def linked_user(make_user: MakeUser, settings: Settings, expires_at: datetime = NOW + timedelta(days=7)) -> UUID:
     user = await make_user("sync")
     await link_account(user, TokenSet("A1", "R1", expires_at, "member"), settings)
     return user
@@ -245,9 +243,7 @@ async def test_pages_through_all(ah: FakeAh, make_user: MakeUser, settings: Sett
     assert len(await stored_receipts(user)) == 60
 
 
-async def test_incremental_stops_at_known(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_incremental_stops_at_known(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     newest, *older = recorded()
     ah.receipts = older
     user = await linked_user(make_user, settings)
@@ -264,9 +260,7 @@ async def test_incremental_stops_at_known(
     assert len(await stored_receipts(user)) == len(older) + 1
 
 
-async def test_rotated_token_saved_before_failure(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_rotated_token_saved_before_failure(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     user = await linked_user(make_user, settings, expires_at=NOW + timedelta(hours=1))
     ah.list_status = 500
     with pytest.raises(AHError):
@@ -281,9 +275,7 @@ async def test_rotated_token_saved_before_failure(
     assert "R2" not in state.last_sync_error
 
 
-async def test_refresh_sends_no_access_token(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_refresh_sends_no_access_token(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     user = await linked_user(make_user, settings, expires_at=NOW + timedelta(hours=1))
     await sync_account(user, settings, now=NOW)
     assert ah.refresh_authorizations == [None]
@@ -329,9 +321,7 @@ async def test_android_account_keeps_its_platform_for_every_request(
     assert state.device_os in ANDROID_DEVICES[state.device_model]
 
 
-async def test_link_without_a_profile_stores_a_listed_one(
-    make_user: MakeUser, settings: Settings
-) -> None:
+async def test_link_without_a_profile_stores_a_listed_one(make_user: MakeUser, settings: Settings) -> None:
     user = await linked_user(make_user, settings)
     state = await account(user)
     assert state.device_model is not None and state.device_os is not None
@@ -475,9 +465,7 @@ async def test_receipt_stores_format(ah: FakeAh, make_user: MakeUser, settings: 
         assert row.raw == {"list_item": item, "detail": detail}
 
 
-async def test_format_error_quarantines_and_stops(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_format_error_quarantines_and_stops(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     # The list is newest first and the sync works oldest first, so R0002 is the second.
     ah.receipts = recorded(3)
     saved = ah.receipts[1][1].pop("products")
@@ -503,9 +491,7 @@ async def test_format_error_quarantines_and_stops(
     assert set(await stored_receipts(user)) == {"R0001", "R0002", "R0003"}
 
 
-async def test_range_error_names_format(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_range_error_names_format(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     ah.receipts = recorded(1)
     ah.receipts[0][1]["products"][0]["quantity"] = 5000.0
     user = await linked_user(make_user, settings)
@@ -647,9 +633,7 @@ async def test_account_lock_is_per_user(make_user: MakeUser) -> None:
         pass
 
 
-async def test_optional_missing_sets_warning(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_optional_missing_sets_warning(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     line_count = 0
     for _, detail in ah.receipts:
         for product in detail["products"]:
@@ -663,9 +647,7 @@ async def test_optional_missing_sets_warning(
     assert state.last_sync_warning == f"receipt.gql.2: indicators missing on {line_count} lines"
 
 
-async def test_personal_fields_are_never_stored(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_personal_fields_are_never_stored(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     ah.receipts = recorded(3)
     for _, detail in ah.receipts:
         detail["memberId"] = "123456789"
@@ -714,9 +696,7 @@ async def test_receipt_extras_stored(ah: FakeAh, make_user: MakeUser, settings: 
     assert {"name": "MIJN AH MILES", "quantity": 20} in row.extras["promotions"]
 
 
-async def test_recent_hq_ids_are_the_last_180_days(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_recent_hq_ids_are_the_last_180_days(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     user = await linked_user(make_user, settings)
     await sync_account(user, settings, now=NOW)
     receipts = [parse_receipt(CURRENT_RECEIPT_FORMAT, *pair)[0] for pair in ah.receipts]
@@ -787,9 +767,7 @@ async def test_receipt_without_products_is_stored_and_sync_continues(
     assert state.last_sync_warning is None
 
 
-async def test_discounts_without_lines_warns(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_discounts_without_lines_warns(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     ah.receipts = recorded(1)
     ah.receipts[0][1]["products"] = []
     user = await linked_user(make_user, settings)
@@ -823,9 +801,7 @@ async def test_sync_searches_categories_for_unknown_products(
     assert ah.searches == []
 
 
-async def test_failed_category_search_only_warns(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_failed_category_search_only_warns(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     ah.receipts = recorded(1)
     ah.search_status = 400
     user = await linked_user(make_user, settings)

@@ -23,9 +23,7 @@ NOW = sa.text("now()")
 
 
 def _user_fk() -> sa.Column:
-    return sa.Column(
-        "user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), nullable=False
-    )
+    return sa.Column("user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), nullable=False)
 
 
 def upgrade() -> None:
@@ -47,9 +45,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "ah_account",
-        sa.Column(
-            "user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-        ),
+        sa.Column("user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), primary_key=True),
         sa.Column("access_token_enc", sa.Text, nullable=False),
         sa.Column("refresh_token_enc", sa.Text, nullable=False),
         sa.Column("access_expires_at", TZ),
@@ -136,9 +132,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "category_group_member",
-        sa.Column(
-            "group_id", UUID, sa.ForeignKey("category_group.id", ondelete="cascade"), nullable=False
-        ),
+        sa.Column("group_id", UUID, sa.ForeignKey("category_group.id", ondelete="cascade"), nullable=False),
         _user_fk(),
         sa.Column("taxonomy_id", sa.BigInteger, nullable=False),
         sa.PrimaryKeyConstraint("group_id", "taxonomy_id"),
@@ -146,13 +140,9 @@ def upgrade() -> None:
     )
     op.create_table(
         "line_override",
-        sa.Column(
-            "user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), nullable=False
-        ),
+        sa.Column("user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), nullable=False),
         sa.Column("hq_id", sa.BigInteger, nullable=False),
-        sa.Column(
-            "category_group_id", UUID, sa.ForeignKey("category_group.id", ondelete="cascade")
-        ),
+        sa.Column("category_group_id", UUID, sa.ForeignKey("category_group.id", ondelete="cascade")),
         sa.Column("taxonomy_id", sa.BigInteger),
         sa.PrimaryKeyConstraint("user_id", "hq_id"),
         sa.CheckConstraint(
@@ -169,12 +159,8 @@ def upgrade() -> None:
     )
     op.create_table(
         "household_member",
-        sa.Column(
-            "household_id", UUID, sa.ForeignKey("household.id", ondelete="cascade"), nullable=False
-        ),
-        sa.Column(
-            "user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), nullable=False
-        ),
+        sa.Column("household_id", UUID, sa.ForeignKey("household.id", ondelete="cascade"), nullable=False),
+        sa.Column("user_id", UUID, sa.ForeignKey("app_user.id", ondelete="cascade"), nullable=False),
         sa.Column("role", sa.Text, nullable=False),
         sa.Column("joined_at", TZ, nullable=False, server_default=NOW),
         sa.PrimaryKeyConstraint("household_id", "user_id"),
@@ -183,9 +169,7 @@ def upgrade() -> None:
     op.create_table(
         "household_invite",
         sa.Column("token_hash", sa.Text, primary_key=True),
-        sa.Column(
-            "household_id", UUID, sa.ForeignKey("household.id", ondelete="cascade"), nullable=False
-        ),
+        sa.Column("household_id", UUID, sa.ForeignKey("household.id", ondelete="cascade"), nullable=False),
         sa.Column("created_by", UUID, sa.ForeignKey("app_user.id"), nullable=False),
         sa.Column("expires_at", TZ, nullable=False),
         sa.Column("used_by", UUID, sa.ForeignKey("app_user.id")),

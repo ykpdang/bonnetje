@@ -79,9 +79,7 @@ def _fold(expr: ColumnElement[Any] | QueryableAttribute[Any]) -> ColumnElement[s
 
 def _escape_like(text: str) -> str:
     return (
-        text.replace(_LIKE_ESCAPE, _LIKE_ESCAPE * 2)
-        .replace("%", _LIKE_ESCAPE + "%")
-        .replace("_", _LIKE_ESCAPE + "_")
+        text.replace(_LIKE_ESCAPE, _LIKE_ESCAPE * 2).replace("%", _LIKE_ESCAPE + "%").replace("_", _LIKE_ESCAPE + "_")
     )
 
 
@@ -113,9 +111,7 @@ def _descendants(tree: CategoryTree, node_id: int) -> set[int]:
     return found
 
 
-async def _group_condition(
-    session: AsyncSession, viewer_id: UUID, tree: CategoryTree, key: str
-) -> ColumnElement[bool]:
+async def _group_condition(session: AsyncSession, viewer_id: UUID, tree: CategoryTree, key: str) -> ColumnElement[bool]:
     """Match the lines that count toward one entry of the viewer's category list.
 
     A group override puts a line in that group. Otherwise the line's category, or the
@@ -210,20 +206,14 @@ async def list_products(
             unknown_hq_id.label("unknown_hq_id"),
             func.min(ReceiptLine.hq_id).label("hq_id"),
             func.coalesce(
-                func.sum(ReceiptLine.amount_cents + ReceiptLine.discount_share_cents).filter(
-                    counted()
-                ),
+                func.sum(ReceiptLine.amount_cents + ReceiptLine.discount_share_cents).filter(counted()),
                 0,
             ).label("spent_cents"),
             func.count(distinct(ReceiptLine.receipt_id)).filter(counted()).label("times_bought"),
-            func.count(distinct(ReceiptLine.receipt_id))
-            .filter(Receipt.excluded.is_(True))
-            .label("excluded_times"),
+            func.count(distinct(ReceiptLine.receipt_id)).filter(Receipt.excluded.is_(True)).label("excluded_times"),
             func.max(Receipt.purchased_at).label("last_bought_at"),
             func.min(ReceiptLine.name).label("first_name"),
-            func.bool_or(and_(category_is_estimated(), LineOverride.hq_id.is_(None))).label(
-                "category_estimated"
-            ),
+            func.bool_or(and_(category_is_estimated(), LineOverride.hq_id.is_(None))).label("category_estimated"),
         )
         .select_from(ReceiptLine)
         .join(
@@ -341,13 +331,8 @@ async def list_catalogue(
         tree = await load_category_tree(session)
         conditions.append(CatalogueProduct.taxonomy_id.in_(_descendants(tree, taxonomy_id)))
     for word in query.split():
-        conditions.append(
-            or_(_contains(CatalogueProduct.title, word), _contains(CatalogueProduct.brand, word))
-        )
-    total = (
-        await session.scalar(select(func.count()).select_from(CatalogueProduct).where(*conditions))
-        or 0
-    )
+        conditions.append(or_(_contains(CatalogueProduct.title, word), _contains(CatalogueProduct.brand, word)))
+    total = await session.scalar(select(func.count()).select_from(CatalogueProduct).where(*conditions)) or 0
     name = _fold(CatalogueProduct.title)
     order = {
         "name": [name],

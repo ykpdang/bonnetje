@@ -72,7 +72,5 @@ async def user_session(user_id: UUID) -> AsyncGenerator[AsyncSession]:
     :return: The session bound to the transaction.
     """
     async with _sessionmaker()() as session, session.begin():
-        await session.execute(
-            text("select set_config('app.user_id', :id, true)"), {"id": str(user_id)}
-        )
+        await session.execute(text("select set_config('app.user_id', :id, true)"), {"id": str(user_id)})
         yield session

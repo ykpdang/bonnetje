@@ -106,9 +106,7 @@ async def link_account(
     }
     async with user_session(user_id) as session:
         statement = insert(AhAccount).values(user_id=user_id, **values)
-        await session.execute(
-            statement.on_conflict_do_update(index_elements=[AhAccount.user_id], set_=values)
-        )
+        await session.execute(statement.on_conflict_do_update(index_elements=[AhAccount.user_id], set_=values))
 
 
 async def authorized_client(
@@ -250,9 +248,7 @@ async def _failed(
     )
     diagnostics = refresh_diagnostics(error, path, trigger, kind)
     reason = failure_reason(error, kind)
-    log.warning(
-        "AH token refresh failed for user %s: %s", user_id, json.dumps(diagnostics, sort_keys=True)
-    )
+    log.warning("AH token refresh failed for user %s: %s", user_id, json.dumps(diagnostics, sort_keys=True))
     async with user_session(user_id) as session:
         await session.execute(
             update(AhAccount)
@@ -271,9 +267,7 @@ async def _failed(
     raise RefreshFailed(reason) from error
 
 
-def refresh_diagnostics(
-    error: AHError, path: str, trigger: Trigger, kind: FailureKind
-) -> dict[str, Any]:
+def refresh_diagnostics(error: AHError, path: str, trigger: Trigger, kind: FailureKind) -> dict[str, Any]:
     """Describe a failed refresh for refresh_failure and the log, without tokens.
 
     :param error: What the refresh raised; its details never hold tokens.
@@ -309,13 +303,10 @@ def failure_reason(error: AHError, kind: FailureKind) -> str:
     if kind == "unavailable":
         problem = error.detail or "no answer"
         return (
-            f"Could not renew the AH login because AH did not answer ({problem})."
-            " It is tried again on the next sync."
+            f"Could not renew the AH login because AH did not answer ({problem}). It is tried again on the next sync."
         )
     answer = f"HTTP {error.status}: {said}" if said else f"HTTP {error.status}"
-    return (
-        f"Could not renew the AH login: AH refused ({answer}). It is tried again on the next sync."
-    )
+    return f"Could not renew the AH login: AH refused ({answer}). It is tried again on the next sync."
 
 
 async def _read(user_id: UUID) -> _Stored:

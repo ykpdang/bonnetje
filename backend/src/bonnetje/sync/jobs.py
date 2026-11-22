@@ -32,9 +32,7 @@ async def job_status(user_id: UUID) -> tuple[str, int, int | None]:
     async with user_session(user_id) as session:
         row = (
             await session.execute(
-                select(SyncJob.state, SyncJob.done, SyncJob.total).where(
-                    SyncJob.state.in_(("queued", "running"))
-                )
+                select(SyncJob.state, SyncJob.done, SyncJob.total).where(SyncJob.state.in_(("queued", "running")))
             )
         ).first()
     if row is None:
@@ -66,9 +64,7 @@ async def claim_job() -> tuple[int, UUID] | None:
     :return: (job id, user id), or None when no job is queued.
     """
     async with system_session() as session:
-        row = (
-            await session.execute(text("select job_id, user_id from bonnetje_claim_job()"))
-        ).first()
+        row = (await session.execute(text("select job_id, user_id from bonnetje_claim_job()"))).first()
     return None if row is None else (row.job_id, row.user_id)
 
 
@@ -79,9 +75,7 @@ async def finish_job(job_id: int, error: str | None) -> None:
     :param error: A short message without secrets, or None on success.
     """
     async with system_session() as session:
-        await session.execute(
-            text("select bonnetje_finish_job(:id, :error)"), {"id": job_id, "error": error}
-        )
+        await session.execute(text("select bonnetje_finish_job(:id, :error)"), {"id": job_id, "error": error})
 
 
 async def purge_expired() -> int:
@@ -104,6 +98,4 @@ async def set_progress(job_id: int, user_id: UUID, done: int, total: int | None)
     :param total: Receipts to handle, once known.
     """
     async with user_session(user_id) as session:
-        await session.execute(
-            update(SyncJob).where(SyncJob.id == job_id).values(done=done, total=total)
-        )
+        await session.execute(update(SyncJob).where(SyncJob.id == job_id).values(done=done, total=total))

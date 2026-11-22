@@ -65,9 +65,7 @@ class _Regular:
     factor: float
 
 
-async def _regular(
-    user_id: UUID, session: AsyncSession, scope: str, settings: Settings
-) -> _Regular:
+async def _regular(user_id: UUID, session: AsyncSession, scope: str, settings: Settings) -> _Regular:
     """Load the window's regular products, their facts, the candidates, what was bought and
     which candidates the viewer's store carries.
 
@@ -128,9 +126,7 @@ async def cheaper(
     return schemas.CheaperList(
         items=items[offset : offset + limit],
         total=len(items),
-        yearly_saving_cents=sum(
-            item.alternatives[0].yearly_saving_cents for item in items if item.alternatives
-        ),
+        yearly_saving_cents=sum(item.alternatives[0].yearly_saving_cents for item in items if item.alternatives),
         window_from=found.start,
         window_to=found.today,
     )
@@ -184,9 +180,7 @@ async def hidden_suggestions(user_id: CurrentUser, session: Db) -> list[schemas.
             .order_by(HiddenAlternative.hidden_at.desc(), HiddenAlternative.webshop_id)
         )
     )
-    known = await load_current(
-        session, {i for row in rows for i in (row.webshop_id, row.alternative_webshop_id)}
-    )
+    known = await load_current(session, {i for row in rows for i in (row.webshop_id, row.alternative_webshop_id)})
 
     def title(webshop_id: int) -> str | None:
         product = known.get(webshop_id)
@@ -199,9 +193,7 @@ async def hidden_suggestions(user_id: CurrentUser, session: Db) -> list[schemas.
             alternative_webshop_id=row.alternative_webshop_id,
             alternative_title=title(row.alternative_webshop_id),
             alternative_image_url=(
-                known[row.alternative_webshop_id].image_url
-                if row.alternative_webshop_id in known
-                else None
+                known[row.alternative_webshop_id].image_url if row.alternative_webshop_id in known else None
             ),
             hidden_at=row.hidden_at,
         )
@@ -241,9 +233,7 @@ async def hide_suggestion(
         raise ApiError(422, "too_many_hidden", f"at most {MAX_HIDDEN} suggestions can be hidden")
     await session.execute(
         insert(HiddenAlternative)
-        .values(
-            user_id=user_id, webshop_id=webshop_id, alternative_webshop_id=alternative_webshop_id
-        )
+        .values(user_id=user_id, webshop_id=webshop_id, alternative_webshop_id=alternative_webshop_id)
         .on_conflict_do_nothing()
     )
     return Response(status_code=204)
@@ -304,9 +294,7 @@ async def basket_now(
         raise ApiError(422, "invalid_request", "date must be a real date in range") from None
     user_ids = await resolve_scope(scope, user_id, session)
     lines = await load_lines(session, user_ids, found.start, found.end, user_id)
-    current = await load_current(
-        session, {line.webshop_id for line in lines if line.webshop_id is not None}
-    )
+    current = await load_current(session, {line.webshop_id for line in lines if line.webshop_id is not None})
     priced, uncovered = price_basket(lines, current)
     paid = sum(line.paid_cents for line in priced)
     now = sum(line.now_cents for line in priced)
@@ -343,9 +331,7 @@ async def catalogue_status(request: Request, session: Db) -> schemas.CatalogueSt
     )
     products, gone = counts.one()
     crawl = (
-        await session.execute(
-            select(CatalogueCrawl).order_by(CatalogueCrawl.started_at.desc()).limit(1)
-        )
+        await session.execute(select(CatalogueCrawl).order_by(CatalogueCrawl.started_at.desc()).limit(1))
     ).scalar_one_or_none()
     return schemas.CatalogueStatus(
         enabled=settings.catalogue_enabled,

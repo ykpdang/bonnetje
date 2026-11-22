@@ -28,9 +28,7 @@ _UNKNOWN = ResolvedGroup(key="unknown", kind="unknown", name="", color=None, res
 
 
 def _group(info: GroupInfo) -> ResolvedGroup:
-    return ResolvedGroup(
-        key=f"group:{info.id}", kind="group", name=info.name, color=info.color, rest=False
-    )
+    return ResolvedGroup(key=f"group:{info.id}", kind="group", name=info.name, color=info.color, rest=False)
 
 
 def rest_top_ids(memberships: dict[int, GroupInfo], parent_of: dict[int, int | None]) -> set[int]:

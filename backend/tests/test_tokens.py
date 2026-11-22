@@ -107,9 +107,7 @@ def settings() -> Settings:
     return get_settings()
 
 
-async def linked(
-    make_user: MakeUser, settings: Settings, valid: timedelta = timedelta(hours=1)
-) -> UUID:
+async def linked(make_user: MakeUser, settings: Settings, valid: timedelta = timedelta(hours=1)) -> UUID:
     """Link a user whose access token is due for a refresh unless valid is long."""
     user = await make_user("tokens")
     await link_account(user, TokenSet(ACCESS_1, REFRESH_1, NOW + valid, "member"), settings)
@@ -158,9 +156,7 @@ async def test_a_task_without_the_lock_cannot_refresh_while_another_holds_it(
     assert ah.refreshes == []
 
 
-async def test_authorized_client_refuses_to_run_without_the_lock(
-    make_user: MakeUser, settings: Settings
-) -> None:
+async def test_authorized_client_refuses_to_run_without_the_lock(make_user: MakeUser, settings: Settings) -> None:
     user = await linked(make_user, settings)
     with pytest.raises(RuntimeError):
         await authorized_client(user, settings, path="test", now=NOW)
@@ -241,9 +237,7 @@ async def test_a_rejected_refresh_token_needs_a_relink(
     state = await account(user)
     assert state.status == "needs_relink"
     assert state.last_sync_error is not None
-    assert state.last_sync_error.startswith(
-        f"AH login expired: AH no longer accepts it (HTTP {status}"
-    )
+    assert state.last_sync_error.startswith(f"AH login expired: AH no longer accepts it (HTTP {status}")
     assert state.refresh_failure is not None
     assert (state.refresh_failure["kind"], state.refresh_failure["status"]) == ("rejected", status)
 
@@ -270,9 +264,7 @@ async def test_an_unreachable_ah_keeps_the_account_and_retries_next_time(
     state = await account(user)
     assert (state.status, state.access_expires_at) == ("ok", expires)
     assert state.last_sync_error is not None
-    assert state.last_sync_error.startswith(
-        "Could not renew the AH login because AH did not answer"
-    )
+    assert state.last_sync_error.startswith("Could not renew the AH login because AH did not answer")
     assert state.last_sync_error.endswith("It is tried again on the next sync.")
     assert state.refresh_failure is not None
     assert (state.refresh_failure["kind"], state.refresh_failure["path"]) == ("unavailable", "sync")
@@ -345,9 +337,7 @@ async def test_a_retried_refresh_records_the_earlier_problem(
     assert state.refresh_failure["earlier"] == "timeout"
 
 
-async def test_a_relink_during_a_refresh_wins(
-    ah: FakeAh, make_user: MakeUser, settings: Settings
-) -> None:
+async def test_a_relink_during_a_refresh_wins(ah: FakeAh, make_user: MakeUser, settings: Settings) -> None:
     user = await linked(make_user, settings)
 
     async def relink() -> None:
@@ -394,9 +384,7 @@ def _client() -> AHClient:
 
 @respx.mock
 async def test_refresh_errors_carry_ahs_code_and_message_without_the_token() -> None:
-    respx.post(REFRESH_URL).respond(
-        400, json={"error": "invalid_request", "error_description": f"bad {REFRESH_1}"}
-    )
+    respx.post(REFRESH_URL).respond(400, json={"error": "invalid_request", "error_description": f"bad {REFRESH_1}"})
     client = _client()
     with pytest.raises(AHError) as caught:
         await client.refresh(REFRESH_1)

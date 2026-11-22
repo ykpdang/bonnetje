@@ -44,9 +44,7 @@ async def _view(session: AsyncSession, household: Household) -> schemas.Househol
     )
 
 
-async def _membership(
-    session: AsyncSession, user_id: UUID, household_id: UUID
-) -> tuple[Household, HouseholdMember]:
+async def _membership(session: AsyncSession, user_id: UUID, household_id: UUID) -> tuple[Household, HouseholdMember]:
     """Return the household and the caller's own membership, or 404 when not a member."""
     row = (
         await session.execute(
@@ -79,9 +77,7 @@ async def _lock_owners(session: AsyncSession, household_id: UUID) -> list[UUID]:
 
 
 @router.post("/households", status_code=201)
-async def create_household(
-    body: schemas.HouseholdCreate, user_id: CurrentUser, session: Db
-) -> schemas.Household:
+async def create_household(body: schemas.HouseholdCreate, user_id: CurrentUser, session: Db) -> schemas.Household:
     """Create a household with the caller as its owner.
 
     :param body: The name.
@@ -94,9 +90,7 @@ async def create_household(
     await session.flush()
     # Core insert without RETURNING: the new row is not yet visible to the read policy,
     # which would reject a returned row.
-    await session.execute(
-        insert(HouseholdMember).values(household_id=household.id, user_id=user_id, role="owner")
-    )
+    await session.execute(insert(HouseholdMember).values(household_id=household.id, user_id=user_id, role="owner"))
     return await _view(session, household)
 
 
@@ -152,9 +146,7 @@ async def delete_household(household_id: UUID, user_id: CurrentUser, session: Db
 
 
 @router.post("/households/{household_id}/invites", status_code=201)
-async def create_invite(
-    household_id: UUID, request: Request, user_id: CurrentUser, session: Db
-) -> schemas.Invite:
+async def create_invite(household_id: UUID, request: Request, user_id: CurrentUser, session: Db) -> schemas.Invite:
     """Create a single-use invite link, valid for 7 days. Only its hash is stored.
 
     :param household_id: The household.
@@ -178,9 +170,7 @@ async def create_invite(
         )
     )
     await session.flush()
-    return schemas.Invite(
-        url=f"{settings.public_url.rstrip('/')}/invite/{token}", expires_at=expires_at
-    )
+    return schemas.Invite(url=f"{settings.public_url.rstrip('/')}/invite/{token}", expires_at=expires_at)
 
 
 @router.get("/invites/{token}")
@@ -212,9 +202,7 @@ async def preview_invite(token: str, request: Request, session: Db) -> schemas.I
 
 
 @router.post("/invites/{token}/accept")
-async def accept_invite(
-    token: str, body: schemas.InviteAccept, user_id: CurrentUser, session: Db
-) -> schemas.Household:
+async def accept_invite(token: str, body: schemas.InviteAccept, user_id: CurrentUser, session: Db) -> schemas.Household:
     """Join the household an invite link belongs to.
 
     :param token: The token from the invite URL.
@@ -268,9 +256,7 @@ async def update_member(
 
 
 @router.delete("/households/{household_id}/members/{member_id}", status_code=204)
-async def remove_member(
-    household_id: UUID, member_id: UUID, user_id: CurrentUser, session: Db
-) -> Response:
+async def remove_member(household_id: UUID, member_id: UUID, user_id: CurrentUser, session: Db) -> Response:
     """Remove a member. An owner may remove anyone; a member may remove only themselves.
 
     :param household_id: The household.

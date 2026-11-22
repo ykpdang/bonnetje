@@ -29,9 +29,7 @@ CHUNK_SEARCHES = 40
 COMMAND_MAX_SEARCHES = 2000
 
 
-async def _estimate_chunk(
-    user_id: UUID, settings: Settings, now: datetime, limit: int
-) -> EstimateStats:
+async def _estimate_chunk(user_id: UUID, settings: Settings, now: datetime, limit: int) -> EstimateStats:
     """Search for at most limit products or texts, holding the account lock and committing.
 
     :raises AccountBusy: If a sync of the user is queued or running, or holds the lock.
@@ -48,9 +46,7 @@ async def _estimate_chunk(
             await client.aclose()
 
 
-async def estimate_for_user(
-    user_id: UUID, settings: Settings, *, now: datetime | None = None
-) -> EstimateStats:
+async def estimate_for_user(user_id: UUID, settings: Settings, *, now: datetime | None = None) -> EstimateStats:
     """Search AH for the categories of all of a user's products that are due for a search.
 
     The work goes in chunks of CHUNK_SEARCHES searches. Each chunk takes the account lock,
@@ -101,9 +97,7 @@ async def estimate_for_user(
     return replace(total, remaining=remaining)
 
 
-async def estimate_users(
-    settings: Settings, user_id: UUID | None = None
-) -> list[tuple[UUID, EstimateStats | str]]:
+async def estimate_users(settings: Settings, user_id: UUID | None = None) -> list[tuple[UUID, EstimateStats | str]]:
     """Run estimate_for_user for one user, or for every user whose AH account is usable.
 
     :param settings: The app settings.

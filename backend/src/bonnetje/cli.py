@@ -72,17 +72,13 @@ async def _run[T](work: Awaitable[T]) -> T:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m bonnetje.cli")
     commands = parser.add_subparsers(dest="command", required=True)
-    rebuild_parser = commands.add_parser(
-        "rebuild", help="rebuild receipts and products from the stored AH responses"
-    )
+    rebuild_parser = commands.add_parser("rebuild", help="rebuild receipts and products from the stored AH responses")
     rebuild_parser.add_argument("--user", type=UUID, help="only this user (default: all users)")
     rebuild_parser.add_argument(
         "--quarantine-format",
         help="also parse the quarantined responses with this format, e.g. receipt.gql.2",
     )
-    check_parser = commands.add_parser(
-        "check-ah", help="check that AH's responses still fit the current formats"
-    )
+    check_parser = commands.add_parser("check-ah", help="check that AH's responses still fit the current formats")
     check_parser.add_argument("--user", type=UUID, required=True, help="whose AH account to use")
     refetch_parser = commands.add_parser(
         "refetch",
@@ -94,13 +90,9 @@ def _parser() -> argparse.ArgumentParser:
         "estimate-categories", help="search AH for categories of products without one"
     )
     estimate_parser.add_argument("--user", type=UUID, help="only this user (default: all users)")
-    crawl_parser = commands.add_parser(
-        "crawl-catalogue", help="run one slice of the crawl of AH's product range"
-    )
+    crawl_parser = commands.add_parser("crawl-catalogue", help="run one slice of the crawl of AH's product range")
     crawl_parser.add_argument("--requests", type=int, help="the most requests to send")
-    crawl_parser.add_argument(
-        "--new", action="store_true", help="start a new crawl even if the last is recent"
-    )
+    crawl_parser.add_argument("--new", action="store_true", help="start a new crawl even if the last is recent")
     commands.add_parser("setup-token", help="make a new token for creating the first admin")
     return parser
 

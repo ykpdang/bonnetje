@@ -56,9 +56,7 @@ def parse_product(fmt: str, raw: dict[str, Any]) -> ParsedProduct:
     return PRODUCT_FORMATS[fmt].parse(raw)[0]
 
 
-def parse_receipt(
-    fmt: str, list_item: dict[str, Any], detail: dict[str, Any]
-) -> tuple[ParsedReceipt, list[str]]:
+def parse_receipt(fmt: str, list_item: dict[str, Any], detail: dict[str, Any]) -> tuple[ParsedReceipt, list[str]]:
     """Parse a receipt with the given format version.
 
     How a receipt adds up, found in recorded receipts from 2024 to 2026: the total equals the

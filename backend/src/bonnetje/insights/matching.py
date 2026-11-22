@@ -262,17 +262,11 @@ class CategoryWords:
         listed = list(products)
         split = {item.webshop_id: title_words(item.title, item.brand) for item in listed}
         self.vocabulary = {
-            word
-            for words in split.values()
-            for word in words
-            if len(word) >= 4 and not any(c.isdigit() for c in word)
+            word for words in split.values() for word in words if len(word) >= 4 and not any(c.isdigit() for c in word)
         }
         self.size = len(listed)
         self.brands = {product.webshop_id: brand_key(product.brand) for product in listed}
-        self._lines = {
-            product.webshop_id: (self.brands[product.webshop_id], _plain(product))
-            for product in listed
-        }
+        self._lines = {product.webshop_id: (self.brands[product.webshop_id], _plain(product)) for product in listed}
         self._attributes: dict[int, frozenset[str]] = {}
         self.tokens = {webshop_id: self._tokens(words) for webshop_id, words in split.items()}
         self.counts: Counter[str] = Counter()
@@ -372,9 +366,7 @@ class CategoryWords:
         :param other: The other product.
         :return: True when they are the same product.
         """
-        return brand_key(product.brand) == brand_key(other.brand) and _plain(product) == _plain(
-            other
-        )
+        return brand_key(product.brand) == brand_key(other.brand) and _plain(product) == _plain(other)
 
     def _tokens(self, words: Sequence[str]) -> frozenset[str]:
         stems = [stem(word) for word in words]
@@ -541,9 +533,7 @@ class Matcher:
             similar=similar,
         )
 
-    def _top_similar(
-        self, product: Named, words: CategoryWords, sold: Iterable[Named]
-    ) -> list[int]:
+    def _top_similar(self, product: Named, words: CategoryWords, sold: Iterable[Named]) -> list[int]:
         """Return AH's first AH_TOP similar products in the category, other packs left out."""
         by_id = {other.webshop_id: other for other in sold}
         found: list[int] = []

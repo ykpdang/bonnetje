@@ -35,9 +35,7 @@ async def get_layout(user_id: CurrentUser, session: Db) -> schemas.OverviewLayou
 
 
 @router.put("/overview-layout")
-async def put_layout(
-    body: schemas.OverviewLayout, user_id: CurrentUser, session: Db
-) -> schemas.OverviewLayout:
+async def put_layout(body: schemas.OverviewLayout, user_id: CurrentUser, session: Db) -> schemas.OverviewLayout:
     """Save the user's overview layout, replacing the one saved before.
 
     :param body: The widgets in order, each shown or hidden.

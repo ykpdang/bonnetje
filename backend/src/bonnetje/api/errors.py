@@ -103,9 +103,7 @@ async def validation_error_handler(request: Request, exc: Exception) -> JSONResp
     :return: The error response.
     """
     assert isinstance(exc, RequestValidationError)
-    problems = [
-        f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}" for error in exc.errors()
-    ]
+    problems = [f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}" for error in exc.errors()]
     return error_response(422, "invalid_request", "; ".join(problems) or "Invalid request")
 
 

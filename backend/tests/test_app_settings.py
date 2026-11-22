@@ -150,18 +150,12 @@ async def test_failed_read_keeps_the_last_values(
     assert await SavedSettings(clock=clock).values() == {}
 
 
-async def test_read_saved_returns_only_set_columns(
-    app_db: None, clear_app_settings: None, owner_url: str
-) -> None:
-    await owner_execute(
-        owner_url, "update instance_setting set sync_hour = 9, catalogue_enabled = false"
-    )
+async def test_read_saved_returns_only_set_columns(app_db: None, clear_app_settings: None, owner_url: str) -> None:
+    await owner_execute(owner_url, "update instance_setting set sync_hour = 9, catalogue_enabled = false")
     assert await load_saved() == {"sync_hour": 9, "catalogue_enabled": False}
 
 
-async def test_api_uses_saved_values(
-    clear_app_settings: None, owner_url: str, api_client: httpx.AsyncClient
-) -> None:
+async def test_api_uses_saved_values(clear_app_settings: None, owner_url: str, api_client: httpx.AsyncClient) -> None:
     await owner_execute(owner_url, "update instance_setting set catalogue_enabled = false")
     assert (await api_client.get("/api/catalogue")).json()["enabled"] is False
 
@@ -197,9 +191,7 @@ async def test_login_lasts_the_saved_days(
     await make_local_user(username, PASSWORD)
     client = await make_client()
 
-    response = await client.post(
-        "/auth/local/login", json={"identifier": username, "password": PASSWORD}
-    )
+    response = await client.post("/auth/local/login", json={"identifier": username, "password": PASSWORD})
 
     assert response.status_code == 200
     assert "Max-Age=172800" in response.headers["set-cookie"]

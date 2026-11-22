@@ -30,9 +30,7 @@ async def _seed(owner: asyncpg.Connection, user_id: UUID) -> dict[str, int]:
         ("big", 9, 6120, "AH Zuid, Utrecht", 3),
         ("middle", 16, 2300, "AH Centrum, Amsterdam", 2),
     ):
-        receipt_id = await _receipt(
-            owner, user_id, datetime(2026, 11, day, 10, tzinfo=UTC), total=total, store=store
-        )
+        receipt_id = await _receipt(owner, user_id, datetime(2026, 11, day, 10, tzinfo=UTC), total=total, store=store)
         for line_no in range(1, lines + 1):
             await _line(owner, receipt_id, user_id, _new_id(), line_no=line_no)
         ids[key] = receipt_id
@@ -59,9 +57,7 @@ async def test_sorts(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -
     assert await _ids(api_client, sort="store", order="desc") == [big, middle, small]
 
 
-async def test_total_filter_in_cents(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_total_filter_in_cents(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     ids = await _seed(owner, await _user_id(api_client))
 
     assert await _ids(api_client, min_total=2300) == [ids["middle"], ids["big"]]
@@ -86,9 +82,7 @@ async def test_store_filter(api_client: httpx.AsyncClient, owner: asyncpg.Connec
     assert await _ids(api_client, store="AH Nergens") == []
 
 
-async def test_filters_combine_with_the_days(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_filters_combine_with_the_days(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     ids = await _seed(owner, await _user_id(api_client))
 
     assert await _ids(
@@ -108,15 +102,11 @@ async def test_bad_filters_are_invalid_requests(api_client: httpx.AsyncClient) -
         {"min_total": 500, "max_total": 100},
         {"min_items": 5, "max_items": 1},
     ):
-        response = await api_client.get(
-            "/api/receipts", params={"scope": "me", **NOVEMBER, **params}
-        )
+        response = await api_client.get("/api/receipts", params={"scope": "me", **NOVEMBER, **params})
         assert response.status_code == 422, params
 
 
-async def test_stores_of_the_scope(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_stores_of_the_scope(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     viewer = await make_api_client("Viewer")
     partner = await make_api_client("Partner")
     stranger = await make_api_client("Stranger")
@@ -138,9 +128,7 @@ async def test_stores_of_the_scope(
     assert refused.status_code == 404
 
 
-async def test_receipt_filters_respect_the_scope(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_receipt_filters_respect_the_scope(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     viewer = await make_api_client("Viewer")
     partner = await make_api_client("Partner")
     viewer_id, partner_id = await _user_id(viewer), await _user_id(partner)
@@ -150,7 +138,5 @@ async def test_receipt_filters_respect_the_scope(
     theirs = await _receipt(owner, partner_id, at, store="AH Zuid, Utrecht", total=800)
 
     assert await _ids(viewer, store="AH Zuid, Utrecht") == [mine]
-    household = await _ids(
-        viewer, scope=f"household:{household_id}", store="AH Zuid, Utrecht", sort="total"
-    )
+    household = await _ids(viewer, scope=f"household:{household_id}", store="AH Zuid, Utrecht", sort="total")
     assert household == [mine, theirs]

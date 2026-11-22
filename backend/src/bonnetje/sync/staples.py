@@ -55,9 +55,7 @@ MAX_STAPLES = 8 * PRODUCT_BATCH
 async def _household_user_ids(session: AsyncSession, user_id: UUID) -> list[UUID]:
     """Return the user and everyone who shares a household with them."""
     households = select(HouseholdMember.household_id).where(HouseholdMember.user_id == user_id)
-    members = await session.scalars(
-        select(HouseholdMember.user_id).where(HouseholdMember.household_id.in_(households))
-    )
+    members = await session.scalars(select(HouseholdMember.user_id).where(HouseholdMember.household_id.in_(households)))
     return [user_id, *{member for member in members if member != user_id}]
 
 
@@ -109,9 +107,7 @@ async def stale_staples(session: AsyncSession, user_id: UUID, now: datetime) -> 
     return list(rows)
 
 
-async def refresh_staple_offers(
-    session: AsyncSession, client: AHClient, user_id: UUID, now: datetime
-) -> ResolveStats:
+async def refresh_staple_offers(session: AsyncSession, client: AHClient, user_id: UUID, now: datetime) -> ResolveStats:
     """Fetch the stale staples again, which records their current offers.
 
     Run this inside a user session for user_id, with that account's client.
@@ -165,9 +161,7 @@ async def _resolve(
     webshop_ids: Sequence[int],
     now: datetime,
 ) -> ResolveStats:
-    hq_ids = await session.scalars(
-        select(HqProduct.hq_id).where(HqProduct.webshop_id.in_(webshop_ids))
-    )
+    hq_ids = await session.scalars(select(HqProduct.hq_id).where(HqProduct.webshop_id.in_(webshop_ids)))
     return await resolve_products(
         session,
         client,

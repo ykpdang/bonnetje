@@ -40,9 +40,7 @@ def test_recorded_discounts_are_known_except_scratch_cards_and_stickers() -> Non
         item, detail = receipt_pair(receipt_id, "gql2")
         receipt, _ = receipt_gql_2.parse(item, detail)
         for discount in receipt.discounts:
-            found.setdefault(classify_discount(discount.type, discount.name), set()).add(
-                discount.type
-            )
+            found.setdefault(classify_discount(discount.type, discount.name), set()).add(discount.type)
     assert found["bonus"] == {"BONUS"}
     assert found["premium"] == {"BONUS"}
     assert found["bonus_box"] == {"BBOX"}
@@ -72,7 +70,5 @@ def test_previous_year_keeps_the_days_and_moves_leap_day() -> None:
         ({"mechanism": "BUNDLE"}, 200, 200, None),
     ],
 )
-def test_offer_share(
-    offer: dict[str, object], was: int | None, now: int | None, expected: float | None
-) -> None:
+def test_offer_share(offer: dict[str, object], was: int | None, now: int | None, expected: float | None) -> None:
     assert offer_share(offer, was, now) == (None if expected is None else pytest.approx(expected))

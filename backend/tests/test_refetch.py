@@ -53,9 +53,7 @@ async def app_db(app_url: str, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator
 async def clean_shared_tables(owner_url: str) -> None:
     conn = await asyncpg.connect(owner_url.replace("+asyncpg", ""))
     try:
-        await conn.execute(
-            "truncate hq_product, product, taxonomy, product_taxonomy, ah_unparsed cascade"
-        )
+        await conn.execute("truncate hq_product, product, taxonomy, product_taxonomy, ah_unparsed cascade")
     finally:
         await conn.close()
 
@@ -104,9 +102,7 @@ class FakeAh:
         if "productConvertId" in body["query"]:
             data = {
                 f"c{alias}": int(hq_id)
-                for alias, hq_id in re.findall(
-                    r"c(\d+): productConvertId\(sourceId: (\d+)\)", body["query"]
-                )
+                for alias, hq_id in re.findall(r"c(\d+): productConvertId\(sourceId: (\d+)\)", body["query"])
             }
             return httpx.Response(200, json={"data": data})
         if "product(id:" in body["query"]:
@@ -169,9 +165,7 @@ def receipts_only(stats: RefetchStats) -> RefetchStats:
 
 async def line_hq_ids(user: UUID) -> list[int]:
     async with user_session(user) as s:
-        rows = await s.execute(
-            select(ReceiptLine.hq_id).where(ReceiptLine.hq_id.is_not(None)).distinct()
-        )
+        rows = await s.execute(select(ReceiptLine.hq_id).where(ReceiptLine.hq_id.is_not(None)).distinct())
         return sorted(hq_id for hq_id in rows.scalars() if hq_id is not None)
 
 
@@ -184,9 +178,7 @@ async def receipts_of(user: UUID) -> dict[str, Receipt]:
 async def lines_of(user: UUID, receipt_id: int) -> list[ReceiptLine]:
     async with user_session(user) as s:
         rows = await s.execute(
-            select(ReceiptLine)
-            .where(ReceiptLine.receipt_id == receipt_id)
-            .order_by(ReceiptLine.line_no)
+            select(ReceiptLine).where(ReceiptLine.receipt_id == receipt_id).order_by(ReceiptLine.line_no)
         )
         return list(rows.scalars())
 
@@ -194,15 +186,11 @@ async def lines_of(user: UUID, receipt_id: int) -> list[ReceiptLine]:
 IDS = ["R0001", "R0002", "R0003"]
 
 
-async def test_refetch_stores_the_current_format_and_keeps_lines(
-    ah: FakeAh, make_user: MakeUser
-) -> None:
+async def test_refetch_stores_the_current_format_and_keeps_lines(ah: FakeAh, make_user: MakeUser) -> None:
     user = await linked_user(make_user)
     await store_gql1(user, IDS)
     before = await receipts_of(user)
-    line_ids = {
-        ah_id: [line.id for line in await lines_of(user, row.id)] for ah_id, row in before.items()
-    }
+    line_ids = {ah_id: [line.id for line in await lines_of(user, row.id)] for ah_id, row in before.items()}
 
     stats = await refetch_receipts(user, get_settings())
 
@@ -241,15 +229,11 @@ async def test_refetch_twice_asks_nothing_the_second_time(ah: FakeAh, make_user:
     }
 
 
-async def test_refetch_replaces_lines_that_ah_reports_differently(
-    ah: FakeAh, make_user: MakeUser
-) -> None:
+async def test_refetch_replaces_lines_that_ah_reports_differently(ah: FakeAh, make_user: MakeUser) -> None:
     user = await linked_user(make_user)
     await store_gql1(user, ["R0001"])
     detail = ah.details["R0001"]
-    detail["products"][0]["amount"]["amount"] = round(
-        detail["products"][0]["amount"]["amount"] + 1, 2
-    )
+    detail["products"][0]["amount"]["amount"] = round(detail["products"][0]["amount"]["amount"] + 1, 2)
     detail["total"]["amount"] = round(detail["total"]["amount"] + 1, 2)
 
     stats = await refetch_receipts(user, get_settings())
@@ -260,9 +244,7 @@ async def test_refetch_replaces_lines_that_ah_reports_differently(
     parsed, _ = receipt_gql_2.parse(item, detail)
     lines = await lines_of(user, row.id)
     assert [line.amount_cents for line in lines] == [line.amount_cents for line in parsed.lines]
-    assert [line.discount_share_cents for line in lines] == allocate_discounts(
-        parsed.lines, parsed.discounts
-    )
+    assert [line.discount_share_cents for line in lines] == allocate_discounts(parsed.lines, parsed.discounts)
     assert row.reconcile_diff_cents == 0
 
 
@@ -278,9 +260,7 @@ async def test_refetch_keeps_receipts_ah_no_longer_has(ah: FakeAh, make_user: Ma
     assert {row.ah_format for row in (await receipts_of(user)).values()} == {"receipt.gql.1"}
 
 
-async def test_refetch_keeps_receipts_whose_new_detail_fails(
-    ah: FakeAh, make_user: MakeUser
-) -> None:
+async def test_refetch_keeps_receipts_whose_new_detail_fails(ah: FakeAh, make_user: MakeUser) -> None:
     user = await linked_user(make_user)
     await store_gql1(user, ["R0001", "R0002"])
     del ah.details["R0001"]["total"]
@@ -304,9 +284,7 @@ async def test_refetch_never_stores_personal_fields(ah: FakeAh, make_user: MakeU
     assert "memberId" not in raw and "bonusCardId" not in raw and "123456789" not in raw
 
 
-async def test_refetch_waits_for_a_queued_sync(
-    ah: FakeAh, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_refetch_waits_for_a_queued_sync(ah: FakeAh, make_user: MakeUser, owner: Owner) -> None:
     user = await linked_user(make_user)
     await store_gql1(user, IDS)
     await owner("insert into sync_job (user_id, state) values ($1, 'queued')", user)
@@ -345,9 +323,7 @@ async def test_refetch_stops_between_chunks_when_a_sync_arrives(
     assert {row.ah_format for row in (await receipts_of(user)).values()} == {"receipt.gql.2"}
 
 
-async def test_refetch_users_skips_accounts_that_need_relinking(
-    ah: FakeAh, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_refetch_users_skips_accounts_that_need_relinking(ah: FakeAh, make_user: MakeUser, owner: Owner) -> None:
     usable = await linked_user(make_user)
     relink = await linked_user(make_user)
     unlinked = await make_user("none")
@@ -377,8 +353,7 @@ async def test_refetch_fetches_stale_products_when_no_receipt_is_stale(
 
     old_format, past_interval, fresh = hq_ids[0], hq_ids[1], hq_ids[2:]
     await owner(
-        "update product set ah_format = 'product.gql.1', parsed_with = 'product.gql.1@1'"
-        " where webshop_id = $1",
+        "update product set ah_format = 'product.gql.1', parsed_with = 'product.gql.1@1' where webshop_id = $1",
         old_format,
     )
     await owner(

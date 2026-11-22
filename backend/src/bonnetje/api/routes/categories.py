@@ -38,14 +38,10 @@ async def _own_group(session: AsyncSession, user_id: UUID, group_id: UUID) -> Ca
 async def _group_view(session: AsyncSession, group: CategoryGroup) -> schemas.Group:
     ids = await session.scalars(
         select(CategoryGroupMember.taxonomy_id)
-        .where(
-            CategoryGroupMember.group_id == group.id, CategoryGroupMember.user_id == group.user_id
-        )
+        .where(CategoryGroupMember.group_id == group.id, CategoryGroupMember.user_id == group.user_id)
         .order_by(CategoryGroupMember.taxonomy_id)
     )
-    return schemas.Group(
-        id=group.id, name=group.name, color=group.color or "", taxonomy_ids=list(ids)
-    )
+    return schemas.Group(id=group.id, name=group.name, color=group.color or "", taxonomy_ids=list(ids))
 
 
 async def _require_taxonomy(session: AsyncSession, taxonomy_id: int) -> None:
@@ -116,9 +112,7 @@ async def suggested_categories(
     :return: (taxonomy id, title of the product it was taken from, score) per hq id.
     """
     resolved = (
-        select(HqProduct.hq_id)
-        .where(HqProduct.hq_id == HqSuggestion.hq_id, HqProduct.webshop_id.is_not(None))
-        .exists()
+        select(HqProduct.hq_id).where(HqProduct.hq_id == HqSuggestion.hq_id, HqProduct.webshop_id.is_not(None)).exists()
     )
     bought = (
         select(ReceiptLine.id)
@@ -159,9 +153,7 @@ async def suggested_categories(
 
 
 @router.get("/category-suggestions")
-async def category_suggestions(
-    user_id: CurrentUser, session: Db
-) -> list[schemas.CategorySuggestion]:
+async def category_suggestions(user_id: CurrentUser, session: Db) -> list[schemas.CategorySuggestion]:
     """Return suggested categories for the caller's receipt products that have none.
 
     Only receipt products the caller or a co-member bought are included; see
@@ -197,9 +189,7 @@ async def list_groups(user_id: CurrentUser, session: Db) -> list[schemas.Group]:
     """
     groups = list(
         await session.scalars(
-            select(CategoryGroup)
-            .where(CategoryGroup.user_id == user_id)
-            .order_by(CategoryGroup.name, CategoryGroup.id)
+            select(CategoryGroup).where(CategoryGroup.user_id == user_id).order_by(CategoryGroup.name, CategoryGroup.id)
         )
     )
     members: dict[UUID, list[int]] = {group.id: [] for group in groups}
@@ -211,17 +201,13 @@ async def list_groups(user_id: CurrentUser, session: Db) -> list[schemas.Group]:
     for group_id, taxonomy_id in rows:
         members.setdefault(group_id, []).append(taxonomy_id)
     return [
-        schemas.Group(
-            id=group.id, name=group.name, color=group.color or "", taxonomy_ids=members[group.id]
-        )
+        schemas.Group(id=group.id, name=group.name, color=group.color or "", taxonomy_ids=members[group.id])
         for group in groups
     ]
 
 
 @router.post("/groups", status_code=201)
-async def create_group(
-    body: schemas.GroupCreate, user_id: CurrentUser, session: Db
-) -> schemas.Group:
+async def create_group(body: schemas.GroupCreate, user_id: CurrentUser, session: Db) -> schemas.Group:
     """Create a group.
 
     :param body: The name and color.
@@ -236,9 +222,7 @@ async def create_group(
 
 
 @router.patch("/groups/{group_id}")
-async def update_group(
-    group_id: UUID, body: schemas.GroupUpdate, user_id: CurrentUser, session: Db
-) -> schemas.Group:
+async def update_group(group_id: UUID, body: schemas.GroupUpdate, user_id: CurrentUser, session: Db) -> schemas.Group:
     """Rename or recolor one of the caller's groups.
 
     :param group_id: The group.
@@ -274,9 +258,7 @@ async def delete_group(group_id: UUID, user_id: CurrentUser, session: Db) -> Res
 
 
 @router.put("/groups/{group_id}/members/{taxonomy_id}")
-async def add_member(
-    group_id: UUID, taxonomy_id: schemas.RowId, user_id: CurrentUser, session: Db
-) -> schemas.Group:
+async def add_member(group_id: UUID, taxonomy_id: schemas.RowId, user_id: CurrentUser, session: Db) -> schemas.Group:
     """Put an AH category in a group, taking it out of any other group of the caller.
 
     :param group_id: The group.
@@ -293,17 +275,13 @@ async def add_member(
     await session.execute(
         insert(CategoryGroupMember)
         .values(group_id=group_id, user_id=user_id, taxonomy_id=taxonomy_id)
-        .on_conflict_do_update(
-            index_elements=["user_id", "taxonomy_id"], set_={"group_id": group_id}
-        )
+        .on_conflict_do_update(index_elements=["user_id", "taxonomy_id"], set_={"group_id": group_id})
     )
     return await _group_view(session, group)
 
 
 @router.delete("/groups/{group_id}/members/{taxonomy_id}")
-async def remove_member(
-    group_id: UUID, taxonomy_id: schemas.RowId, user_id: CurrentUser, session: Db
-) -> schemas.Group:
+async def remove_member(group_id: UUID, taxonomy_id: schemas.RowId, user_id: CurrentUser, session: Db) -> schemas.Group:
     """Take an AH category out of a group. Nothing happens if it is not in it.
 
     :param group_id: The group.
@@ -333,10 +311,7 @@ async def list_overrides(user_id: CurrentUser, session: Db) -> list[schemas.Over
         select(LineOverride).where(LineOverride.user_id == user_id).order_by(LineOverride.hq_id)
     )
     return [
-        schemas.Override(
-            hq_id=row.hq_id, group_id=row.category_group_id, taxonomy_id=row.taxonomy_id
-        )
-        for row in rows
+        schemas.Override(hq_id=row.hq_id, group_id=row.category_group_id, taxonomy_id=row.taxonomy_id) for row in rows
     ]
 
 

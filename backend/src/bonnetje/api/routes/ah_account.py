@@ -31,19 +31,13 @@ async def _account(user_id: UUID, session: AsyncSession, settings: Settings) -> 
     account = await session.get(AhAccount, user_id)
     state, done, total = await job_status(user_id)
     return schemas.AhAccount(
-        status="not_linked"
-        if account is None
-        else cast(Literal["ok", "needs_relink"], account.status),
+        status="not_linked" if account is None else cast(Literal["ok", "needs_relink"], account.status),
         platform=None if account is None else to_platform(account.platform),
         last_sync_at=None if account is None else account.last_sync_at,
         last_sync_error=None if account is None else account.last_sync_error,
         last_sync_warning=None if account is None else account.last_sync_warning,
-        sync=schemas.SyncStatus(
-            state=cast(Literal["idle", "queued", "running"], state), done=done, total=total
-        ),
-        login_urls=schemas.LoginUrls(
-            ios=login_url(settings, "ios"), android=login_url(settings, "android")
-        ),
+        sync=schemas.SyncStatus(state=cast(Literal["idle", "queued", "running"], state), done=done, total=total),
+        login_urls=schemas.LoginUrls(ios=login_url(settings, "ios"), android=login_url(settings, "android")),
     )
 
 
@@ -71,9 +65,7 @@ def _parse_link(body: bytes) -> schemas.AhLink:
         return schemas.AhLink.model_validate(json.loads(body))
     except ValueError as exc:
         # The message never repeats the pasted text.
-        raise ApiError(
-            422, "invalid_request", 'Body must be JSON like {"text": "...", "platform": "ios"}'
-        ) from exc
+        raise ApiError(422, "invalid_request", 'Body must be JSON like {"text": "...", "platform": "ios"}') from exc
 
 
 @router.get("/ah-account")

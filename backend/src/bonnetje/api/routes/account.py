@@ -51,9 +51,7 @@ async def export_account(user_id: CurrentUser) -> StreamingResponse:
 
 
 @router.delete("/account", status_code=204)
-async def delete_account(
-    body: schemas.AccountDelete, request: Request, user_id: CurrentUser, session: Db
-) -> Response:
+async def delete_account(body: schemas.AccountDelete, request: Request, user_id: CurrentUser, session: Db) -> Response:
     """Delete the user and all their data.
 
     This removes the AH tokens, receipts, groups, overrides, budgets, notification settings,
@@ -77,9 +75,7 @@ async def delete_account(
     if user is None:
         raise ApiError(401, "not_authenticated", "Not authenticated")
     if body.confirm.strip().casefold() != confirmation_text(user).strip().casefold():
-        raise ApiError(
-            422, "confirmation_mismatch", "Type your email address or name to delete your account"
-        )
+        raise ApiError(422, "confirmation_mismatch", "Type your email address or name to delete your account")
     if await session.scalar(text("select bonnetje_is_last_admin()")):
         raise ApiError(409, "last_admin", "Make another user admin first")
     try:

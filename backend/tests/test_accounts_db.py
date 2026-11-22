@@ -82,16 +82,12 @@ async def _local_user(owner: Owner, name: str, email: str | None = None) -> UUID
         email,
         normalize_optional(email),
     )
-    await owner(
-        "insert into user_credential (user_id, password_hash) values ($1, 'x')", rows[0]["id"]
-    )
+    await owner("insert into user_credential (user_id, password_hash) values ($1, 'x')", rows[0]["id"])
     return rows[0]["id"]
 
 
 @pytest.mark.parametrize("table", ["user_credential", "auth_token"])
-async def test_app_role_cannot_touch_secret_tables(
-    table: str, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_app_role_cannot_touch_secret_tables(table: str, make_user: MakeUser, owner: Owner) -> None:
     user = await make_user("a")
     await owner("update app_user set is_admin = true where id = $1", user)
     for opener in (system_session, lambda: user_session(user)):
@@ -102,12 +98,8 @@ async def test_app_role_cannot_touch_secret_tables(
 
 async def test_app_role_reads_but_cannot_change_settings(clear_app_settings: None) -> None:
     async with system_session() as session:
-        assert (
-            await session.execute(text("select registration_open from instance_setting"))
-        ).scalar_one() is False
-        saved = (
-            await session.execute(text("select sync_hour, auth_local from instance_setting"))
-        ).one()
+        assert (await session.execute(text("select registration_open from instance_setting"))).scalar_one() is False
+        saved = (await session.execute(text("select sync_hour, auth_local from instance_setting"))).one()
         assert tuple(saved) == (None, None)
     for sql in (
         "update instance_setting set registration_open = true",
@@ -134,18 +126,13 @@ async def test_saved_values_are_range_checked(assignment: str, owner: Owner) -> 
         "select * from bonnetje_admin_sync_health()",
         "select * from bonnetje_admin_sync_errors(5)",
         "select bonnetje_admin_create_user('x', 'x', null, null, null, true)",
-        "select bonnetje_admin_set_app_settings("
-        "null, null, null, null, null, null, null, null, null, null, null)",
+        "select bonnetje_admin_set_app_settings(null, null, null, null, null, null, null, null, null, null, null)",
     ],
 )
-async def test_admin_functions_refuse_non_admins(
-    call: str, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_admin_functions_refuse_non_admins(call: str, make_user: MakeUser, owner: Owner) -> None:
     user = await make_user("plain")
     disabled_admin = await make_user("disabled-admin")
-    await owner(
-        "update app_user set is_admin = true, disabled_at = now() where id = $1", disabled_admin
-    )
+    await owner("update app_user set is_admin = true, disabled_at = now() where id = $1", disabled_admin)
     for opener in (
         system_session,
         lambda: user_session(user),
@@ -168,39 +155,29 @@ async def test_admin_list_has_metadata_only(make_admin: MakeUser, make_user: Mak
     assert rows[admin].is_admin is True
 
 
-async def test_admin_cannot_read_other_users_receipts(
-    make_admin: MakeUser, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_admin_cannot_read_other_users_receipts(make_admin: MakeUser, make_user: MakeUser, owner: Owner) -> None:
     admin = await make_admin("admin")
     other = await make_user("other")
     await owner(
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, 'r', now(), 999)",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, 'r', now(), 999)",
         other,
     )
     async with user_session(admin) as session:
         for table in ("receipt", "receipt_line", "ah_account", "ah_unparsed", "budget"):
-            count = await session.execute(
-                text(f"select count(*) from {table} where user_id = :u"), {"u": other}
-            )
+            count = await session.execute(text(f"select count(*) from {table} where user_id = :u"), {"u": other})
             assert count.scalar_one() == 0
 
 
-async def test_disable_ends_sessions_and_blocks_login(
-    make_admin: MakeUser, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_disable_ends_sessions_and_blocks_login(make_admin: MakeUser, make_user: MakeUser, owner: Owner) -> None:
     admin = await make_admin("admin")
     user = await make_user("user")
     await owner(
-        "insert into web_session (token_hash, user_id, expires_at)"
-        " values ($1, $2, now() + interval '1 day')",
+        "insert into web_session (token_hash, user_id, expires_at) values ($1, $2, now() + interval '1 day')",
         secrets.token_hex(8),
         user,
     )
     async with user_session(admin) as session:
-        await session.execute(
-            text("select bonnetje_admin_update_user(:u, true, null)"), {"u": user}
-        )
+        await session.execute(text("select bonnetje_admin_update_user(:u, true, null)"), {"u": user})
     assert await owner("select 1 from web_session where user_id = $1", user) == []
     async with system_session() as session:
         allowed = await session.execute(text("select bonnetje_mark_login(:u)"), {"u": user})
@@ -219,17 +196,11 @@ async def test_admin_cannot_change_self(make_admin: MakeUser) -> None:
                 await session.execute(text(call), {"u": admin})
 
 
-async def test_delete_user_hands_over_households(
-    make_admin: MakeUser, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_delete_user_hands_over_households(make_admin: MakeUser, make_user: MakeUser, owner: Owner) -> None:
     admin = await make_admin("admin")
     gone, stays = await make_user("gone"), await make_user("stays")
-    shared = (
-        await owner("insert into household (name, created_by) values ('s', $1) returning id", gone)
-    )[0]["id"]
-    alone = (
-        await owner("insert into household (name, created_by) values ('a', $1) returning id", gone)
-    )[0]["id"]
+    shared = (await owner("insert into household (name, created_by) values ('s', $1) returning id", gone))[0]["id"]
+    alone = (await owner("insert into household (name, created_by) values ('a', $1) returning id", gone))[0]["id"]
     await owner(
         "insert into household_member (household_id, user_id, role)"
         " values ($1, $2, 'owner'), ($1, $3, 'member'), ($4, $2, 'owner')",
@@ -246,8 +217,7 @@ async def test_delete_user_hands_over_households(
         gone,
     )
     await owner(
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, 'r', now(), 1)",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, 'r', now(), 1)",
         gone,
     )
 
@@ -257,14 +227,9 @@ async def test_delete_user_hands_over_households(
     assert await owner("select 1 from app_user where id = $1", gone) == []
     assert await owner("select 1 from receipt where user_id = $1", gone) == []
     assert await owner("select 1 from household where id = $1", alone) == []
+    assert [tuple(r) for r in await owner("select created_by from household where id = $1", shared)] == [(stays,)]
     assert [
-        tuple(r) for r in await owner("select created_by from household where id = $1", shared)
-    ] == [(stays,)]
-    assert [
-        tuple(r)
-        for r in await owner(
-            "select user_id, role from household_member where household_id = $1", shared
-        )
+        tuple(r) for r in await owner("select user_id, role from household_member where household_id = $1", shared)
     ] == [(stays, "owner")]
 
 
@@ -288,9 +253,7 @@ async def _link(admin: UUID, local: UUID, oidc: UUID, username: str, email: str)
         )
 
 
-async def test_link_oidc_needs_matching_email_and_empty_account(
-    make_admin: MakeUser, owner: Owner
-) -> None:
+async def test_link_oidc_needs_matching_email_and_empty_account(make_admin: MakeUser, owner: Owner) -> None:
     admin = await make_admin("admin")
     email = f"{secrets.token_hex(4)}@example.com"
     local = await _local_user(owner, "local", email)
@@ -302,8 +265,7 @@ async def test_link_oidc_needs_matching_email_and_empty_account(
         await _link(admin, local, other, username, "someone@else.example")
 
     await owner(
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, 'r', now(), 1)",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, 'r', now(), 1)",
         oidc,
     )
     with pytest.raises(DBAPIError, match="oidc_user_has_data"):
@@ -364,31 +326,23 @@ async def test_losing_admin_deletes_unused_links(make_admin: MakeUser, owner: Ow
     token_hash = secrets.token_hex(16)
     async with user_session(other) as session:
         await session.execute(
-            text(
-                "select bonnetje_admin_create_token('invite', null, :t, now() + interval '1 day')"
-            ),
+            text("select bonnetje_admin_create_token('invite', null, :t, now() + interval '1 day')"),
             {"t": token_hash},
         )
     async with user_session(admin) as session:
-        await session.execute(
-            text("select bonnetje_admin_update_user(:u, null, false)"), {"u": other}
-        )
+        await session.execute(text("select bonnetje_admin_update_user(:u, null, false)"), {"u": other})
     assert await owner("select 1 from auth_token where token_hash = $1", token_hash) == []
 
 
 async def _make_invite(creator: UUID, token_hash: str) -> None:
     async with user_session(creator) as session:
         await session.execute(
-            text(
-                "select bonnetje_admin_create_token('invite', null, :t, now() + interval '1 day')"
-            ),
+            text("select bonnetje_admin_create_token('invite', null, :t, now() + interval '1 day')"),
             {"t": token_hash},
         )
 
 
-async def test_deleting_an_admin_deletes_their_unused_links(
-    make_admin: MakeUser, owner: Owner
-) -> None:
+async def test_deleting_an_admin_deletes_their_unused_links(make_admin: MakeUser, owner: Owner) -> None:
     admin, gone = await make_admin("admin"), await make_admin("gone")
     unused, used = secrets.token_hex(16), secrets.token_hex(16)
     await _make_invite(gone, unused)
@@ -401,15 +355,11 @@ async def test_deleting_an_admin_deletes_their_unused_links(
     assert await owner("select 1 from auth_token where token_hash = $1", used) != []
     assert await owner("select 1 from auth_token where token_hash = $1", kept) != []
     async with system_session() as session:
-        checked = await session.execute(
-            text("select * from bonnetje_check_token(:t)"), {"t": unused}
-        )
+        checked = await session.execute(text("select * from bonnetje_check_token(:t)"), {"t": unused})
         assert checked.all() == []
 
 
-async def test_deleting_own_account_deletes_unused_links(
-    make_admin: MakeUser, owner: Owner
-) -> None:
+async def test_deleting_own_account_deletes_unused_links(make_admin: MakeUser, owner: Owner) -> None:
     admin, gone = await make_admin("admin"), await make_admin("gone")
     unused = secrets.token_hex(16)
     await _make_invite(gone, unused)
@@ -430,9 +380,7 @@ async def test_reset_token_sets_password_once(make_admin: MakeUser, owner: Owner
             {"u": user, "t": token_hash},
         )
     async with system_session() as session:
-        target = await session.execute(
-            text("select bonnetje_use_reset(:t, 'new-hash')"), {"t": token_hash}
-        )
+        target = await session.execute(text("select bonnetje_use_reset(:t, 'new-hash')"), {"t": token_hash})
         assert target.scalar_one() == user
     rows = await owner("select password_hash from user_credential where user_id = $1", user)
     assert rows[0][0] == "new-hash"

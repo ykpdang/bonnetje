@@ -38,9 +38,7 @@ GROUP_KEY = re.compile(
 )
 
 
-async def _store_filter(
-    request: Request, session: AsyncSession, user_id: UUID, wanted: bool
-) -> int | None:
+async def _store_filter(request: Request, session: AsyncSession, user_id: UUID, wanted: bool) -> int | None:
     """Return the store whose range the list is limited to, when the viewer asked for it.
 
     :return: The viewer's store, NO_STORE when they asked but chose none (or "my store" is
@@ -103,9 +101,7 @@ async def products(
         session,
         user_ids,
         user_id,
-        ProductFilters(
-            query=q, taxonomy_id=taxonomy_id, group_key=group, days=days, store_id=store_id
-        ),
+        ProductFilters(query=q, taxonomy_id=taxonomy_id, group_key=group, days=days, store_id=store_id),
         sort,
         limit,
         offset,
@@ -143,6 +139,4 @@ async def catalogue_products(
     """
     user_ids = await resolve_scope(scope, user_id, session)
     store_id = await _store_filter(request, session, user_id, in_store)
-    return await list_catalogue(
-        session, user_ids, q, taxonomy_id, sort, limit, offset, store_id=store_id
-    )
+    return await list_catalogue(session, user_ids, q, taxonomy_id, sort, limit, offset, store_id=store_id)

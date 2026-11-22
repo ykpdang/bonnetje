@@ -16,10 +16,7 @@ def build_aliased_query(field_template: str, ids: Sequence[int], prefix: str) ->
     :param prefix: The alias prefix.
     :return: The query text.
     """
-    fields = " ".join(
-        f"{prefix}{index}: {field_template.replace('{id}', str(item))}"
-        for index, item in enumerate(ids)
-    )
+    fields = " ".join(f"{prefix}{index}: {field_template.replace('{id}', str(item))}" for index, item in enumerate(ids))
     return f"query {{ {fields} }}"
 
 
@@ -42,6 +39,5 @@ def login_url(settings: Settings, platform: Platform) -> str:
     return (
         f"{settings.ah_login_base}/secure/oauth/authorize"
         f"?client_id={CLIENT_IDS[platform]}"
-        "&redirect_uri=appie://login-exit&response_type=code"
-        + ("&theme=LIGHT" if platform == "android" else "")
+        "&redirect_uri=appie://login-exit&response_type=code" + ("&theme=LIGHT" if platform == "android" else "")
     )

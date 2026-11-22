@@ -103,9 +103,7 @@ def _days(p: Period) -> list[date]:
     return [p.start + timedelta(days=n) for n in range((p.end - p.start).days + 1)]
 
 
-def month_pace(
-    month: Period, as_of: date | None, daily_totals: Mapping[date, int], first_day: date | None
-) -> Pace:
+def month_pace(month: Period, as_of: date | None, daily_totals: Mapping[date, int], first_day: date | None) -> Pace:
     """Work out a month's spending so far and its projection.
 
     :param month: The month.

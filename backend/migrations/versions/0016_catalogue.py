@@ -72,12 +72,8 @@ def upgrade() -> None:
         sa.Column("first_seen_at", TZ, nullable=False, server_default=sa.func.now()),
         sa.Column("last_seen_at", TZ, nullable=False),
         sa.Column("gone_at", TZ),
-        sa.CheckConstraint(
-            "unit_price_unit in ('kg', 'l')", name="catalogue_product_unit_price_unit"
-        ),
-        sa.CheckConstraint(
-            "nutri_score in ('A', 'B', 'C', 'D', 'E')", name="catalogue_product_nutri_score"
-        ),
+        sa.CheckConstraint("unit_price_unit in ('kg', 'l')", name="catalogue_product_unit_price_unit"),
+        sa.CheckConstraint("nutri_score in ('A', 'B', 'C', 'D', 'E')", name="catalogue_product_nutri_score"),
     )
     op.create_index("catalogue_product_taxonomy", "catalogue_product", ["taxonomy_id"])
     op.create_index("catalogue_product_hq", "catalogue_product", ["hq_id"])

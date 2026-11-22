@@ -592,9 +592,7 @@ class LogoutResult(BaseModel):
 LoginMethod = Literal["local", "oidc", "dev"]
 # Letters, digits, dot, underscore and dash; never "@", so it cannot be read as an email.
 Username = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._-]{1,64}$")]
-Email = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$")
-]
+Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$")]
 DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
 # The password rules are checked by the route, so it can name the rule that failed.
 Password = Annotated[str, StringConstraints(max_length=1024)]
@@ -1146,9 +1144,7 @@ class NetContent(BaseModel):
     unit: str
 
 
-ProductFlag = Literal[
-    "organic", "vegan", "vegetarian", "gluten_free", "lactose_free", "local", "frozen"
-]
+ProductFlag = Literal["organic", "vegan", "vegetarian", "gluten_free", "lactose_free", "local", "frozen"]
 
 
 class ProductFacts(BaseModel):

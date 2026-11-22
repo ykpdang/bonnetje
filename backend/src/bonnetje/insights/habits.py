@@ -212,13 +212,9 @@ def thresholds(trips: list[Trip]) -> tuple[int | None, int | None]:
     totals = sorted(trip.total_cents for trip in trips)
     big = small = None
     if len(totals) >= config.HABIT_BIG_SHOP_MIN_TRIPS:
-        big = max(
-            config.HABIT_BIG_SHOP_FLOOR_CENTS, _percentile(totals, config.HABIT_BIG_SHOP_PERCENTILE)
-        )
+        big = max(config.HABIT_BIG_SHOP_FLOOR_CENTS, _percentile(totals, config.HABIT_BIG_SHOP_PERCENTILE))
     if len(totals) >= config.HABIT_SMALL_MIN_TRIPS:
-        small = min(
-            config.HABIT_SMALL_TRIP_CENTS, _percentile(totals, config.HABIT_SMALL_TRIP_PERCENTILE)
-        )
+        small = min(config.HABIT_SMALL_TRIP_CENTS, _percentile(totals, config.HABIT_SMALL_TRIP_PERCENTILE))
     return big, small
 
 
@@ -244,9 +240,7 @@ def build_window(lines: list[schemas.Line], receipts: list[schemas.Receipt], end
         trip = trip_of.get((line.user_id, line.receipt_id))
         if trip is not None:
             lines_of[trip].append(line)
-    follow_ups = {
-        trip: _following(trips, index) for index, trip in enumerate(trips) if _settled(trip, upper)
-    }
+    follow_ups = {trip: _following(trips, index) for index, trip in enumerate(trips) if _settled(trip, upper)}
     return Window(start, end, upper, all_trips, trips, big_cents, small_cents, lines_of, follow_ups)
 
 
@@ -262,16 +256,12 @@ def storage_needed(window: Window) -> set[int]:
     for trip, own in window.lines_of.items():
         for line in own:
             trips_of[item_of(line)[0]].add(trip)
-    follow_up_trips = {
-        later for trip, found in window.follow_ups.items() if trip.big for later in found
-    }
+    follow_up_trips = {later for trip, found in window.follow_ups.items() if trip.big for later in found}
     for trip, own in window.lines_of.items():
         for line in own:
             if line.webshop_id is None:
                 continue
-            if trip in follow_up_trips or len(trips_of[item_of(line)[0]]) >= (
-                config.HABIT_STAPLE_MIN_TRIPS
-            ):
+            if trip in follow_up_trips or len(trips_of[item_of(line)[0]]) >= (config.HABIT_STAPLE_MIN_TRIPS):
                 needed.add(line.webshop_id)
     return needed
 
@@ -301,9 +291,7 @@ async def use_by_products(session: AsyncSession, webshop_ids: set[int]) -> set[i
     """
     if not webshop_ids:
         return set()
-    rows = await session.execute(
-        USE_BY_SQL, {"ids": sorted(webshop_ids), "pattern": f"%{USE_BY_TEXT}%"}
-    )
+    rows = await session.execute(USE_BY_SQL, {"ids": sorted(webshop_ids), "pattern": f"%{USE_BY_TEXT}%"})
     return {webshop_id for (webshop_id,) in rows}
 
 
@@ -315,16 +303,11 @@ def _examples(lines: Iterable[tuple[str, schemas.Line, Trip]]) -> dict[str, tupl
         product = ("w", line.webshop_id) if line.webshop_id is not None else ("h", line.hq_id)
         trips[key][product].add(trip)
         titles[product] = (line.webshop_id, line.title or line.name)
-    return {
-        key: titles[max(products, key=lambda p: (len(products[p]), p))]
-        for key, products in trips.items()
-    }
+    return {key: titles[max(products, key=lambda p: (len(products[p]), p))] for key, products in trips.items()}
 
 
 def _staples(window: Window, use_by: set[int]) -> list[schemas.HabitStaple]:
-    follow_up_trips = {
-        later for trip, found in window.follow_ups.items() if trip.big for later in found
-    }
+    follow_up_trips = {later for trip, found in window.follow_ups.items() if trip.big for later in found}
     by_item: dict[str, dict[Trip, list[schemas.Line]]] = defaultdict(lambda: defaultdict(list))
     names: dict[str, str] = {}
     flat: list[tuple[str, schemas.Line, Trip]] = []
@@ -348,8 +331,7 @@ def _staples(window: Window, use_by: set[int]) -> list[schemas.HabitStaple]:
         singles = sum(
             1
             for own in by_trip.values()
-            if all(line.weight_amount is None for line in own)
-            and sum(line.quantity for line in own) == 1
+            if all(line.weight_amount is None for line in own) and sum(line.quantity for line in own) == 1
         )
         single_share = singles / len(by_trip)
         if single_share < config.HABIT_STAPLE_MIN_SINGLE:
@@ -367,9 +349,7 @@ def _staples(window: Window, use_by: set[int]) -> list[schemas.HabitStaple]:
                 webshop_id=webshop_id,
                 title=title,
                 trips=len(by_trip),
-                units=sum(
-                    line.quantity if line.weight_amount is None else 1 for line in item_lines
-                ),
+                units=sum(line.quantity if line.weight_amount is None else 1 for line in item_lines),
                 single_share=single_share,
                 days_apart=median(gaps) if gaps else None,
                 big_shop_trips=sum(1 for trip in by_trip if trip.big),
@@ -419,9 +399,7 @@ def _follow_ups(window: Window, use_by: set[int]) -> schemas.HabitFollowUps | No
         followed=len(followed),
         share=len(followed) / len(big_shops),
         other_share=other_followed / len(others) if others else None,
-        average_cents=round(sum(t.total_cents for t in later_trips) / len(later_trips))
-        if later_trips
-        else None,
+        average_cents=round(sum(t.total_cents for t in later_trips) / len(later_trips)) if later_trips else None,
         items=items[: config.HABIT_FOLLOW_UP_ITEMS],
     )
 
@@ -457,9 +435,7 @@ def _rhythm(window: Window, first_purchase: date | None) -> schemas.HabitRhythm 
     before_start = start - timedelta(days=YEAR_DAYS)
     year_before = None
     if first_purchase <= before_start:
-        year_before = _weeks(
-            window.all_trips, before_start, end - timedelta(days=YEAR_DAYS), first_purchase
-        )
+        year_before = _weeks(window.all_trips, before_start, end - timedelta(days=YEAR_DAYS), first_purchase)
     big_shops = [trip for trip in window.trips if trip.big]
     per_day = [0] * DAYS_PER_WEEK
     for trip in big_shops:

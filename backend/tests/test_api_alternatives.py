@@ -43,9 +43,7 @@ async def _user_id(client: httpx.AsyncClient) -> UUID:
 async def _leaf(owner: asyncpg.Connection, name: str = "Melk") -> int:
     top, leaf = _id(), _id()
     await owner.execute("insert into taxonomy (id, name) values ($1, 'Zuivel')", top)
-    await owner.execute(
-        "insert into taxonomy (id, name, parent_id) values ($1, $2, $3)", leaf, name, top
-    )
+    await owner.execute("insert into taxonomy (id, name, parent_id) values ($1, $2, $3)", leaf, name, top)
     return leaf
 
 
@@ -77,12 +75,9 @@ async def _mine(
         unit,
         nutri,
     )
+    await owner.execute("insert into product_taxonomy (webshop_id, taxonomy_id) values ($1, $2)", webshop_id, leaf)
     await owner.execute(
-        "insert into product_taxonomy (webshop_id, taxonomy_id) values ($1, $2)", webshop_id, leaf
-    )
-    await owner.execute(
-        "insert into product_size (webshop_id, sales_unit_size, valid_from)"
-        " values ($1, $2, '-infinity')",
+        "insert into product_size (webshop_id, sales_unit_size, valid_from) values ($1, $2, '-infinity')",
         webshop_id,
         size,
     )
@@ -146,8 +141,7 @@ async def _buy(
     name: str = "AH PRODUCT",
 ) -> None:
     receipt_id = await owner.fetchval(
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, $2, $3, $4) returning id",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, $2, $3, $4) returning id",
         user_id,
         f"r-{secrets.token_hex(8)}",
         _at(days_ago),
@@ -205,9 +199,7 @@ async def test_cheaper_ranks_alternatives_by_yearly_saving_on_the_same_basis(
     milk_hq, milk_id = await _mine(owner, leaf, "AH Halfvolle melk")
     await _buy_yearly(owner, user, milk_hq, quantity=2, amount=398)
     _, cheap_id = await _cat(owner, leaf, "Cheap halfvolle melk", shelf=150, unit_price=150)
-    known_hq, known_id = await _cat(
-        owner, leaf, "Known halfvolle melk", size="2 l", shelf=340, unit_price=170
-    )
+    known_hq, known_id = await _cat(owner, leaf, "Known halfvolle melk", size="2 l", shelf=340, unit_price=170)
     await _buy(owner, user, known_hq or 0, 30, amount=340)
     await _cat(owner, leaf, "Barely", unit_price=190)
     await _cat(owner, leaf, "Per kg", unit_price=100, unit="kg")
@@ -243,13 +235,9 @@ async def test_cheaper_compares_per_item_only_when_neither_has_a_unit_price(
 ) -> None:
     user = await _user_id(api_client)
     leaf = await _leaf(owner, "Komkommer")
-    hq_id, _ = await _mine(
-        owner, leaf, "AH Komkommer", size="per stuk", was=85, unit_price=None, unit=None
-    )
+    hq_id, _ = await _mine(owner, leaf, "AH Komkommer", size="per stuk", was=85, unit_price=None, unit=None)
     await _buy_yearly(owner, user, hq_id, amount=85)
-    _, item_id = await _cat(
-        owner, leaf, "Cheap item", size="per stuk", shelf=60, unit_price=None, unit=None
-    )
+    _, item_id = await _cat(owner, leaf, "Cheap item", size="per stuk", shelf=60, unit_price=None, unit=None)
     await _cat(owner, leaf, "Has unit price", shelf=30, unit_price=60, unit="kg")
 
     [item] = (await _get(api_client, "/api/alternatives/cheaper"))["items"]
@@ -297,14 +285,10 @@ async def test_cheaper_scales_a_short_history_to_a_year(
     assert item["yearly_amount"] == pytest.approx(3 * 365 / 91)
 
 
-async def test_weighed_purchases_count_their_weight(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_weighed_purchases_count_their_weight(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user = await _user_id(api_client)
     leaf = await _leaf(owner, "Broccoli")
-    hq_id, _ = await _mine(
-        owner, leaf, "AH Broccoli", size="los per 500 g", was=129, unit_price=258, unit="KG"
-    )
+    hq_id, _ = await _mine(owner, leaf, "AH Broccoli", size="los per 500 g", was=129, unit_price=258, unit="KG")
     await _buy_yearly(owner, user, hq_id, weight=0.5, amount=129)
     await _cat(owner, leaf, "Cheap broccoli", size="500 g", shelf=99, unit_price=198, unit="kg")
 
@@ -338,9 +322,7 @@ async def test_healthier_needs_a_better_grade_at_a_similar_price(
     [item] = body["items"]
     assert item["product"]["webshop_id"] == cola_id
     assert (item["product"]["nutri_score"], item["basis"], item["price_cents"]) == ("D", "l", 199)
-    found = [
-        (a["product"]["webshop_id"], a["grades_better"], a["known"]) for a in item["alternatives"]
-    ]
+    found = [(a["product"]["webshop_id"], a["grades_better"], a["known"]) for a in item["alternatives"]]
     assert found == [(b_id, 2, False), (c_id, 1, True)]
     assert item["alternatives"][0]["price_change"] == pytest.approx(210 / 199 - 1)
 
@@ -363,9 +345,7 @@ async def test_healthier_skips_products_without_a_grade(
 # ---- Scopes ----
 
 
-async def test_alternatives_follow_the_scope(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_alternatives_follow_the_scope(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     alice_client = await make_api_client("Alice")
     bob_client = await make_api_client("Bob")
     eve_client = await make_api_client("Eve")
@@ -506,9 +486,7 @@ async def test_hidden_suggestions_are_per_user_also_in_a_household(
     # Alice cannot show Bob's hidden suggestion again.
     assert (await alice_client.delete(pair)).status_code == 204
     assert len((await bob_client.get("/api/alternatives/hidden")).json()) == 1
-    rows = await owner.fetch(
-        "select user_id from hidden_alternative where webshop_id = $1", ids["milk"]
-    )
+    rows = await owner.fetch("select user_id from hidden_alternative where webshop_id = $1", ids["milk"])
     assert [row["user_id"] for row in rows] == [bob]
 
 
@@ -519,9 +497,7 @@ async def test_a_brand_line_product_uses_ahs_similar_products_once_they_are_cach
     leaf = await _leaf(owner, "Mayonaise")
     mayo_hq, mayo_id = await _mine(owner, leaf, "AH Zaanse mayonaise", size="325 ml")
     await _buy_yearly(owner, user, mayo_hq)
-    _, bigger = await _cat(
-        owner, leaf, "AH Zaanse mayonaise", size="650 ml", unit_price=150, brand="AH"
-    )
+    _, bigger = await _cat(owner, leaf, "AH Zaanse mayonaise", size="650 ml", unit_price=150, brand="AH")
     # A second product with the line word, dearer than mine: a word one product alone uses
     # is no brand-line word.
     await _cat(owner, leaf, "AH Zaanse halfvolle mayonaise", unit_price=900, brand="AH")
@@ -612,8 +588,7 @@ async def test_basket_now_prices_a_changed_pack_size_per_litre(
         changed,
     )
     await owner.execute(
-        "insert into product_size (webshop_id, sales_unit_size, valid_from)"
-        " values ($1, '900 ml', $2)",
+        "insert into product_size (webshop_id, sales_unit_size, valid_from) values ($1, '900 ml', $2)",
         webshop_id,
         changed,
     )
@@ -653,9 +628,7 @@ async def test_basket_now_pages_lines_by_what_was_paid(
         ("/api/alternatives/healthier", {"tolerance": 1.5}),
     ],
 )
-async def test_bad_parameters_are_refused(
-    api_client: httpx.AsyncClient, path: str, params: dict[str, Any]
-) -> None:
+async def test_bad_parameters_are_refused(api_client: httpx.AsyncClient, path: str, params: dict[str, Any]) -> None:
     response = await api_client.get(path, params={"scope": "me", **params})
     assert response.status_code == 422
 

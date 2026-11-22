@@ -91,10 +91,7 @@ def describe(finding: schemas.Finding) -> str:
             text += f", mostly on {names}"
         return text
     if isinstance(finding, schemas.CategorySpike):
-        text = (
-            f"{finding.group.name} cost {euros(finding.current_cents)},"
-            f" usually {euros(finding.usual_cents)}"
-        )
+        text = f"{finding.group.name} cost {euros(finding.current_cents)}, usually {euros(finding.usual_cents)}"
         if finding.top_product is not None:
             text += f", mainly {finding.top_product.title}"
         return text
@@ -110,15 +107,10 @@ def describe(finding: schemas.Finding) -> str:
             f"{finding.title} is usually bought every {finding.usual_days} days,"
             f" last bought {_day(finding.last_bought)}"
         )
-    return (
-        f"{finding.title} is new on your list: bought {finding.times} times"
-        f" in {finding.weeks_window} weeks"
-    )
+    return f"{finding.title} is new on your list: bought {finding.times} times in {finding.weeks_window} weeks"
 
 
-async def _budget_lines(
-    session: AsyncSession, user_id: UUID, kind: Kind, period: Period, today: date
-) -> list[str]:
+async def _budget_lines(session: AsyncSession, user_id: UUID, kind: Kind, period: Period, today: date) -> list[str]:
     month = period if kind == "month" else period_for("month", today)
     pace = await compute_pace(session, user_id, [user_id], None, month, today)
     if pace.budget_cents is None and not pace.categories:
@@ -130,9 +122,7 @@ async def _budget_lines(
         if pace.method == "complete":
             left = budget - pace.spent_cents
             outcome = f"{euros(left)} left" if left >= 0 else f"over by {euros(-left)}"
-            lines.append(
-                f"Budget for {name}: spent {euros(pace.spent_cents)} of {euros(budget)}, {outcome}."
-            )
+            lines.append(f"Budget for {name}: spent {euros(pace.spent_cents)} of {euros(budget)}, {outcome}.")
         else:
             text = f"Budget for {name} so far: spent {euros(pace.spent_cents)} of {euros(budget)}"
             if pace.projected_cents is not None:
@@ -147,24 +137,15 @@ async def _budget_lines(
     ]
     for category in over[:MAX_OVER_BUDGET]:
         label = category.name or "A category"
-        lines.append(
-            f"{label} is over its budget: {euros(category.spent_cents)}"
-            f" of {euros(category.budget_cents)}."
-        )
+        lines.append(f"{label} is over its budget: {euros(category.spent_cents)} of {euros(category.budget_cents)}.")
     return lines
 
 
-async def _savings_line(
-    session: AsyncSession, user_id: UUID, kind: Kind, period: Period
-) -> str | None:
+async def _savings_line(session: AsyncSession, user_id: UUID, kind: Kind, period: Period) -> str | None:
     totals = await savings_totals(session, [user_id], period.start, period.end)
     if totals.saved_cents <= 0:
         return None
-    parts = [
-        f"{SAVINGS_LABELS[item.kind]} {euros(item.saved_cents)}"
-        for item in totals.kinds
-        if item.saved_cents > 0
-    ]
+    parts = [f"{SAVINGS_LABELS[item.kind]} {euros(item.saved_cents)}" for item in totals.kinds if item.saved_cents > 0]
     return f"Discounts saved you {euros(totals.saved_cents)} ({', '.join(parts)})."
 
 
@@ -172,10 +153,7 @@ async def _offer_line(session: AsyncSession, user_id: UUID, now: datetime) -> st
     offers, _ = await staple_offers(session, user_id, [user_id], now)
     if not offers:
         return None
-    names = [
-        f"{offer.title} ({offer.label})" if offer.label else offer.title
-        for offer in offers[:MAX_OFFERS]
-    ]
+    names = [f"{offer.title} ({offer.label})" if offer.label else offer.title for offer in offers[:MAX_OFFERS]]
     return "On offer this week: " + ", ".join(names) + "."
 
 
@@ -193,9 +171,7 @@ async def build_summary(
     :raises OverflowError: When the history does not fit in a timestamp.
     """
     today = now.date()
-    first_at = await session.scalar(
-        select(func.min(Receipt.purchased_at)).where(Receipt.user_id == user_id, counted())
-    )
+    first_at = await session.scalar(select(func.min(Receipt.purchased_at)).where(Receipt.user_id == user_id, counted()))
     if first_at is None:
         return None
     first_day = first_at.astimezone(AMSTERDAM).date()

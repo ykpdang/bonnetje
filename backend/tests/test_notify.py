@@ -66,15 +66,12 @@ async def subscriber(
     """A user with targets whose summaries are long overdue, and the given settings."""
     user = await make_user("notified")
     await owner.execute(
-        "insert into notification_setting (user_id, weekly_sent_at, monthly_sent_at)"
-        " values ($1, $2, $2)",
+        "insert into notification_setting (user_id, weekly_sent_at, monthly_sent_at) values ($1, $2, $2)",
         user,
         MONDAY_MORNING - sent_ago,
     )
     for name, value in settings.items():
-        await owner.execute(
-            f"update notification_setting set {name} = $2 where user_id = $1", user, value
-        )
+        await owner.execute(f"update notification_setting set {name} = $2 where user_id = $1", user, value)
     for url in urls or (URL,):
         await owner.execute(
             "insert into notification_target (user_id, url_enc, kind) values ($1, $2, 'ntfy')",
@@ -96,8 +93,7 @@ async def link(owner: asyncpg.Connection, user: UUID, status: str = "ok") -> Non
 async def quiet(owner: asyncpg.Connection, user: UUID) -> None:
     """Keep the summaries out of a test about something else."""
     await owner.execute(
-        "update notification_setting set weekly_enabled = false, monthly_enabled = false"
-        " where user_id = $1",
+        "update notification_setting set weekly_enabled = false, monthly_enabled = false where user_id = $1",
         user,
     )
 
@@ -151,9 +147,7 @@ async def test_events_can_be_switched_off_per_user(
     notifier: Notifier,
     fake_apprise: type[FakeApprise],
 ) -> None:
-    user = await subscriber(
-        make_user, owner, notify_relink=False, weekly_enabled=False, monthly_enabled=False
-    )
+    user = await subscriber(make_user, owner, notify_relink=False, weekly_enabled=False, monthly_enabled=False)
     await link(owner, user, "needs_relink")
     await notifier.run_pass(MONDAY_MORNING)
     assert fake_apprise.sent == []
@@ -178,9 +172,7 @@ async def test_repeated_sync_failures_are_sent_once_until_a_sync_works(
     user = await subscriber(make_user, owner)
     await quiet(owner, user)
     await link(owner, user)
-    await owner.execute(
-        "update ah_account set last_sync_error = 'AH is down' where user_id = $1", user
-    )
+    await owner.execute("update ah_account set last_sync_error = 'AH is down' where user_id = $1", user)
     for days_ago in (3, 2):
         await _job(owner, user, "failed", MONDAY_MORNING - timedelta(days=days_ago))
     await notifier.run_pass(MONDAY_MORNING)
@@ -231,9 +223,7 @@ async def test_the_weekly_summary_has_the_total_budget_findings_and_a_link(
 ) -> None:
     user = await subscriber(make_user, owner, monthly_enabled=False)
     await _weeks(owner, user)
-    await owner.execute(
-        "insert into budget (user_id, category_key, amount_cents) values ($1, null, 40000)", user
-    )
+    await owner.execute("insert into budget (user_id, category_key, amount_cents) values ($1, null, 40000)", user)
 
     await notifier.run_pass(MONDAY_MORNING)
     [(_, title, body)] = fake_apprise.sent
@@ -253,8 +243,7 @@ async def test_the_weekly_summary_has_the_total_budget_findings_and_a_link(
 async def _discount(owner: asyncpg.Connection, receipt: int, user: UUID, *rows: tuple) -> None:
     for kind, name, amount in rows:
         await owner.execute(
-            "insert into receipt_discount (receipt_id, user_id, type, name, amount_cents)"
-            " values ($1, $2, $3, $4, $5)",
+            "insert into receipt_discount (receipt_id, user_id, type, name, amount_cents) values ($1, $2, $3, $4, $5)",
             receipt,
             user,
             kind,
@@ -274,9 +263,7 @@ async def _staple(owner: asyncpg.Connection, user: UUID, title: str, offer: str 
         MONDAY_MORNING - timedelta(days=2),
     )
     await owner.execute("update product set offer = $2::jsonb where webshop_id = $1", ids, offer)
-    await owner.execute(
-        "insert into hq_product (hq_id, webshop_id, resolved_at) values ($1, $1, now())", ids
-    )
+    await owner.execute("insert into hq_product (hq_id, webshop_id, resolved_at) values ($1, $1, now())", ids)
     for days_ago in (3, 10, 17, 24):
         receipt = await _receipt(owner, user, MONDAY_MORNING - timedelta(days=days_ago))
         await owner.execute(
@@ -340,9 +327,7 @@ async def test_the_weekly_summary_waits_for_its_weekday_and_hour(
     notifier: Notifier,
     fake_apprise: type[FakeApprise],
 ) -> None:
-    user = await subscriber(
-        make_user, owner, weekly_weekday=3, summary_hour=18, sent_ago=timedelta(days=2)
-    )
+    user = await subscriber(make_user, owner, weekly_weekday=3, summary_hour=18, sent_ago=timedelta(days=2))
     await _weeks(owner, user)
     # The last summary went out on Saturday, after the Thursday 18:00 slot; the next slot is
     # the coming Thursday.
@@ -377,9 +362,7 @@ async def test_the_monthly_summary_is_optional(
     await notifier.run_pass(first_of_december)
     assert fake_apprise.sent == []
 
-    await owner.execute(
-        "update notification_setting set monthly_enabled = true where user_id = $1", user
-    )
+    await owner.execute("update notification_setting set monthly_enabled = true where user_id = $1", user)
     await notifier.run_pass(first_of_december)
     [(_, title, body)] = fake_apprise.sent
     assert title == "Bonnetje: your November"
@@ -450,9 +433,7 @@ async def test_an_undelivered_message_is_retried_after_an_hour_not_every_pass(
     await notifier.run_pass(MONDAY_MORNING + RETRY_AFTER)
     assert len(fake_apprise.attempts) == 2
 
-    await owner.execute(
-        "update notification_target set url_enc = $2 where user_id = $1", user, encrypt(URL)
-    )
+    await owner.execute("update notification_target set url_enc = $2 where user_id = $1", user, encrypt(URL))
     await notifier.run_pass(MONDAY_MORNING + 2 * RETRY_AFTER)
     assert len(fake_apprise.sent) == 1
     await notifier.run_pass(MONDAY_MORNING + 5 * RETRY_AFTER)
@@ -467,21 +448,15 @@ async def test_a_test_message_is_sent_and_recorded(
 ) -> None:
     user = await subscriber(make_user, owner, URL, "ntfy://fail-broken")
     await quiet(owner, user)
-    await owner.execute(
-        "update notification_target set test_requested_at = now() where user_id = $1", user
-    )
+    await owner.execute("update notification_target set test_requested_at = now() where user_id = $1", user)
 
     await notifier.run_pass(MONDAY_MORNING)
 
-    assert [(url, title) for url, title, _ in fake_apprise.sent] == [
-        (URL, "Bonnetje: test message")
-    ]
+    assert [(url, title) for url, title, _ in fake_apprise.sent] == [(URL, "Bonnetje: test message")]
     async with user_session(user) as session:
         targets = (
             await session.scalars(
-                select(NotificationTarget).order_by(
-                    NotificationTarget.created_at, NotificationTarget.id
-                )
+                select(NotificationTarget).order_by(NotificationTarget.created_at, NotificationTarget.id)
             )
         ).all()
     assert [t.test_ok for t in targets] == [True, False]
@@ -496,14 +471,11 @@ async def test_a_test_asked_for_again_while_sending_stays_pending(
 ) -> None:
     user = await subscriber(make_user, owner)
     await quiet(owner, user)
-    await owner.execute(
-        "update notification_target set test_requested_at = now() where user_id = $1", user
-    )
+    await owner.execute("update notification_target set test_requested_at = now() where user_id = $1", user)
 
     async def send_while_asked_again(url: str, title: str, body: str, allow_private: bool) -> bool:
         await owner.execute(
-            "update notification_target set test_requested_at = now() + interval '1 second'"
-            " where user_id = $1",
+            "update notification_target set test_requested_at = now() + interval '1 second' where user_id = $1",
             user,
         )
         return True
@@ -525,14 +497,11 @@ async def test_a_test_of_a_target_that_cannot_be_decrypted_fails(
     user = await subscriber(make_user, owner)
     await quiet(owner, user)
     await owner.execute(
-        "update notification_target set url_enc = 'not-a-token', test_requested_at = now()"
-        " where user_id = $1",
+        "update notification_target set url_enc = 'not-a-token', test_requested_at = now() where user_id = $1",
         user,
     )
     await notifier.run_pass(MONDAY_MORNING)
-    row = await owner.fetchrow(
-        "select test_requested_at, test_ok from notification_target where user_id = $1", user
-    )
+    row = await owner.fetchrow("select test_requested_at, test_ok from notification_target where user_id = $1", user)
     assert row is not None
     assert row["test_requested_at"] is None and row["test_ok"] is False
 
@@ -563,9 +532,7 @@ async def test_a_new_hour_does_not_send_the_same_week_again(
     await _weeks(owner, user)
     await notifier.run_pass(MONDAY_MORNING)
     assert len(fake_apprise.sent) == 1
-    await owner.execute(
-        "update notification_setting set summary_hour = 20 where user_id = $1", user
-    )
+    await owner.execute("update notification_setting set summary_hour = 20 where user_id = $1", user)
     await notifier.run_pass(MONDAY_MORNING.replace(hour=20))
     await notifier.run_pass(MONDAY_MORNING + timedelta(days=1))
     assert len(fake_apprise.sent) == 1
@@ -630,9 +597,7 @@ async def test_a_target_that_cannot_be_decrypted_is_skipped_for_that_user_only(
     for user in (broken, fine):
         await quiet(owner, user)
         await link(owner, user, "needs_relink")
-    await owner.execute(
-        "update notification_target set url_enc = 'not-a-token' where user_id = $1", broken
-    )
+    await owner.execute("update notification_target set url_enc = 'not-a-token' where user_id = $1", broken)
     await notifier.run_pass(MONDAY_MORNING)
     assert [url for url, _, _ in fake_apprise.sent] == ["ntfy://fine-user"]
 
@@ -695,9 +660,5 @@ def test_monthly_slots() -> None:
     assert last_monthly_slot(datetime(2026, 12, 1, 7, tzinfo=AMSTERDAM), 8) == datetime(
         2026, 11, 1, 8, tzinfo=AMSTERDAM
     )
-    assert last_monthly_slot(datetime(2026, 1, 15, 7, tzinfo=AMSTERDAM), 8) == datetime(
-        2026, 1, 1, 8, tzinfo=AMSTERDAM
-    )
-    assert last_monthly_slot(datetime(2026, 1, 1, 7, tzinfo=AMSTERDAM), 8) == datetime(
-        2025, 12, 1, 8, tzinfo=AMSTERDAM
-    )
+    assert last_monthly_slot(datetime(2026, 1, 15, 7, tzinfo=AMSTERDAM), 8) == datetime(2026, 1, 1, 8, tzinfo=AMSTERDAM)
+    assert last_monthly_slot(datetime(2026, 1, 1, 7, tzinfo=AMSTERDAM), 8) == datetime(2025, 12, 1, 8, tzinfo=AMSTERDAM)

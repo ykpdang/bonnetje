@@ -162,9 +162,7 @@ def _retry_at(webshop_id: int, now: datetime) -> datetime:
 
 async def _store_failed(webshop_ids: Iterable[int], now: datetime) -> None:
     """Leave the products without a list and due again later, behind the others."""
-    rows = [
-        {"webshop_id": i, "wanted_at": now, "fetched_at": _retry_at(i, now)} for i in webshop_ids
-    ]
+    rows = [{"webshop_id": i, "wanted_at": now, "fetched_at": _retry_at(i, now)} for i in webshop_ids]
     if not rows:
         return
     statement = insert(AhSimilar).values(rows)

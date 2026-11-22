@@ -189,9 +189,7 @@ class RateLimiter:
 _shared_limiters: dict[tuple[float, float, bool], RateLimiter] = {}
 
 
-def shared_limiter(
-    requests_per_second: float, jitter: float = 0.5, pauses: bool = True
-) -> RateLimiter:
+def shared_limiter(requests_per_second: float, jitter: float = 0.5, pauses: bool = True) -> RateLimiter:
     """Return the process-wide limiter for a rate, creating it on first use.
 
     :param requests_per_second: The allowed request rate.
@@ -262,9 +260,7 @@ class AHClient:
             return self._settings.ah_android_client_version
         return self._settings.ah_client_version
 
-    def _headers(
-        self, kind: RequestKind, body: Any = None, store_id: int | None = None
-    ) -> dict[str, str]:
+    def _headers(self, kind: RequestKind, body: Any = None, store_id: int | None = None) -> dict[str, str]:
         """Build the headers the Albert Heijn app sends for a kind of request.
 
         The iOS headers are the ones known from the iOS client. The Android headers are
@@ -300,9 +296,7 @@ class AHClient:
                 headers["x-shopping-intent"] = "Store"
                 headers["x-favorite-store-id"] = str(store_id)
             return headers
-        headers["X-Fraud-Detection-Installation-Id"] = (
-            self.device.installation_id or self._fallback_installation_id
-        )
+        headers["X-Fraud-Detection-Installation-Id"] = self.device.installation_id or self._fallback_installation_id
         if kind == "token":
             # The captured token request carries no client headers, but the code exchange and
             # refresh have always sent them and AH accepts them.
@@ -355,17 +349,13 @@ class AHClient:
         :raises AHError: If AH answers with another error or a body that is not JSON.
         """
         try:
-            return await self._send(
-                method, path, json, params, kind, attempts, attempt_seconds, secrets, store_id
-            )
+            return await self._send(method, path, json, params, kind, attempts, attempt_seconds, secrets, store_id)
         except AHAuthError:
             if kind == "token" or self.reauthorize is None or self._reauthorized:
                 raise
         self._reauthorized = True
         await self.reauthorize()
-        return await self._send(
-            method, path, json, params, kind, attempts, attempt_seconds, secrets, store_id
-        )
+        return await self._send(method, path, json, params, kind, attempts, attempt_seconds, secrets, store_id)
 
     async def _send(
         self,
@@ -386,9 +376,7 @@ class AHClient:
         last_status: int | None = None
         for attempt in range(attempts):
             if attempt:
-                await asyncio.sleep(
-                    BACKOFF_SECONDS[attempt - 1] + random.uniform(0, MAX_JITTER_SECONDS)
-                )
+                await asyncio.sleep(BACKOFF_SECONDS[attempt - 1] + random.uniform(0, MAX_JITTER_SECONDS))
             await self._limiter.acquire()
             try:
                 response = await self._http.request(
@@ -558,9 +546,7 @@ class AHClient:
         body: dict[str, Any] = {"query": query}
         if variables is not None:
             body["variables"] = variables
-        payload = await self._request(
-            "POST", "/graphql", json=body, kind="graphql", store_id=store_id
-        )
+        payload = await self._request("POST", "/graphql", json=body, kind="graphql", store_id=store_id)
         errors = payload.get("errors") if isinstance(payload, dict) else None
         data = payload.get("data") if isinstance(payload, dict) else None
         return (
@@ -589,15 +575,10 @@ def _apollo_headers(body: Any) -> dict[str, str]:
     """
     query = body.get("query", "") if isinstance(body, dict) else ""
     headers = {
-        "Accept": (
-            "multipart/mixed;deferSpec=20220824, application/graphql-response+json,"
-            " application/json"
-        ),
+        "Accept": ("multipart/mixed;deferSpec=20220824, application/graphql-response+json, application/json"),
         "X-Apollo-Expire-Timeout": "3600000",
         "X-Apollo-Cache-Do-Not-Store": "true",
-        "X-Apollo-Cache-Operation-Type": "mutation"
-        if query.lstrip().startswith("mutation")
-        else "query",
+        "X-Apollo-Cache-Operation-Type": "mutation" if query.lstrip().startswith("mutation") else "query",
         "X-Apollo-Cache-Fetch-Policy": "NETWORK_ONLY",
         "X-Apollo-Cache-Key": hashlib.md5(
             jsonlib.dumps(body, sort_keys=True).encode(), usedforsecurity=False
@@ -623,9 +604,7 @@ def _token_rejected(kind: RequestKind, status: int, code: str | None) -> bool:
     return kind == "token" and status in (400, 403) and (code or "").lower() in REJECTED_TOKEN_CODES
 
 
-def _error_fields(
-    response: httpx.Response, secrets: Sequence[str]
-) -> tuple[str | None, str | None]:
+def _error_fields(response: httpx.Response, secrets: Sequence[str]) -> tuple[str | None, str | None]:
     """Return AH's error code and error message from a response body, without tokens.
 
     The code is the first text of reason, error and code; the message the first text of

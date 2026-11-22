@@ -150,9 +150,7 @@ def test_product_suggestion_accepts_a_spelling_variant_without_a_shared_word() -
         ("Mayoneur Sriracha mayo", "Mayoneur", "Mayoneur Cajun spice mayo", "Mayoneur"),
     ],
 )
-def test_product_suggestion_real_loose_matches(
-    title: str, brand: str, hit_title: str, hit_brand: str
-) -> None:
+def test_product_suggestion_real_loose_matches(title: str, brand: str, hit_title: str, hit_brand: str) -> None:
     assert product_suggestion(1, title, brand, [_hit(2, hit_title, hit_brand)]) is not None
 
 

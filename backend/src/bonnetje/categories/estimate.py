@@ -131,9 +131,7 @@ def _best(scored: list[tuple[float, float, int, SearchHit]]) -> Match | None:
     return Match(hit, score)
 
 
-def product_match(
-    webshop_id: int, title: str, brand: str | None, hits: Sequence[SearchHit]
-) -> Match | None:
+def product_match(webshop_id: int, title: str, brand: str | None, hits: Sequence[SearchHit]) -> Match | None:
     """Pick the hit whose category a product without one gets, by the rules above.
 
     :param webshop_id: The product, which is never its own match.
@@ -159,9 +157,7 @@ def product_match(
     return _best(scored)
 
 
-def product_suggestion(
-    webshop_id: int, title: str, brand: str | None, hits: Sequence[SearchHit]
-) -> Match | None:
+def product_suggestion(webshop_id: int, title: str, brand: str | None, hits: Sequence[SearchHit]) -> Match | None:
     """Pick the hit whose category is suggested for a product without one, by the rules above.
 
     :param webshop_id: The product, which is never its own match.

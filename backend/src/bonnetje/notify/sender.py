@@ -91,9 +91,7 @@ def _single_scheme(notifier: apprise.Apprise) -> str:
     if not services:
         raise UrlRefused("invalid_url", "Apprise does not understand this URL")
     if len(services) > 1:
-        raise UrlRefused(
-            "one_url_per_target", "A target holds one URL; add each URL as its own target"
-        )
+        raise UrlRefused("one_url_per_target", "A target holds one URL; add each URL as its own target")
     scheme = str(getattr(services[0], "schema", "") or "").lower()
     if scheme not in ALLOWED_SCHEMES:
         raise UrlRefused("scheme_not_allowed", "This kind of URL is not supported")

@@ -87,9 +87,7 @@ def _chunks[T](items: Sequence[T], size: int) -> Iterable[Sequence[T]]:
         yield items[start : start + size]
 
 
-async def _convert(
-    session: AsyncSession, client: AHClient, hq_ids: list[int], now: datetime
-) -> tuple[int, int]:
+async def _convert(session: AsyncSession, client: AHClient, hq_ids: list[int], now: datetime) -> tuple[int, int]:
     """Convert the hq ids that need it and store the result.
 
     :return: How many hq ids were sent and in how many requests.
@@ -197,9 +195,7 @@ async def _needs_fetch(
             continue
         sources.setdefault(webshop_id, set()).add(hq_id)
     stored = await session.execute(
-        select(Product.webshop_id, Product.fetched_at, Product.ah_format).where(
-            Product.webshop_id.in_(list(sources))
-        )
+        select(Product.webshop_id, Product.fetched_at, Product.ah_format).where(Product.webshop_id.in_(list(sources)))
     )
     for webshop_id, fetched_at, ah_format in stored:
         if webshop_id not in forced and is_fresh(
@@ -344,14 +340,10 @@ def product_values(fmt: str, parsed: ParsedProduct) -> dict[str, Any]:
 
 def has_prices(parsed: ParsedProduct) -> bool:
     """Tell whether a parsed product carries any price, which formats before gql.2 do not."""
-    return any(
-        value is not None for value in (parsed.was_cents, parsed.now_cents, parsed.unit_price_cents)
-    )
+    return any(value is not None for value in (parsed.was_cents, parsed.now_cents, parsed.unit_price_cents))
 
 
-async def record_prices(
-    session: AsyncSession, products: list[ParsedProduct], observed_at: datetime
-) -> None:
+async def record_prices(session: AsyncSession, products: list[ParsedProduct], observed_at: datetime) -> None:
     """Record the shared prices of products as seen at one fetch.
 
     A product without prices is skipped. A row for the same product and time is replaced, so
@@ -461,9 +453,7 @@ async def record_personal_checks(
     wanted = sorted(set(webshop_ids))
     if not wanted:
         return
-    ids = list(
-        await session.scalars(select(Product.webshop_id).where(Product.webshop_id.in_(wanted)))
-    )
+    ids = list(await session.scalars(select(Product.webshop_id).where(Product.webshop_id.in_(wanted))))
     if not ids:
         return
     statement = insert(PersonalCheck).values(
@@ -559,9 +549,7 @@ async def store_products(
             | {"image_url": func.coalesce(excluded.image_url, Product.image_url)},
         )
     )
-    await record_sizes(
-        session, {parsed.webshop_id: parsed.sales_unit_size for parsed, _ in products}, now
-    )
+    await record_sizes(session, {parsed.webshop_id: parsed.sales_unit_size for parsed, _ in products}, now)
     await store_paths(session, [parsed for parsed, _ in products])
     await record_prices(session, [parsed for parsed, _ in products], now)
 
@@ -668,9 +656,7 @@ async def insert_taxonomy_nodes(session: AsyncSession, paths: list[list[tuple[in
             nodes.setdefault(node_id, {"id": node_id, "name": name, "parent_id": parent})
             parent = node_id
     if nodes:
-        await session.execute(
-            insert(Taxonomy).values(list(nodes.values())).on_conflict_do_nothing()
-        )
+        await session.execute(insert(Taxonomy).values(list(nodes.values())).on_conflict_do_nothing())
 
 
 async def store_paths(session: AsyncSession, products: list[ParsedProduct]) -> None:
@@ -684,9 +670,7 @@ async def store_paths(session: AsyncSession, products: list[ParsedProduct]) -> N
     """
     await insert_taxonomy_nodes(session, [parsed.path for parsed in products])
     leaves = [
-        {"webshop_id": parsed.webshop_id, "taxonomy_id": parsed.path[-1][0]}
-        for parsed in products
-        if parsed.path
+        {"webshop_id": parsed.webshop_id, "taxonomy_id": parsed.path[-1][0]} for parsed in products if parsed.path
     ]
     if leaves:
         statement = insert(ProductTaxonomy).values(leaves)
@@ -752,9 +736,7 @@ async def resolve_products(
     if not ids:
         return ResolveStats(0, 0, 0, 0)
     converted, requests = await _convert(session, client, ids, now)
-    sources = await _needs_fetch(
-        session, user_id, ids, set(recent), now, refetch_after, set(forced)
-    )
+    sources = await _needs_fetch(session, user_id, ids, set(recent), now, refetch_after, set(forced))
     accepted: list[tuple[ParsedProduct, dict[str, Any]]] = []
     offers: list[PersonalOffer] = []
     warning_counts: Counter[str] = Counter()

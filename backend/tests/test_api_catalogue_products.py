@@ -72,9 +72,7 @@ async def test_search_matches_title_and_brand_ignoring_accents(
     assert _titles(await _list(api_client, q="100%", taxonomy_id=leaf)) == []
 
 
-async def test_category_filter_includes_descendants(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_category_filter_includes_descendants(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     leaf = await _leaf(owner)
     parent = await owner.fetchval("select parent_id from taxonomy where id = $1", leaf)
     other = await _leaf(owner, "Kaas")
@@ -141,9 +139,7 @@ async def test_times_bought_counts_the_scope_receipts_only(
     assert times(await _list(viewer, taxonomy_id=leaf)) == {"Mijn": 2, "Niemand": 0}
     household = await _list(viewer, taxonomy_id=leaf, scope=f"household:{household_id}")
     assert times(household) == {"Mijn": 3, "Niemand": 0}
-    response = await stranger.get(
-        "/api/catalogue/products", params={"scope": f"household:{household_id}"}
-    )
+    response = await stranger.get("/api/catalogue/products", params={"scope": f"household:{household_id}"})
     assert response.status_code == 404
 
 

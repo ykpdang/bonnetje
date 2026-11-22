@@ -126,12 +126,8 @@ async def _texts_to_search(session: AsyncSession, user_id: UUID, now: datetime) 
     Each is searched by its newest receipt text. Products the user already put in a group or
     category are left out.
     """
-    resolved = exists().where(
-        HqProduct.hq_id == ReceiptLine.hq_id, HqProduct.webshop_id.is_not(None)
-    )
-    overridden = exists().where(
-        LineOverride.user_id == user_id, LineOverride.hq_id == ReceiptLine.hq_id
-    )
+    resolved = exists().where(HqProduct.hq_id == ReceiptLine.hq_id, HqProduct.webshop_id.is_not(None))
+    overridden = exists().where(LineOverride.user_id == user_id, LineOverride.hq_id == ReceiptLine.hq_id)
     rows = await session.execute(
         select(ReceiptLine.hq_id, ReceiptLine.name)
         .join(
@@ -196,9 +192,7 @@ async def _store(
             statement.on_conflict_do_update(
                 index_elements=[key],
                 set_={
-                    name: getattr(statement.excluded, name)
-                    for name in rows[0]
-                    if name not in ("webshop_id", "hq_id")
+                    name: getattr(statement.excluded, name) for name in rows[0] if name not in ("webshop_id", "hq_id")
                 },
             )
         )
@@ -237,9 +231,7 @@ async def _store_results(
                 loose = product_suggestion(search.webshop_id, search.title, search.brand, hits)
                 if loose is not None:
                     paths.append(loose.hit.path)
-            estimates.append(
-                {"webshop_id": search.webshop_id, **_found(match, now), **_suggested(loose)}
-            )
+            estimates.append({"webshop_id": search.webshop_id, **_found(match, now), **_suggested(loose)})
         else:
             match = text_suggestion(search.text, hits)
             suggestions.append({"hq_id": search.hq_id, "query": search.text, **_found(match, now)})
@@ -301,9 +293,7 @@ async def estimate_categories(
     todo = (products + texts)[:max_searches]
     estimated = product_suggested = suggested = requests = 0
     for start in range(0, len(todo), SEARCH_BATCH):
-        found, loose, found_texts, sent = await _run_isolated(
-            session, client, todo[start : start + SEARCH_BATCH], now
-        )
+        found, loose, found_texts, sent = await _run_isolated(session, client, todo[start : start + SEARCH_BATCH], now)
         requests += sent
         estimated += found
         product_suggested += loose

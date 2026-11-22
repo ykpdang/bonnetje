@@ -54,9 +54,7 @@ class AppUser(Base):
     __tablename__ = "app_user"
     __table_args__ = (
         UniqueConstraint("oidc_issuer", "oidc_subject"),
-        CheckConstraint(
-            "(oidc_issuer is null) = (oidc_subject is null)", name="app_user_oidc_both_or_none"
-        ),
+        CheckConstraint("(oidc_issuer is null) = (oidc_subject is null)", name="app_user_oidc_both_or_none"),
         CheckConstraint(
             "username is null or (strpos(username, '@') = 0 and length(username) between 1 and 64)",
             name="app_user_username_shape",
@@ -94,9 +92,7 @@ class UserCredential(Base):
 
     __tablename__ = "user_credential"
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     password_hash: Mapped[str] = mapped_column(Text)
     changed_at: Mapped[datetime] = mapped_column(TZ, server_default=NOW)
 
@@ -110,25 +106,17 @@ class AuthToken(Base):
     __tablename__ = "auth_token"
     __table_args__ = (
         CheckConstraint("kind in ('invite', 'reset')", name="auth_token_kind"),
-        CheckConstraint(
-            "(kind = 'reset') = (user_id is not null)", name="auth_token_reset_has_user"
-        ),
+        CheckConstraint("(kind = 'reset') = (user_id is not null)", name="auth_token_reset_has_user"),
     )
 
     token_hash: Mapped[str] = mapped_column(Text, primary_key=True)
     kind: Mapped[str] = mapped_column(Text)
-    user_id: Mapped[UUID | None] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade")
-    )
-    created_by: Mapped[UUID | None] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="set null")
-    )
+    user_id: Mapped[UUID | None] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"))
+    created_by: Mapped[UUID | None] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="set null"))
     created_at: Mapped[datetime] = mapped_column(TZ, server_default=NOW)
     expires_at: Mapped[datetime] = mapped_column(TZ)
     used_at: Mapped[datetime | None] = mapped_column(TZ)
-    used_by: Mapped[UUID | None] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="set null")
-    )
+    used_by: Mapped[UUID | None] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="set null"))
 
 
 class InstanceSetting(Base):
@@ -146,12 +134,8 @@ class InstanceSetting(Base):
     __table_args__ = (
         CheckConstraint("id", name="instance_setting_one_row"),
         CheckConstraint("sync_hour between 0 and 23", name="instance_setting_sync_hour"),
-        CheckConstraint(
-            "notifications_max_targets >= 0", name="instance_setting_notifications_max_targets"
-        ),
-        CheckConstraint(
-            "catalogue_interval_days >= 1", name="instance_setting_catalogue_interval_days"
-        ),
+        CheckConstraint("notifications_max_targets >= 0", name="instance_setting_notifications_max_targets"),
+        CheckConstraint("catalogue_interval_days >= 1", name="instance_setting_catalogue_interval_days"),
         CheckConstraint(
             "catalogue_requests_per_day between 1 and 1000",
             name="instance_setting_catalogue_requests_per_day",
@@ -209,15 +193,11 @@ class AhAccount(Base):
     __tablename__ = "ah_account"
     __table_args__ = (
         CheckConstraint("status in ('ok','needs_relink')"),
-        CheckConstraint(
-            "(device_model is null) = (device_os is null)", name="ah_account_device_both_or_none"
-        ),
+        CheckConstraint("(device_model is null) = (device_os is null)", name="ah_account_device_both_or_none"),
         CheckConstraint("platform in ('ios', 'android')", name="ah_account_platform"),
     )
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     access_token_enc: Mapped[str] = mapped_column(Text)
     refresh_token_enc: Mapped[str] = mapped_column(Text)
     access_expires_at: Mapped[datetime | None] = mapped_column(TZ)
@@ -309,9 +289,7 @@ class ReceiptTag(Base):
             ondelete="cascade",
             name="receipt_tag_receipt_owner_fkey",
         ),
-        CheckConstraint(
-            "tag = btrim(tag) and char_length(tag) between 1 and 40", name="receipt_tag_shape"
-        ),
+        CheckConstraint("tag = btrim(tag) and char_length(tag) between 1 and 40", name="receipt_tag_shape"),
         Index("receipt_tag_once", "receipt_id", func.lower(text("tag")), unique=True),
         Index("receipt_tag_user", "user_id", "tag"),
     )
@@ -428,9 +406,7 @@ class LineOverride(Base):
         ),
     )
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     hq_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     category_group_id: Mapped[UUID | None] = mapped_column(PG_UUID)
     taxonomy_id: Mapped[int | None] = mapped_column(BigInteger)
@@ -449,12 +425,8 @@ class HouseholdMember(Base):
     __tablename__ = "household_member"
     __table_args__ = (CheckConstraint("role in ('owner','member')"),)
 
-    household_id: Mapped[UUID] = mapped_column(
-        ForeignKey("household.id", ondelete="cascade"), primary_key=True
-    )
-    user_id: Mapped[UUID] = mapped_column(
-        ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    household_id: Mapped[UUID] = mapped_column(ForeignKey("household.id", ondelete="cascade"), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     role: Mapped[str] = mapped_column(Text)
     joined_at: Mapped[datetime] = mapped_column(TZ, server_default=NOW)
 
@@ -490,12 +462,8 @@ class Budget(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
-    user_id: Mapped[UUID | None] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade")
-    )
-    household_id: Mapped[UUID | None] = mapped_column(
-        PG_UUID, ForeignKey("household.id", ondelete="cascade")
-    )
+    user_id: Mapped[UUID | None] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"))
+    household_id: Mapped[UUID | None] = mapped_column(PG_UUID, ForeignKey("household.id", ondelete="cascade"))
     category_key: Mapped[str | None] = mapped_column(Text)
     amount_cents: Mapped[int] = mapped_column(BigInteger)
     updated_at: Mapped[datetime] = mapped_column(TZ, server_default=NOW)
@@ -530,9 +498,7 @@ class NotificationSetting(Base):
 
     __tablename__ = "notification_setting"
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     notify_relink: Mapped[bool] = mapped_column(Boolean, server_default="true")
     notify_sync_failing: Mapped[bool] = mapped_column(Boolean, server_default="true")
     weekly_enabled: Mapped[bool] = mapped_column(Boolean, server_default="true")
@@ -604,9 +570,7 @@ class ProductPrice(Base):
 
     __tablename__ = "product_price"
 
-    webshop_id: Mapped[int] = mapped_column(
-        ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True
-    )
+    webshop_id: Mapped[int] = mapped_column(ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True)
     observed_at: Mapped[datetime] = mapped_column(TZ, primary_key=True)
     was_cents: Mapped[int | None] = mapped_column(BigInteger)
     now_cents: Mapped[int | None] = mapped_column(BigInteger)
@@ -624,12 +588,8 @@ class PersonalPrice(Base):
     __tablename__ = "personal_price"
     __table_args__ = (Index("personal_price_product", "webshop_id"),)
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
-    webshop_id: Mapped[int] = mapped_column(
-        ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
+    webshop_id: Mapped[int] = mapped_column(ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True)
     observed_at: Mapped[datetime] = mapped_column(TZ, primary_key=True)
     now_cents: Mapped[int | None] = mapped_column(BigInteger)
     offer: Mapped[dict[str, Any] | None] = mapped_column(NULLABLE_JSONB)
@@ -646,12 +606,8 @@ class PersonalCheck(Base):
     __tablename__ = "personal_check"
     __table_args__ = (Index("personal_check_product", "webshop_id"),)
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
-    webshop_id: Mapped[int] = mapped_column(
-        ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
+    webshop_id: Mapped[int] = mapped_column(ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True)
     checked_at: Mapped[datetime] = mapped_column(TZ)
 
 
@@ -669,9 +625,7 @@ class ProductSize(Base):
         ),
     )
 
-    webshop_id: Mapped[int] = mapped_column(
-        ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True
-    )
+    webshop_id: Mapped[int] = mapped_column(ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True)
     sales_unit_size: Mapped[str] = mapped_column(Text)
     valid_from: Mapped[datetime] = mapped_column(TZ, primary_key=True)
     valid_to: Mapped[datetime | None] = mapped_column(TZ)
@@ -688,9 +642,7 @@ class Taxonomy(Base):
 class ProductTaxonomy(Base):
     __tablename__ = "product_taxonomy"
 
-    webshop_id: Mapped[int] = mapped_column(
-        ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True
-    )
+    webshop_id: Mapped[int] = mapped_column(ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True)
     taxonomy_id: Mapped[int] = mapped_column(ForeignKey("taxonomy.id"))
 
 
@@ -713,9 +665,7 @@ class ProductEstimate(Base):
 
     __tablename__ = "product_estimate"
 
-    webshop_id: Mapped[int] = mapped_column(
-        ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True
-    )
+    webshop_id: Mapped[int] = mapped_column(ForeignKey("product.webshop_id", ondelete="cascade"), primary_key=True)
     searched_at: Mapped[datetime] = mapped_column(TZ)
     taxonomy_id: Mapped[int | None] = mapped_column(ForeignKey("taxonomy.id"))
     source_webshop_id: Mapped[int | None] = mapped_column(BigInteger)
@@ -739,9 +689,7 @@ class CatalogueProduct(Base):
     __tablename__ = "catalogue_product"
     __table_args__ = (
         CheckConstraint("unit_price_unit in ('kg', 'l')", name="catalogue_product_unit_price_unit"),
-        CheckConstraint(
-            "nutri_score in ('A', 'B', 'C', 'D', 'E')", name="catalogue_product_nutri_score"
-        ),
+        CheckConstraint("nutri_score in ('A', 'B', 'C', 'D', 'E')", name="catalogue_product_nutri_score"),
         Index("catalogue_product_taxonomy", "taxonomy_id"),
         Index("catalogue_product_hq", "hq_id"),
     )
@@ -805,17 +753,11 @@ class HiddenAlternative(Base):
     """A suggestion a user hid: alternative_webshop_id as an alternative for webshop_id."""
 
     __tablename__ = "hidden_alternative"
-    __table_args__ = (
-        CheckConstraint("webshop_id <> alternative_webshop_id", name="hidden_alternative_other"),
-    )
+    __table_args__ = (CheckConstraint("webshop_id <> alternative_webshop_id", name="hidden_alternative_other"),)
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     webshop_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
-    alternative_webshop_id: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True, autoincrement=False
-    )
+    alternative_webshop_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
     hidden_at: Mapped[datetime] = mapped_column(TZ, server_default=NOW)
 
 
@@ -826,13 +768,9 @@ class OverviewLayout(Base):
     """
 
     __tablename__ = "overview_layout"
-    __table_args__ = (
-        CheckConstraint("jsonb_typeof(layout) = 'object'", name="overview_layout_object"),
-    )
+    __table_args__ = (CheckConstraint("jsonb_typeof(layout) = 'object'", name="overview_layout_object"),)
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     layout: Mapped[dict[str, Any]] = mapped_column(JSONB)
     updated_at: Mapped[datetime] = mapped_column(TZ, server_default=NOW)
 
@@ -878,9 +816,7 @@ class UserStore(Base):
     __tablename__ = "user_store"
     __table_args__ = (Index("user_store_store", "store_id"),)
 
-    user_id: Mapped[UUID] = mapped_column(
-        PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True
-    )
+    user_id: Mapped[UUID] = mapped_column(PG_UUID, ForeignKey("app_user.id", ondelete="cascade"), primary_key=True)
     store_id: Mapped[int] = mapped_column(ForeignKey("ah_store.id"))
     chosen_at: Mapped[datetime] = mapped_column(TZ, server_default=NOW)
 
@@ -894,14 +830,10 @@ class StoreAssortment(Base):
 
     __tablename__ = "store_assortment"
     __table_args__ = (
-        CheckConstraint(
-            "status in ('IN_ASSORTMENT', 'NOT_IN_ASSORTMENT')", name="store_assortment_status"
-        ),
+        CheckConstraint("status in ('IN_ASSORTMENT', 'NOT_IN_ASSORTMENT')", name="store_assortment_status"),
     )
 
-    store_id: Mapped[int] = mapped_column(
-        ForeignKey("ah_store.id", ondelete="cascade"), primary_key=True
-    )
+    store_id: Mapped[int] = mapped_column(ForeignKey("ah_store.id", ondelete="cascade"), primary_key=True)
     webshop_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
     status: Mapped[str | None] = mapped_column(Text)
     checked_at: Mapped[datetime] = mapped_column(TZ)

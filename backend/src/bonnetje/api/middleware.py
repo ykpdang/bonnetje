@@ -69,9 +69,7 @@ def security_headers_middleware(
     """
     headers = security_headers(public_url)
 
-    async def middleware(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+    async def middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         response = await call_next(request)
         for name, value in headers.items():
             response.headers.setdefault(name, value)
@@ -115,9 +113,7 @@ class BodyLimitMiddleware:
             await self.app(scope, receive, send)
             return
         limit = self.limits.get(scope["path"], self.default_limit)
-        declared = next(
-            (value for name, value in scope["headers"] if name == b"content-length"), None
-        )
+        declared = next((value for name, value in scope["headers"] if name == b"content-length"), None)
         if declared is not None and declared.isdigit() and int(declared) > limit:
             error = _too_large(limit)
             await error_response(error.status_code, error.code, error.message)(scope, receive, send)

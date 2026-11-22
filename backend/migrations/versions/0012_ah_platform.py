@@ -24,12 +24,8 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "ah_account", sa.Column("platform", sa.Text, nullable=False, server_default="ios")
-    )
-    op.create_check_constraint(
-        "ah_account_platform", "ah_account", "platform in ('ios', 'android')"
-    )
+    op.add_column("ah_account", sa.Column("platform", sa.Text, nullable=False, server_default="ios"))
+    op.create_check_constraint("ah_account_platform", "ah_account", "platform in ('ios', 'android')")
     op.alter_column("ah_account", "device_ios", new_column_name="device_os")
 
 

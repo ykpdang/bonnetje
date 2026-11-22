@@ -122,9 +122,7 @@ async def test_public_destinations_are_allowed(url: str) -> None:
     await guard.check_url(url, allow_private=False)
 
 
-@pytest.mark.parametrize(
-    "url", ["file:///etc/passwd", "xml://localhost/x", "dbus://", "gnome://", "windows://", "x"]
-)
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "xml://localhost/x", "dbus://", "gnome://", "windows://", "x"])
 async def test_local_and_unknown_schemes_are_refused_even_when_private_is_allowed(url: str) -> None:
     with pytest.raises(guard.UrlRefused) as refused:
         await guard.check_url(url, allow_private=True)
@@ -181,9 +179,7 @@ async def test_a_disabled_admin_is_not_exempt(
     api_client: httpx.AsyncClient, owner: asyncpg.Connection, fake_apprise: type[FakeApprise]
 ) -> None:
     me = await _user_id(api_client)
-    await owner.execute(
-        "update app_user set is_admin = true, disabled_at = now() where id = $1", me
-    )
+    await owner.execute("update app_user set is_admin = true, disabled_at = now() where id = $1", me)
     async with user_session(me) as session:
         assert await guard.is_admin(session, me) is False
 
@@ -199,8 +195,7 @@ async def test_the_address_is_checked_again_when_sending(
     await owner.execute("delete from notification_setting")
     user = await subscriber(make_user, owner, "ntfy://ntfy.example.com/topic")  # type: ignore[arg-type]
     await owner.execute(
-        "update notification_setting set weekly_enabled = false, monthly_enabled = false"
-        " where user_id = $1",
+        "update notification_setting set weekly_enabled = false, monthly_enabled = false where user_id = $1",
         user,
     )
     await owner.execute(

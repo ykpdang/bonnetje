@@ -57,9 +57,7 @@ async def _category_names(session: AsyncSession, keys: list[str]) -> dict[str, s
     group_ids = [UUID(key[6:]) for key in keys if key.startswith("group:")]
     names: dict[str, str] = {}
     if ah_ids:
-        rows = await session.execute(
-            select(Taxonomy.id, Taxonomy.name).where(Taxonomy.id.in_(ah_ids))
-        )
+        rows = await session.execute(select(Taxonomy.id, Taxonomy.name).where(Taxonomy.id.in_(ah_ids)))
         names.update({f"ah:{node_id}": name for node_id, name in rows})
     if group_ids:
         rows = await session.execute(
@@ -70,11 +68,7 @@ async def _category_names(session: AsyncSession, keys: list[str]) -> dict[str, s
 
 
 async def _load(session: AsyncSession, user_id: UUID, household_id: UUID | None) -> list[Budget]:
-    return list(
-        await session.scalars(
-            select(Budget).where(_owned_by(user_id, household_id)).order_by(Budget.id)
-        )
-    )
+    return list(await session.scalars(select(Budget).where(_owned_by(user_id, household_id)).order_by(Budget.id)))
 
 
 async def _view(session: AsyncSession, user_id: UUID, household_id: UUID | None) -> schemas.Budgets:
@@ -106,9 +100,7 @@ async def get_budgets(user_id: CurrentUser, session: Db, scope: Scope) -> schema
     return await _view(session, user_id, _household_of(scope))
 
 
-async def _check_keys(
-    session: AsyncSession, user_id: UUID, household_id: UUID | None, keys: list[str]
-) -> None:
+async def _check_keys(session: AsyncSession, user_id: UUID, household_id: UUID | None, keys: list[str]) -> None:
     """Refuse budget categories that are no top-level category or own group.
 
     :param keys: Normalized budget keys.
@@ -119,15 +111,11 @@ async def _check_keys(
     group_ids = {UUID(key[6:]) for key in keys if key.startswith("group:")}
     known: set[str] = set()
     if ah_ids:
-        tops = await session.scalars(
-            select(Taxonomy.id).where(Taxonomy.id.in_(ah_ids), Taxonomy.parent_id.is_(None))
-        )
+        tops = await session.scalars(select(Taxonomy.id).where(Taxonomy.id.in_(ah_ids), Taxonomy.parent_id.is_(None)))
         known.update(f"ah:{found}" for found in tops)
     if group_ids and household_id is None:
         own = await session.scalars(
-            select(CategoryGroup.id).where(
-                CategoryGroup.id.in_(group_ids), CategoryGroup.user_id == user_id
-            )
+            select(CategoryGroup.id).where(CategoryGroup.id.in_(group_ids), CategoryGroup.user_id == user_id)
         )
         known.update(f"group:{found}" for found in own)
     unknown = [key for key in keys if key not in known]
@@ -141,9 +129,7 @@ async def _check_keys(
 
 
 @router.put("/budgets")
-async def put_budgets(
-    body: schemas.BudgetsUpdate, user_id: CurrentUser, session: Db, scope: Scope
-) -> schemas.Budgets:
+async def put_budgets(body: schemas.BudgetsUpdate, user_id: CurrentUser, session: Db, scope: Scope) -> schemas.Budgets:
     """Replace a scope's monthly budgets.
 
     :param body: The total, or None for no total, and the per-category budgets.
@@ -168,18 +154,12 @@ async def put_budgets(
     if body.total_cents is not None:
         amounts.insert(0, (None, body.total_cents))
     for key, cents in amounts:
-        session.add(
-            Budget(
-                user_id=owner_id, household_id=household_id, category_key=key, amount_cents=cents
-            )
-        )
+        session.add(Budget(user_id=owner_id, household_id=household_id, category_key=key, amount_cents=cents))
     await session.flush()
     return await _view(session, user_id, household_id)
 
 
-async def _daily_totals(
-    session: AsyncSession, user_ids: list[UUID], start: date, end: date
-) -> dict[date, int]:
+async def _daily_totals(session: AsyncSession, user_ids: list[UUID], start: date, end: date) -> dict[date, int]:
     """Return the receipt totals per Amsterdam day, for days with receipts."""
     lower, upper = amsterdam_range(start, end)
     day = cast(func.timezone("Europe/Amsterdam", Receipt.purchased_at), Date())
@@ -200,11 +180,7 @@ def _category_spent(lines: list[schemas.Line], key: str) -> int:
     """Return the net spend of a budget category: an AH top level or the viewer's group."""
     if key.startswith("ah:"):
         top = int(key[3:])
-        return sum(
-            line.net_cents
-            for line in lines
-            if line.category_path and line.category_path[0].id == top
-        )
+        return sum(line.net_cents for line in lines if line.category_path and line.category_path[0].id == top)
     return sum(line.net_cents for line in lines if line.group.key == key)
 
 
@@ -268,11 +244,7 @@ async def compute_pace(
     keyed = [row for row in budgets if row.category_key is not None]
     categories: list[schemas.CategoryPace] = []
     if keyed:
-        lines = (
-            await load_lines(session, user_ids, month.start, as_of, user_id)
-            if as_of is not None
-            else []
-        )
+        lines = await load_lines(session, user_ids, month.start, as_of, user_id) if as_of is not None else []
         names = await _category_names(session, [row.category_key or "" for row in keyed])
         for row in keyed:
             key = row.category_key or ""

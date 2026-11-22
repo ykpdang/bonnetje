@@ -28,9 +28,7 @@ def _split(amount: int, weights: Sequence[int]) -> list[int]:
     return [sign * p for p in parts]
 
 
-def allocate_discounts(
-    lines: Sequence[ParsedLine], discounts: Sequence[ParsedDiscount]
-) -> list[int]:
+def allocate_discounts(lines: Sequence[ParsedLine], discounts: Sequence[ParsedDiscount]) -> list[int]:
     """Spread receipt discounts over lines, so category totals add up to what was paid.
 
     A BONUS discount goes to lines flagged B, a BBOX discount to lines flagged BB, any other

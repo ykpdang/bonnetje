@@ -101,11 +101,7 @@ async def setup_hash_matches(settings: Settings, token_hash: str) -> bool:
     if settings.setup_token:
         return hmac.compare_digest(token_hash.encode(), hash_token(settings.setup_token).encode())
     async with system_session() as session:
-        return bool(
-            await session.scalar(
-                text("select bonnetje_setup_token_ok(:hash)"), {"hash": token_hash}
-            )
-        )
+        return bool(await session.scalar(text("select bonnetje_setup_token_ok(:hash)"), {"hash": token_hash}))
 
 
 async def setup_token_matches(settings: Settings, token: str) -> bool:
@@ -135,8 +131,7 @@ async def log_setup_token(settings: Settings) -> None:
     token = await make_setup_token(replace=False)
     if token is not None:
         log.warning(
-            "No users yet. Create the first admin at %s with the setup token %s"
-            " (shown only this once)",
+            "No users yet. Create the first admin at %s with the setup token %s (shown only this once)",
             url,
             token,
         )
@@ -157,9 +152,7 @@ async def needs_setup() -> bool:
         return bool(await session.scalar(text("select bonnetje_needs_setup()")))
 
 
-async def start_session(
-    user_id: UUID, previous_token: str | None = None, *, session_days: int
-) -> str:
+async def start_session(user_id: UUID, previous_token: str | None = None, *, session_days: int) -> str:
     """Start a session for a user and record the login.
 
     :param user_id: The user.
@@ -172,19 +165,13 @@ async def start_session(
     token = secrets.token_urlsafe(32)
     expires_at = datetime.now(UTC) + timedelta(days=session_days)
     async with system_session() as session:
-        allowed = await session.scalar(
-            text("select bonnetje_mark_login(:id)"), {"id": str(user_id)}
-        )
+        allowed = await session.scalar(text("select bonnetje_mark_login(:id)"), {"id": str(user_id)})
         if not allowed:
             raise AccountDisabled
         if previous_token:
-            await session.execute(
-                delete(WebSession).where(WebSession.token_hash == hash_token(previous_token))
-            )
+            await session.execute(delete(WebSession).where(WebSession.token_hash == hash_token(previous_token)))
         await session.execute(
-            insert(WebSession).values(
-                token_hash=hash_token(token), user_id=user_id, expires_at=expires_at
-            )
+            insert(WebSession).values(token_hash=hash_token(token), user_id=user_id, expires_at=expires_at)
         )
     return token
 
@@ -217,10 +204,7 @@ async def complete_login(
     async with system_session() as session:
         user_id = (
             await session.execute(
-                text(
-                    "select bonnetje_upsert_user("
-                    ":issuer, :subject, :email, :email_normalized, :verified, :name)"
-                ),
+                text("select bonnetje_upsert_user(:issuer, :subject, :email, :email_normalized, :verified, :name)"),
                 {
                     "issuer": issuer,
                     "subject": subject,
@@ -295,9 +279,7 @@ async def session_user(token: str) -> UUID | None:
     async with system_session() as session:
         row = (
             await session.execute(
-                select(WebSession.user_id, WebSession.expires_at).where(
-                    WebSession.token_hash == token_hash
-                )
+                select(WebSession.user_id, WebSession.expires_at).where(WebSession.token_hash == token_hash)
             )
         ).first()
         if row is None:
@@ -436,9 +418,7 @@ async def config(request: Request) -> schemas.AuthConfig:
 
 
 @router.get("/login")
-async def login(
-    request: Request, next_path: Annotated[str | None, Query(alias="next")] = None
-) -> Response:
+async def login(request: Request, next_path: Annotated[str | None, Query(alias="next")] = None) -> Response:
     """Start an OIDC login, or in dev mode log in at once and redirect to next.
 
     :param request: The request.
@@ -451,9 +431,7 @@ async def login(
     previous = request.cookies.get(SESSION_COOKIE)
     if settings.auth_mode == "dev":
         if await needs_setup():
-            user_id = await create_first_admin(
-                issuer=DEV_ISSUER, subject=DEV_SUBJECT, name=DEV_NAME
-            )
+            user_id = await create_first_admin(issuer=DEV_ISSUER, subject=DEV_SUBJECT, name=DEV_NAME)
             token = await start_session(user_id, previous, session_days=settings.session_days)
         else:
             token = await complete_login(
@@ -503,9 +481,7 @@ async def callback(request: Request) -> Response:
         # Authlib checks the ID token with joserfc and lets its errors through.
         raise ApiError(400, "login_failed", "Login failed: the ID token is not valid") from exc
     except httpx.HTTPError as exc:
-        raise ApiError(
-            400, "login_failed", "Login failed: the login provider could not be reached"
-        ) from exc
+        raise ApiError(400, "login_failed", "Login failed: the login provider could not be reached") from exc
     userinfo = token.get("userinfo")
     if not isinstance(userinfo, dict):
         raise ApiError(400, "login_failed", "Login failed: the provider sent no ID token")
@@ -521,18 +497,12 @@ async def callback(request: Request) -> Response:
     setup_mark = request.session.pop(SETUP_MARK, None)
     try:
         if await needs_setup():
-            if not isinstance(setup_mark, str) or not await setup_hash_matches(
-                settings, setup_mark
-            ):
-                raise ApiError(
-                    403, "setup_required", "Enter the setup token before the first login"
-                )
+            if not isinstance(setup_mark, str) or not await setup_hash_matches(settings, setup_mark):
+                raise ApiError(403, "setup_required", "Enter the setup token before the first login")
             user_id = await create_first_admin(
                 issuer=issuer, subject=subject, email=email, email_verified=verified, name=name
             )
-            session_token = await start_session(
-                user_id, previous, session_days=settings.session_days
-            )
+            session_token = await start_session(user_id, previous, session_days=settings.session_days)
         else:
             session_token = await complete_login(
                 issuer,

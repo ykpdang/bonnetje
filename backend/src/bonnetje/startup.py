@@ -29,9 +29,7 @@ def load_settings() -> Settings:
         return get_settings()
     except ValidationError as exc:
         names = sorted({f"BONNETJE_{str(err['loc'][0]).upper()}" for err in exc.errors()})
-        raise StartupError(
-            "Invalid configuration. Fix these environment variables: " + ", ".join(names)
-        ) from None
+        raise StartupError("Invalid configuration. Fix these environment variables: " + ", ".join(names)) from None
 
 
 def _head_revision() -> str:
@@ -61,12 +59,7 @@ async def check_startup(settings: Settings, conn: AsyncConnection) -> None:
     problems = settings.auth_problems()
 
     role = (
-        await conn.execute(
-            text(
-                "select rolname, rolsuper or rolbypassrls from pg_roles"
-                " where rolname = current_user"
-            )
-        )
+        await conn.execute(text("select rolname, rolsuper or rolbypassrls from pg_roles where rolname = current_user"))
     ).one()
     if role[1]:
         problems.append(

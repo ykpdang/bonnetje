@@ -28,9 +28,7 @@ async def _bare_product(owner: asyncpg.Connection, title: str = "Valess Crispy s
     return await _product(owner, [], title)
 
 
-async def _estimate(
-    owner: asyncpg.Connection, webshop_id: int, path: list[tuple[int, str]], source: str
-) -> None:
+async def _estimate(owner: asyncpg.Connection, webshop_id: int, path: list[tuple[int, str]], source: str) -> None:
     parent = None
     for node_id, name in path:
         await owner.execute(
@@ -55,9 +53,7 @@ async def _buy(owner: asyncpg.Connection, user_id: UUID, hq_id: int, name: str =
 
 
 async def _lines(client: httpx.AsyncClient) -> list[dict[str, Any]]:
-    response = await client.get(
-        "/api/lines", params={"scope": "me", "from": "2026-11-10", "to": "2026-11-10"}
-    )
+    response = await client.get("/api/lines", params={"scope": "me", "from": "2026-11-10", "to": "2026-11-10"})
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -78,9 +74,7 @@ async def test_estimated_category_counts_and_is_marked(
 
     products = (await api_client.get("/api/products", params={"scope": "me"})).json()
     assert products["items"][0]["category_estimated"] is True
-    by_category = await api_client.get(
-        "/api/products", params={"scope": "me", "taxonomy_id": path[0][0]}
-    )
+    by_category = await api_client.get("/api/products", params={"scope": "me", "taxonomy_id": path[0][0]})
     assert [p["webshop_id"] for p in by_category.json()["items"]] == [webshop_id]
     unknown = await api_client.get("/api/products", params={"scope": "me", "group": "unknown"})
     assert unknown.json()["items"] == []
@@ -94,9 +88,7 @@ async def test_estimated_category_counts_and_is_marked(
     assert detail["product"]["estimated_from"] == "Valess Vega Crispy sticks 2-pack"
 
 
-async def test_a_fix_replaces_the_estimate(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_a_fix_replaces_the_estimate(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     hq_id, webshop_id = await _bare_product(owner)
     await _estimate(owner, webshop_id, [(_new_id(), "Snacks")], "Valess Vega")
@@ -118,9 +110,7 @@ async def test_a_fix_replaces_the_estimate(
     assert detail["product"]["estimated_from"] is None
 
 
-async def test_ah_category_wins_over_an_old_estimate(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_ah_category_wins_over_an_old_estimate(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     path = _path()
     hq_id, webshop_id = await _product(owner, path)
@@ -225,9 +215,7 @@ async def test_today_price_is_hidden_when_old_or_delisted(
     assert shown == {"fresh": True, "old": False, "delisted": False}
 
 
-async def test_old_own_offer_is_left_out(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_old_own_offer_is_left_out(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     hq_id, webshop_id = await _product(owner, _path(), "AH Broccoli")
     await _buy(owner, user_id, hq_id)
@@ -258,20 +246,14 @@ async def test_suggestions_for_visible_unknown_products(
         )
         await _buy(owner, user_id, hq_id, "BANAAN")
     no_match = _new_id()
-    await owner.execute(
-        "insert into hq_suggestion (hq_id, query, searched_at) values ($1, 'X', now())", no_match
-    )
+    await owner.execute("insert into hq_suggestion (hq_id, query, searched_at) values ($1, 'X', now())", no_match)
     await _buy(owner, user_id, no_match, "X")
     _, webshop_id = await _product(owner, [], "AH Bananen los")
-    await owner.execute(
-        "insert into hq_product (hq_id, webshop_id) values ($1, $2)", resolved, webshop_id
-    )
+    await owner.execute("insert into hq_product (hq_id, webshop_id) values ($1, $2)", resolved, webshop_id)
 
     response = await client.get("/api/category-suggestions")
     assert response.status_code == 200, response.text
-    assert response.json() == [
-        {"hq_id": mine, "path": _nodes(path), "title": "AH Bananen", "score": 0.8}
-    ]
+    assert response.json() == [{"hq_id": mine, "path": _nodes(path), "title": "AH Bananen", "score": 0.8}]
     assert (await stranger.get("/api/category-suggestions")).json() == []
 
 
@@ -302,9 +284,7 @@ async def test_suggestions_for_products_without_category_or_estimate(
     body = (await api_client.get("/api/category-suggestions")).json()
 
     # A product with an estimate needs no suggestion.
-    assert body == [
-        {"hq_id": loose_hq, "path": _nodes(path), "title": "Hollandse kersen", "score": 0.75}
-    ]
+    assert body == [{"hq_id": loose_hq, "path": _nodes(path), "title": "Hollandse kersen", "score": 0.75}]
     # A suggestion never counts as the category.
     [line] = [x for x in await _lines(api_client) if x["hq_id"] == loose_hq]
     assert (line["group"]["key"], line["category_estimated"]) == ("unknown", False)
@@ -328,7 +308,5 @@ async def test_taxonomy_holds_the_categories_of_own_fixes(
 async def _estimate_nodes(owner: asyncpg.Connection, path: list[tuple[int, str]]) -> None:
     parent = None
     for node_id, name in path:
-        await owner.execute(
-            "insert into taxonomy (id, name, parent_id) values ($1, $2, $3)", node_id, name, parent
-        )
+        await owner.execute("insert into taxonomy (id, name, parent_id) values ($1, $2, $3)", node_id, name, parent)
         parent = node_id

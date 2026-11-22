@@ -174,10 +174,7 @@ async def _receipt_batch(user_id: UUID, after: int) -> list[dict[str, Any]]:
     async def build(session: AsyncSession) -> list[dict[str, Any]]:
         receipts = list(
             await session.scalars(
-                select(Receipt)
-                .where(Receipt.user_id == user_id, Receipt.id > after)
-                .order_by(Receipt.id)
-                .limit(BATCH)
+                select(Receipt).where(Receipt.user_id == user_id, Receipt.id > after).order_by(Receipt.id).limit(BATCH)
             )
         )
         ids = [receipt.id for receipt in receipts]
@@ -225,18 +222,12 @@ async def _receipts(user_id: UUID) -> AsyncIterator[str]:
     yield "\n]\n"
 
 
-async def _personal_price_batch(
-    user_id: UUID, after: tuple[datetime, int] | None
-) -> list[dict[str, Any]]:
+async def _personal_price_batch(user_id: UUID, after: tuple[datetime, int] | None) -> list[dict[str, Any]]:
     async def build(session: AsyncSession) -> list[dict[str, Any]]:
         query = select(PersonalPrice).where(PersonalPrice.user_id == user_id)
         if after is not None:
-            query = query.where(
-                tuple_(PersonalPrice.observed_at, PersonalPrice.webshop_id) > tuple_(*after)
-            )
-        rows = await session.scalars(
-            query.order_by(PersonalPrice.observed_at, PersonalPrice.webshop_id).limit(BATCH)
-        )
+            query = query.where(tuple_(PersonalPrice.observed_at, PersonalPrice.webshop_id) > tuple_(*after))
+        rows = await session.scalars(query.order_by(PersonalPrice.observed_at, PersonalPrice.webshop_id).limit(BATCH))
         return [
             {
                 "webshop_id": row.webshop_id,
@@ -268,9 +259,7 @@ async def _personal_prices(user_id: UUID) -> AsyncIterator[str]:
 async def _groups(user_id: UUID) -> AsyncIterator[str]:
     async def build(session: AsyncSession) -> list[dict[str, Any]]:
         groups = await session.scalars(
-            select(CategoryGroup)
-            .where(CategoryGroup.user_id == user_id)
-            .order_by(CategoryGroup.name, CategoryGroup.id)
+            select(CategoryGroup).where(CategoryGroup.user_id == user_id).order_by(CategoryGroup.name, CategoryGroup.id)
         )
         members = await session.execute(
             select(CategoryGroupMember.group_id, CategoryGroupMember.taxonomy_id)
@@ -341,9 +330,7 @@ async def _budgets(user_id: UUID) -> AsyncIterator[str]:
     async def build(session: AsyncSession) -> list[dict[str, Any]]:
         mine = select(HouseholdMember.household_id).where(HouseholdMember.user_id == user_id)
         rows = await session.scalars(
-            select(Budget)
-            .where((Budget.user_id == user_id) | Budget.household_id.in_(mine))
-            .order_by(Budget.id)
+            select(Budget).where((Budget.user_id == user_id) | Budget.household_id.in_(mine)).order_by(Budget.id)
         )
         return [
             {
@@ -413,19 +400,14 @@ async def _notifications(user_id: UUID) -> AsyncIterator[str]:
                 "weekly_weekday": setting.weekly_weekday,
                 "summary_hour": setting.summary_hour,
             },
-            "targets": [
-                {"id": target.id, "kind": target.kind, "created_at": target.created_at}
-                for target in targets
-            ],
+            "targets": [{"id": target.id, "kind": target.kind, "created_at": target.created_at} for target in targets],
         }
 
     yield await _one_document(user_id, build)
 
 
 async def _csv_month(session: AsyncSession, user_id: UUID, month: Period, header: bool) -> str:
-    lines = await load_lines(
-        session, [user_id], month.start, month.end, user_id, include_excluded=True
-    )
+    lines = await load_lines(session, [user_id], month.start, month.end, user_id, include_excluded=True)
     return lines_to_csv(lines, None, header=header)
 
 
@@ -440,9 +422,7 @@ async def _month_lines(user_id: UUID, first: date, today: date) -> AsyncIterator
 
 async def _csv(user_id: UUID) -> AsyncIterator[str]:
     async def first_day(session: AsyncSession) -> date | None:
-        at = await session.scalar(
-            select(func.min(Receipt.purchased_at)).where(Receipt.user_id == user_id)
-        )
+        at = await session.scalar(select(func.min(Receipt.purchased_at)).where(Receipt.user_id == user_id))
         return at.astimezone(AMSTERDAM).date() if at is not None else None
 
     first = await _read(user_id, first_day)

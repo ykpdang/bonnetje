@@ -156,12 +156,8 @@ async def _products(
             taxonomy_id, suggested_from, _ = suggestions[hq_id]
             path = tree.path_of(taxonomy_id)
             if path:
-                suggestion = schemas.SuggestedCategory(
-                    path=category_nodes(path), title=suggested_from or ""
-                )
-        reason: Literal["unresolved", "no_category"] = (
-            "unresolved" if webshop_id is None else "no_category"
-        )
+                suggestion = schemas.SuggestedCategory(path=category_nodes(path), title=suggested_from or "")
+        reason: Literal["unresolved", "no_category"] = "unresolved" if webshop_id is None else "no_category"
         uncategorized.append(
             schemas.UncategorizedProduct(
                 hq_id=hq_id,
@@ -196,9 +192,7 @@ async def _unreconciled(session: AsyncSession, user_id: UUID) -> list[schemas.Un
         .order_by(Receipt.purchased_at.desc(), Receipt.id.desc())
     )
     return [
-        schemas.UnreconciledReceipt(
-            id=receipt_id, purchased_at=at, store=store, total_cents=total, diff_cents=diff
-        )
+        schemas.UnreconciledReceipt(id=receipt_id, purchased_at=at, store=store, total_cents=total, diff_cents=diff)
         for receipt_id, at, store, total, diff in rows
     ]
 

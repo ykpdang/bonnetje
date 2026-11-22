@@ -110,9 +110,7 @@ async def _refresh(client: AHClient, user: UUID) -> Any:
         return await refresh_staple_offers(session, client, user, NOW)
 
 
-async def _setup(
-    client: AHClient, make_user: MakeUser, owner: Owner, count: int
-) -> tuple[UUID, list[int]]:
+async def _setup(client: AHClient, make_user: MakeUser, owner: Owner, count: int) -> tuple[UUID, list[int]]:
     user = await make_user("a")
     hq_ids = first_hq_ids(count)
     await run(client, user, hq_ids)
@@ -217,9 +215,7 @@ async def test_household_staples_count_for_each_member(
 ) -> None:
     alice, hq_ids = await _setup(client, make_user, owner, 2)
     bob = await make_user("b")
-    [household] = await owner(
-        "insert into household (name, created_by) values ('Thuis', $1) returning id", alice
-    )
+    [household] = await owner("insert into household (name, created_by) values ('Thuis', $1) returning id", alice)
     for member in (alice, bob):
         await owner(
             "insert into household_member (household_id, user_id, role) values ($1, $2, 'owner')",
@@ -235,9 +231,7 @@ async def test_each_member_gets_their_own_offers_refreshed(
 ) -> None:
     alice, hq_ids = await _setup(client, make_user, owner, 2)
     bob = await make_user("b")
-    [household] = await owner(
-        "insert into household (name, created_by) values ('Thuis', $1) returning id", alice
-    )
+    [household] = await owner("insert into household (name, created_by) values ('Thuis', $1) returning id", alice)
     for member in (alice, bob):
         await owner(
             "insert into household_member (household_id, user_id, role) values ($1, $2, 'owner')",
@@ -259,9 +253,7 @@ async def _staple_ids(owner: Owner, hq_ids: list[int]) -> list[int]:
     return [row["webshop_id"] for row in rows]
 
 
-async def test_an_offer_that_ended_stops_counting(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_an_offer_that_ended_stops_counting(client: AHClient, ah: Ah, make_user: MakeUser, owner: Owner) -> None:
     user, hq_ids = await _setup(client, make_user, owner, 6)
     plain = [
         i
@@ -280,8 +272,7 @@ async def test_an_offer_that_ended_stops_counting(
     await _age(owner, NOW - timedelta(days=1))
     await _refresh(client, user)
     rows = await owner(
-        "select offer from personal_price where user_id = $1 and webshop_id = $2"
-        " order by observed_at desc limit 1",
+        "select offer from personal_price where user_id = $1 and webshop_id = $2 order by observed_at desc limit 1",
         user,
         webshop_id,
     )
@@ -303,8 +294,7 @@ async def test_quarantined_and_gone_staples_do_not_take_slots(
     await _age(owner, NOW - timedelta(days=2))
     for webshop_id in quarantined:
         await owner(
-            "insert into ah_unparsed (user_id, kind, ah_id, ah_format, parsed_with)"
-            " values ($1, 'product', $2, $3, $4)",
+            "insert into ah_unparsed (user_id, kind, ah_id, ah_format, parsed_with) values ($1, 'product', $2, $3, $4)",
             user,
             str(webshop_id),
             CURRENT_PRODUCT_FORMAT,

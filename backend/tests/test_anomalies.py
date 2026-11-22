@@ -185,10 +185,7 @@ def test_spend_up_names_its_drivers() -> None:
 
 
 def test_spend_up_spread_over_many_groups() -> None:
-    groups = [
-        schemas.LineGroup(key=f"ah:{100 + i}", kind="ah", name=f"G{i}", color=None, rest=False)
-        for i in range(8)
-    ]
+    groups = [schemas.LineGroup(key=f"ah:{100 + i}", kind="ah", name=f"G{i}", color=None, rest=False) for i in range(8)]
     lines = [line for g in groups for line in _monthly(MONTHS, 5000, g)]
     lines += [_line(date(2026, 11, 10), 7500, group=g) for g in groups]
     receipts = [*_month_receipts(), _receipt(date(2026, 11, 10), 70000)]
@@ -317,9 +314,7 @@ def test_spike_names_the_tag_of_the_receipt_behind_it(tags: list[str], tag: str 
     party = _receipt(date(2026, 11, 7), 50000).model_copy(update={"tags": tags})
     lines = [*_monthly(MONTHS, 800, HUISHOUDEN)]
     lines += [
-        _line(date(2026, 11, 7), 1100, group=HUISHOUDEN, webshop_id=d).model_copy(
-            update={"receipt_id": party.id}
-        )
+        _line(date(2026, 11, 7), 1100, group=HUISHOUDEN, webshop_id=d).model_copy(update={"receipt_id": party.id})
         for d in range(1, 5)
     ]
 
@@ -364,10 +359,7 @@ BROCCOLI = 42
 def _broccoli_year(price: int = 107, quantity: int = 2) -> list[schemas.Line]:
     """A 400 g pack bought monthly from November 2025 to October 2026."""
     days = [date(2025, 11, 10)] + [date(2026, m, 10) for m in range(1, 11)] + [date(2025, 12, 10)]
-    return [
-        _buy(day, BROCCOLI, price, quantity=quantity, size="400 g", title="Broccoli")
-        for day in sorted(days)
-    ]
+    return [_buy(day, BROCCOLI, price, quantity=quantity, size="400 g", title="Broccoli") for day in sorted(days)]
 
 
 def _rises(period: Period, lines: list[schemas.Line], first: date) -> list[schemas.Finding]:
@@ -468,9 +460,7 @@ def test_smaller_pack_shows_both_sizes() -> None:
 
 def test_product_bought_before_the_year_is_highest_in_a_year() -> None:
     """The earliest purchase in the year is 11 calendar months back; older ones exist."""
-    days = [date(2025, m, 20) for m in (8, 9, 10, 11, 12)] + [
-        date(2026, m, 20) for m in range(1, 11)
-    ]
+    days = [date(2025, m, 20) for m in (8, 9, 10, 11, 12)] + [date(2026, m, 20) for m in range(1, 11)]
     lines = [_buy(day, 8, 100, quantity=10) for day in days]
     lines.append(_buy(date(2026, 11, 5), 8, 150))
 
@@ -568,9 +558,7 @@ def _lapses(period: Period, lines: list[schemas.Line], first: date) -> list[sche
 
 def test_staple_lapsed_once_in_the_period_it_became_overdue() -> None:
     lines = _weekly(date(2026, 7, 26), 30, 11, 329, "Eieren", category=EIEREN)
-    lapsed = schemas.StapleLapsed(
-        webshop_id=11, title="Eieren", usual_days=7, last_bought=date(2026, 7, 26)
-    )
+    lapsed = schemas.StapleLapsed(webshop_id=11, title="Eieren", usual_days=7, last_bought=date(2026, 7, 26))
     first = date(2026, 1, 4)
 
     # Overdue after max(3 x 7, 42) days: Sunday 6 September.
@@ -593,9 +581,7 @@ def test_due_day_counts_whole_days_of_the_limit() -> None:
 
     findings = _lapses(period_for("week", last + timedelta(days=43)), lines, days[0])
 
-    assert findings == [
-        schemas.StapleLapsed(webshop_id=15, title="Volkoren brood", usual_days=15, last_bought=last)
-    ]
+    assert findings == [schemas.StapleLapsed(webshop_id=15, title="Volkoren brood", usual_days=15, last_bought=last)]
 
 
 def test_staple_not_overdue_before_today() -> None:
@@ -656,9 +642,7 @@ def test_three_variants_switching_to_one_product() -> None:
         (23, "Skyr vanille", date(2025, 11, 16)),
     ):
         lines += _weekly(last, 22, webshop_id, 608, title, size="450 g", category=KWARK)
-    lines += _weekly(
-        date(2026, 1, 28), 13, 24, 487, "Skyr naturel groot", size="1 kg", category=KWARK
-    )
+    lines += _weekly(date(2026, 1, 28), 13, 24, 487, "Skyr naturel groot", size="1 kg", category=KWARK)
     first = date(2025, 1, 1)
 
     december = _lapses(period_for("month", date(2025, 12, 1)), lines, first)
@@ -676,9 +660,7 @@ def test_three_variants_switching_to_one_product() -> None:
 
 def test_switch_that_costs_about_the_same_is_not_shown() -> None:
     lines = _weekly(date(2025, 11, 2), 22, 21, 608, "Skyr perzik", size="450 g", category=KWARK)
-    lines += _weekly(
-        date(2026, 1, 28), 13, 24, 1351, "Skyr naturel groot", size="1 kg", category=KWARK
-    )
+    lines += _weekly(date(2026, 1, 28), 13, 24, 1351, "Skyr naturel groot", size="1 kg", category=KWARK)
 
     assert _lapses(period_for("month", date(2025, 12, 1)), lines, date(2025, 1, 1)) == []
 
@@ -704,9 +686,7 @@ def test_loose_item_and_pack_are_not_compared() -> None:
 
     assert [f.kind for f in findings] == ["staple_lapsed"]
     reversed_sizes = _weekly(date(2025, 11, 2), 22, 21, 95, "Paprika", category=EIEREN)
-    reversed_sizes += _weekly(
-        date(2026, 1, 28), 13, 24, 299, "Groentemix", size="400 g", category=EIEREN
-    )
+    reversed_sizes += _weekly(date(2026, 1, 28), 13, 24, 299, "Groentemix", size="400 g", category=EIEREN)
     findings = _lapses(period_for("month", date(2025, 12, 1)), reversed_sizes, date(2025, 1, 1))
     assert [f.kind for f in findings] == ["staple_lapsed"]
 
@@ -728,9 +708,7 @@ def test_staple_is_reported_when_no_price_basis_is_shared() -> None:
 GRANOLA_DAYS = [date(2026, 10, 1), date(2026, 10, 15), date(2026, 10, 29), date(2026, 11, 12)]
 
 
-def _regulars(
-    period: Period, lines: list[schemas.Line], first: date = date(2025, 1, 1)
-) -> list[schemas.Finding]:
+def _regulars(period: Period, lines: list[schemas.Line], first: date = date(2025, 1, 1)) -> list[schemas.Finding]:
     lines = sorted(lines, key=lambda line: (line.purchased_at, line.id))
     inp = AnalyticsInput(period, lines, [], first, today=date(2026, 11, 30))
     return _findings(detect_new_regulars(inp))
@@ -740,9 +718,7 @@ def test_new_regular() -> None:
     lines = [_buy(day, 31, 320, title="Granola bar") for day in GRANOLA_DAYS]
 
     assert _regulars(NOVEMBER, lines) == [
-        schemas.NewRegular(
-            webshop_id=31, title="Granola bar", times=4, weeks_window=8, spent_cents=1280
-        )
+        schemas.NewRegular(webshop_id=31, title="Granola bar", times=4, weeks_window=8, spent_cents=1280)
     ]
     assert _regulars(period_for("month", date(2026, 10, 1)), lines) == []
 
@@ -842,9 +818,7 @@ async def owner(owner_url: str) -> AsyncIterator[asyncpg.Connection]:
     await conn.close()
 
 
-async def _seed_purchase(
-    owner: asyncpg.Connection, user_id: UUID, hq_id: int, at: datetime, price: int
-) -> None:
+async def _seed_purchase(owner: asyncpg.Connection, user_id: UUID, hq_id: int, at: datetime, price: int) -> None:
     receipt_id = await owner.fetchval(
         "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents,"
         " discount_total_cents, store, stamps_cents) values ($1, $2, $3, $4, 0, 'AH', 0)"
@@ -875,8 +849,7 @@ async def _seed_product(owner: asyncpg.Connection) -> tuple[int, int]:
         hq_id,
     )
     await owner.execute(
-        "insert into product_size (webshop_id, sales_unit_size, valid_from)"
-        " values ($1, '1 l', '-infinity')",
+        "insert into product_size (webshop_id, sales_unit_size, valid_from) values ($1, '1 l', '-infinity')",
         webshop_id,
     )
     await owner.execute(
@@ -903,9 +876,7 @@ def _rise(webshop_id: int) -> dict[str, object]:
     }
 
 
-async def test_household_scope_uses_members(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_household_scope_uses_members(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     viewer, member = await make_api_client("Viewer"), await make_api_client("Member")
     viewer_id = UUID((await viewer.get("/api/me")).json()["id"])
     member_id = UUID((await member.get("/api/me")).json()["id"])
@@ -925,18 +896,14 @@ async def test_household_scope_uses_members(
     await _seed_purchase(owner, viewer_id, hq_id, _at(date(2025, 11, 10)), 395)
 
     params = {"period": "month", "date": "2025-11-15"}
-    household = await viewer.get(
-        "/api/anomalies", params={**params, "scope": f"household:{household_id}"}
-    )
+    household = await viewer.get("/api/anomalies", params={**params, "scope": f"household:{household_id}"})
     alone = await viewer.get("/api/anomalies", params={**params, "scope": "me"})
 
     assert household.json() == [_rise(webshop_id)]
     assert alone.json() == []
 
 
-async def test_endpoint_finds_price_rise(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_endpoint_finds_price_rise(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = UUID((await api_client.get("/api/me")).json()["id"])
     hq_id, webshop_id = await _seed_product(owner)
     for day, price in (
@@ -947,17 +914,13 @@ async def test_endpoint_finds_price_rise(
     ):
         await _seed_purchase(owner, user_id, hq_id, day, price)
 
-    response = await api_client.get(
-        "/api/anomalies", params={"scope": "me", "period": "month", "date": "2025-11-15"}
-    )
+    response = await api_client.get("/api/anomalies", params={"scope": "me", "period": "month", "date": "2025-11-15"})
 
     assert response.status_code == 200
     assert response.json() == [_rise(webshop_id)]
 
 
-async def test_endpoint_compares_with_older_receipts(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_endpoint_compares_with_older_receipts(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     """Receipts long before the period count toward the usual week."""
     user_id = UUID((await api_client.get("/api/me")).json()["id"])
     hq_id, _ = await _seed_product(owner)
@@ -966,18 +929,14 @@ async def test_endpoint_compares_with_older_receipts(
         await _seed_purchase(owner, user_id, hq_id, _at(p.start + timedelta(days=2)), 10000)
     await _seed_purchase(owner, user_id, hq_id, _at(date(2025, 11, 12)), 30000)
 
-    response = await api_client.get(
-        "/api/anomalies", params={"scope": "me", "period": "week", "date": "2025-11-12"}
-    )
+    response = await api_client.get("/api/anomalies", params={"scope": "me", "period": "week", "date": "2025-11-12"})
 
     # The week's single purchase also costs more than the earlier ones.
     assert [f["kind"] for f in response.json()] == ["spend_up", "price_rise"]
 
 
 async def test_empty_user_gets_no_findings(api_client: httpx.AsyncClient) -> None:
-    response = await api_client.get(
-        "/api/anomalies", params={"scope": "me", "period": "month", "date": "2026-11-21"}
-    )
+    response = await api_client.get("/api/anomalies", params={"scope": "me", "period": "month", "date": "2026-11-21"})
     assert response.status_code == 200
     assert response.json() == []
 
@@ -992,11 +951,7 @@ async def test_empty_user_gets_no_findings(api_client: httpx.AsyncClient) -> Non
         ("week", "9999-12-31"),
     ],
 )
-async def test_bad_period_or_date_is_invalid_request(
-    api_client: httpx.AsyncClient, period: str, day: str
-) -> None:
-    response = await api_client.get(
-        "/api/anomalies", params={"scope": "me", "period": period, "date": day}
-    )
+async def test_bad_period_or_date_is_invalid_request(api_client: httpx.AsyncClient, period: str, day: str) -> None:
+    response = await api_client.get("/api/anomalies", params={"scope": "me", "period": period, "date": day})
     assert response.status_code == 422
     assert response.json()["detail"] == "invalid_request"

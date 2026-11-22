@@ -30,9 +30,7 @@ def _require_stores(settings: Settings) -> None:
 
 
 def _unavailable() -> ApiError:
-    return ApiError(
-        503, "ah_unavailable", "AH is not reachable right now, try again in a few minutes"
-    )
+    return ApiError(503, "ah_unavailable", "AH is not reachable right now, try again in a few minutes")
 
 
 @router.get("/store")

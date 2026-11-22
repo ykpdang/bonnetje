@@ -39,9 +39,7 @@ NEW_PASSWORD = "seven green lanterns glow"
 
 
 def rule(free: int, base: int, cap: int) -> throttle.Rule:
-    return throttle.Rule(
-        free=free, base_seconds=base, cap_seconds=cap, forget_after=timedelta(days=1)
-    )
+    return throttle.Rule(free=free, base_seconds=base, cap_seconds=cap, forget_after=timedelta(days=1))
 
 
 @pytest.fixture
@@ -69,9 +67,7 @@ def token_hash(token: str) -> str:
 
 
 async def login(client: httpx.AsyncClient, identifier: str, password: str) -> httpx.Response:
-    return await client.post(
-        "/auth/local/login", json={"identifier": identifier, "password": password}
-    )
+    return await client.post("/auth/local/login", json={"identifier": identifier, "password": password})
 
 
 @pytest.fixture(autouse=True)
@@ -87,9 +83,7 @@ def fake_token(userinfo: dict[str, Any]) -> Any:
     return _authorize
 
 
-async def test_config_lists_both_methods(
-    make_client: ClientFactory, make_local_user: LocalUserFactory
-) -> None:
+async def test_config_lists_both_methods(make_client: ClientFactory, make_local_user: LocalUserFactory) -> None:
     await make_local_user(unique("someone"), PASSWORD)
     client = await make_client()
     response = await client.get("/auth/config")
@@ -102,41 +96,29 @@ async def test_config_lists_both_methods(
     }
 
 
-async def test_config_uses_the_configured_provider_name(
-    app_db: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_config_uses_the_configured_provider_name(app_db: None, monkeypatch: pytest.MonkeyPatch) -> None:
     normal_env(monkeypatch)
     monkeypatch.setenv("BONNETJE_OIDC_PROVIDER_NAME", "Authentik")
     get_settings.cache_clear()
     app = create_app(get_settings())
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url=PUBLIC_URL
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=PUBLIC_URL) as client:
         assert (await client.get("/auth/config")).json()["oidc_name"] == "Authentik"
 
 
-async def test_config_has_no_provider_name_without_oidc(
-    app_db: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_config_has_no_provider_name_without_oidc(app_db: None, monkeypatch: pytest.MonkeyPatch) -> None:
     normal_env(monkeypatch, oidc=False)
     get_settings.cache_clear()
     app = create_app(get_settings())
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url=PUBLIC_URL
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=PUBLIC_URL) as client:
         assert (await client.get("/auth/config")).json()["oidc_name"] is None
 
 
-async def test_config_without_local_or_in_dev_mode(
-    app_db: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_config_without_local_or_in_dev_mode(app_db: None, monkeypatch: pytest.MonkeyPatch) -> None:
     normal_env(monkeypatch)
     monkeypatch.setenv("BONNETJE_AUTH_LOCAL", "false")
     get_settings.cache_clear()
     oidc_only = create_app(get_settings())
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=oidc_only), base_url=PUBLIC_URL
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=oidc_only), base_url=PUBLIC_URL) as client:
         assert (await client.get("/auth/config")).json()["methods"] == ["oidc"]
         refused = await client.post(
             "/auth/local/login",
@@ -150,9 +132,7 @@ async def test_config_without_local_or_in_dev_mode(
     monkeypatch.setenv("BONNETJE_AUTH_LOCAL", "true")
     get_settings.cache_clear()
     dev = create_app(get_settings())
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=dev), base_url="http://localhost"
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=dev), base_url="http://localhost") as client:
         assert (await client.get("/auth/config")).json()["methods"] == ["dev"]
 
 
@@ -175,10 +155,7 @@ async def test_login_rotates_session(
     second_token = client.cookies[SESSION_COOKIE]
     assert second_token != first_token
     assert (
-        await owner_fetch(
-            owner_url, "select 1 from web_session where token_hash = $1", token_hash(first_token)
-        )
-        == []
+        await owner_fetch(owner_url, "select 1 from web_session where token_hash = $1", token_hash(first_token)) == []
     )
 
     me = (await client.get("/api/me")).json()
@@ -191,18 +168,14 @@ async def test_login_rotates_session(
     assert rows[0]["last_login_at"] is not None
 
 
-async def test_login_with_email(
-    make_client: ClientFactory, make_local_user: LocalUserFactory
-) -> None:
+async def test_login_with_email(make_client: ClientFactory, make_local_user: LocalUserFactory) -> None:
     name = unique("bram")
     await make_local_user(name, PASSWORD, email=f"{name}@Example.com")
     client = await make_client()
     assert (await login(client, f"{name}@example.COM", PASSWORD)).status_code == 200
 
 
-async def test_failures_are_generic(
-    make_client: ClientFactory, make_local_user: LocalUserFactory
-) -> None:
+async def test_failures_are_generic(make_client: ClientFactory, make_local_user: LocalUserFactory) -> None:
     name = unique("cato")
     disabled = unique("dirk")
     await make_local_user(name, PASSWORD)
@@ -273,9 +246,7 @@ async def test_parallel_logins_cannot_pass_the_lock(
     name = unique("burst")
     await make_local_user(name, PASSWORD)
     client = await make_client()
-    responses = await asyncio.gather(
-        *(login(client, name, f"wrong password {n}!") for n in range(12))
-    )
+    responses = await asyncio.gather(*(login(client, name, f"wrong password {n}!") for n in range(12)))
     statuses = sorted(response.status_code for response in responses)
     # The free attempts and the one that sets the lock get their password checked.
     assert statuses == [401] * 3 + [429] * 9
@@ -313,9 +284,7 @@ async def test_dotted_capital_i_is_not_the_plain_name(
     assert not any(key.startswith("account:") for key in keys)
 
 
-async def test_unknown_names_lock_like_accounts(
-    make_client: ClientFactory, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_unknown_names_lock_like_accounts(make_client: ClientFactory, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(throttle, "ACCOUNT", rule(2, 60, 600))
     client = await make_client()
     nobody = unique("nobody")
@@ -341,9 +310,7 @@ async def test_address_delays_but_never_locks(
         assert (await login(client, unique("guess"), "wrong password!")).status_code == 401
     assert (await login(client, name, PASSWORD)).status_code == 200
     assert waits == [1, 2, 3]
-    rows = await owner_fetch(
-        owner_url, "select failures, locked_until from login_throttle where key = 'ip:127.0.0.1'"
-    )
+    rows = await owner_fetch(owner_url, "select failures, locked_until from login_throttle where key = 'ip:127.0.0.1'")
     assert rows[0]["locked_until"] is None
     assert rows[0]["failures"] == 4
 
@@ -412,9 +379,7 @@ async def test_forwarded_for_ignored_from_untrusted_peer(
 async def test_forwarded_for_used_from_trusted_proxy(
     app_db: None, monkeypatch: pytest.MonkeyPatch, owner_url: str
 ) -> None:
-    keys = await _address_keys(
-        monkeypatch, owner_url, "192.0.2.7, 127.0.0.0/8", ["203.0.113.1", "203.0.113.2"]
-    )
+    keys = await _address_keys(monkeypatch, owner_url, "192.0.2.7, 127.0.0.0/8", ["203.0.113.1", "203.0.113.2"])
     assert keys == {"ip:203.0.113.1", "ip:203.0.113.2"}
 
 
@@ -423,9 +388,7 @@ async def test_spoofed_header_counts_under_the_peer(
 ) -> None:
     monkeypatch.setattr(throttle, "ADDRESS", rule(2, 1, 600))
     await _address_keys(monkeypatch, owner_url, "10.0.0.1", ["198.51.100.1"] * 3)
-    rows = await owner_fetch(
-        owner_url, "select failures from login_throttle where key = $1", "ip:127.0.0.1"
-    )
+    rows = await owner_fetch(owner_url, "select failures from login_throttle where key = $1", "ip:127.0.0.1")
     assert rows[0]["failures"] == 3
     assert waits == [1]
 
@@ -436,14 +399,10 @@ async def test_login_rehashes_weak_hash(
     name = unique("ina")
     user = await make_local_user(name, PASSWORD)
     weak = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash(PASSWORD)
-    await owner_fetch(
-        owner_url, "update user_credential set password_hash = $2 where user_id = $1", user, weak
-    )
+    await owner_fetch(owner_url, "update user_credential set password_hash = $2 where user_id = $1", user, weak)
     client = await make_client()
     assert (await login(client, name, PASSWORD)).status_code == 200
-    rows = await owner_fetch(
-        owner_url, "select password_hash from user_credential where user_id = $1", user
-    )
+    rows = await owner_fetch(owner_url, "select password_hash from user_credential where user_id = $1", user)
     assert rows[0]["password_hash"] != weak
     assert (await login(client, name, PASSWORD)).status_code == 200
 
@@ -464,15 +423,11 @@ async def test_change_password_ends_other_sessions(
     )
     assert wrong.status_code == 400
     assert wrong.json()["detail"] == "wrong_password"
-    weak = await here.post(
-        "/api/me/password", json={"current_password": PASSWORD, "new_password": "short"}
-    )
+    weak = await here.post("/api/me/password", json={"current_password": PASSWORD, "new_password": "short"})
     assert weak.status_code == 422
     assert weak.json()["detail"] == "password_too_short"
 
-    changed = await here.post(
-        "/api/me/password", json={"current_password": PASSWORD, "new_password": NEW_PASSWORD}
-    )
+    changed = await here.post("/api/me/password", json={"current_password": PASSWORD, "new_password": NEW_PASSWORD})
     assert changed.status_code == 200
     assert here.cookies[SESSION_COOKIE] != old_token
     assert (await here.get("/api/me")).status_code == 200
@@ -504,9 +459,7 @@ async def test_password_change_shares_the_account_lock(
     other = await make_client()
     for _ in range(2):
         assert (await login(other, name, "wrong password!")).status_code == 401
-    change = await client.post(
-        "/api/me/password", json={"current_password": PASSWORD, "new_password": NEW_PASSWORD}
-    )
+    change = await client.post("/api/me/password", json={"current_password": PASSWORD, "new_password": NEW_PASSWORD})
     assert change.status_code == 429
     # A typed name cannot reach another account's key.
     other_name = unique("lock")
@@ -530,9 +483,7 @@ def hashes(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return hashed
 
 
-async def test_links_and_registration_are_checked_before_hashing(
-    make_client: ClientFactory, hashes: list[str]
-) -> None:
+async def test_links_and_registration_are_checked_before_hashing(make_client: ClientFactory, hashes: list[str]) -> None:
     client = await make_client()
     for path, body, status in (
         ("/auth/register", {"username": unique("kees"), "password": PASSWORD}, 403),
@@ -548,9 +499,7 @@ async def test_links_and_registration_are_checked_before_hashing(
     assert hashes == []
 
 
-async def test_reset_refuses_the_users_own_name(
-    make_client: ClientFactory, make_local_user: LocalUserFactory
-) -> None:
+async def test_reset_refuses_the_users_own_name(make_client: ClientFactory, make_local_user: LocalUserFactory) -> None:
     admin = await admin_client(make_client, make_local_user)
     name = unique("ricardo-ricardo")
     user = await make_local_user(name, PASSWORD)
@@ -571,9 +520,7 @@ async def test_responses_send_no_referrer_to_other_sites(make_client: ClientFact
 
 async def test_registration_closed_by_default(make_client: ClientFactory) -> None:
     client = await make_client()
-    response = await client.post(
-        "/auth/register", json={"username": unique("kees"), "password": PASSWORD}
-    )
+    response = await client.post("/auth/register", json={"username": unique("kees"), "password": PASSWORD})
     assert response.status_code == 403
     assert response.json()["detail"] == "registration_closed"
 
@@ -612,15 +559,11 @@ async def test_open_registration(make_client: ClientFactory, owner_url: str) -> 
 @pytest.mark.parametrize("username", ["has@sign", "", "with space", "x" * 65])
 async def test_username_shape(make_client: ClientFactory, username: str) -> None:
     client = await make_client()
-    response = await client.post(
-        "/auth/register", json={"username": username, "password": PASSWORD}
-    )
+    response = await client.post("/auth/register", json={"username": username, "password": PASSWORD})
     assert response.status_code == 422
 
 
-async def admin_client(
-    make_client: ClientFactory, make_local_user: LocalUserFactory
-) -> httpx.AsyncClient:
+async def admin_client(make_client: ClientFactory, make_local_user: LocalUserFactory) -> httpx.AsyncClient:
     name = unique("admin")
     await make_local_user(name, PASSWORD, admin=True)
     client = await make_client()
@@ -643,9 +586,7 @@ async def test_invite_single_use_and_expiry(
     assert check.status_code == 200
     assert check.json()["kind"] == "invite"
 
-    first = await guest.post(
-        "/auth/register", json={"invite": token, "username": unique("max"), "password": PASSWORD}
-    )
+    first = await guest.post("/auth/register", json={"invite": token, "username": unique("max"), "password": PASSWORD})
     assert first.status_code == 201
     again = await (await make_client()).post(
         "/auth/register", json={"invite": token, "username": unique("max"), "password": PASSWORD}
@@ -655,9 +596,7 @@ async def test_invite_single_use_and_expiry(
     used = await guest.post("/auth/token/check", json={"token": token})
     assert used.status_code == 410
 
-    expired_token = (
-        (await admin.post("/api/admin/invites", json={})).json()["url"].rsplit("/", 1)[1]
-    )
+    expired_token = (await admin.post("/api/admin/invites", json={})).json()["url"].rsplit("/", 1)[1]
     await owner_fetch(
         owner_url,
         "update auth_token set expires_at = now() - interval '1 second' where token_hash = $1",
@@ -670,16 +609,12 @@ async def test_invite_single_use_and_expiry(
     assert late.status_code == 410
 
 
-async def test_failed_registration_keeps_invite(
-    make_client: ClientFactory, make_local_user: LocalUserFactory
-) -> None:
+async def test_failed_registration_keeps_invite(make_client: ClientFactory, make_local_user: LocalUserFactory) -> None:
     admin = await admin_client(make_client, make_local_user)
     token = (await admin.post("/api/admin/invites", json={})).json()["url"].rsplit("/", 1)[1]
     taken = (await admin.get("/api/me")).json()["username"]
     guest = await make_client()
-    clash = await guest.post(
-        "/auth/register", json={"invite": token, "username": taken, "password": PASSWORD}
-    )
+    clash = await guest.post("/auth/register", json={"invite": token, "username": taken, "password": PASSWORD})
     assert clash.status_code == 409
     assert (await guest.post("/auth/token/check", json={"token": token})).status_code == 200
 
@@ -705,9 +640,7 @@ async def test_reset_link(make_client: ClientFactory, make_local_user: LocalUser
     assert done.status_code == 200
     assert (await guest.get("/api/me")).json()["id"] == str(user)
     assert (await elsewhere.get("/api/me")).status_code == 401
-    again = await guest.post(
-        "/auth/password-reset", json={"token": token, "password": NEW_PASSWORD}
-    )
+    again = await guest.post("/auth/password-reset", json={"token": token, "password": NEW_PASSWORD})
     assert again.status_code == 410
     assert (await login(await make_client(), name, NEW_PASSWORD)).status_code == 200
 
@@ -805,12 +738,8 @@ async def test_oidc_email_verified_is_stored(
         fake_token({"sub": unique("sub"), "email": email, "email_verified": claim}),
     )
     client = await make_client()
-    assert (
-        await client.get("/auth/callback", params={"code": "c", "state": "s"})
-    ).status_code == 302
-    rows = await owner_fetch(
-        owner_url, "select email_verified from app_user where email = $1", email
-    )
+    assert (await client.get("/auth/callback", params={"code": "c", "state": "s"})).status_code == 302
+    rows = await owner_fetch(owner_url, "select email_verified from app_user where email = $1", email)
     assert rows[0]["email_verified"] is verified
 
 
@@ -825,16 +754,9 @@ async def test_login_cookie_replaced_by_oidc_login_too(
     client = await make_client()
     await login(client, name, PASSWORD)
     old = client.cookies[SESSION_COOKIE]
-    monkeypatch.setattr(
-        StarletteOAuth2App, "authorize_access_token", fake_token({"sub": unique("s")})
-    )
+    monkeypatch.setattr(StarletteOAuth2App, "authorize_access_token", fake_token({"sub": unique("s")}))
     await client.get("/auth/callback", params={"code": "c", "state": "s"})
-    assert (
-        await owner_fetch(
-            owner_url, "select 1 from web_session where token_hash = $1", token_hash(old)
-        )
-        == []
-    )
+    assert await owner_fetch(owner_url, "select 1 from web_session where token_hash = $1", token_hash(old)) == []
 
 
 async def test_disabled_oidc_user_refused(
@@ -882,9 +804,7 @@ async def stored_setup_hash(dsn: str) -> str | None:
     return (await owner_fetch(dsn, "select setup_token_hash from instance_setting"))[0][0]
 
 
-async def test_setup_creates_first_admin_once(
-    empty_client: httpx.AsyncClient, empty_db: str
-) -> None:
+async def test_setup_creates_first_admin_once(empty_client: httpx.AsyncClient, empty_db: str) -> None:
     assert (await empty_client.get("/auth/config")).json()["setup_required"] is True
     token = await make_setup_token(replace=False)
     assert token is not None and len(token) >= 32
@@ -991,15 +911,11 @@ async def test_oidc_setup_mark_stops_working_with_a_new_token(
     assert response.json()["detail"] == "setup_required"
 
 
-async def test_dev_login_on_empty_instance_is_admin(
-    empty_db: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_dev_login_on_empty_instance_is_admin(empty_db: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("BONNETJE_AUTH_MODE", "dev")
     get_settings.cache_clear()
     app = create_app(get_settings())
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://localhost"
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as client:
         assert (await client.get("/auth/config")).json()["setup_required"] is False
         await client.get("/auth/login")
         assert (await client.get("/api/me")).json()["is_admin"] is True

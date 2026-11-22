@@ -40,16 +40,13 @@ async def _item(owner: asyncpg.Connection, top: str, leaf: str) -> int:
 async def _use_by(owner: asyncpg.Connection, hq_id: int) -> None:
     raw = {"tradeItem": {"storage": {"instructions": ["Te gebruiken tot: zie verpakking"]}}}
     await owner.execute(
-        "update product set raw = $2::jsonb"
-        " where webshop_id = (select webshop_id from hq_product where hq_id = $1)",
+        "update product set raw = $2::jsonb where webshop_id = (select webshop_id from hq_product where hq_id = $1)",
         hq_id,
         json.dumps(raw),
     )
 
 
-async def _shop(
-    owner: asyncpg.Connection, user: UUID, at: datetime, total: int, *hq_ids: int
-) -> int:
+async def _shop(owner: asyncpg.Connection, user: UUID, at: datetime, total: int, *hq_ids: int) -> int:
     receipt = await _receipt(owner, user, at, total=total)
     for number, hq_id in enumerate(hq_ids, start=1):
         await _line(owner, receipt, user, hq_id, line_no=number, amount=total // len(hq_ids))
@@ -75,9 +72,7 @@ async def _big_shops_with_follow_ups(owner: asyncpg.Connection, user: UUID) -> N
         await _shop(owner, user, END - timedelta(days=7 * week + 4), 2000)
 
 
-async def test_habits_of_my_receipts(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_habits_of_my_receipts(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     await _big_shops_with_follow_ups(owner, await _user_id(api_client))
     response = await api_client.get("/api/habits", params=PARAMS)
     assert response.status_code == 200
@@ -94,9 +89,7 @@ async def test_habits_of_my_receipts(
     assert (small["trips"], small["spent_cents"]) == (7, 6 * 1200 + 1400)
 
 
-async def test_household_habits_count_every_member(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_household_habits_count_every_member(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     anna, ben = await make_api_client("Anna"), await make_api_client("Ben")
     a, b = await _user_id(anna), await _user_id(ben)
     household = await _household(owner, a, b)
@@ -109,18 +102,14 @@ async def test_household_habits_count_every_member(
         await _shop(owner, b, END - timedelta(days=4 * n + 3), 3000)
 
     mine = (await anna.get("/api/habits", params=PARAMS)).json()
-    ours = (
-        await anna.get("/api/habits", params={**PARAMS, "scope": f"household:{household}"})
-    ).json()
+    ours = (await anna.get("/api/habits", params={**PARAMS, "scope": f"household:{household}"})).json()
     assert (mine["trips"], ours["trips"]) == (20, 40)
     [staple] = ours["staples"]
     assert (staple["name"], staple["trips"], staple["days_apart"]) == ("Halfvolle melk", 20, 2)
     assert mine["staples"] == []
 
 
-async def test_habits_of_others_and_bad_days(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_habits_of_others_and_bad_days(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     anna, ben = await make_api_client("Anna"), await make_api_client("Ben")
     household = await _household(owner, await _user_id(anna))
     await _shop(owner, await _user_id(anna), END, 5000)
@@ -140,8 +129,7 @@ async def test_use_by_is_found_in_the_database(owner: asyncpg.Connection, owner_
     await _use_by(owner, dated)
     other = await _item(owner, "Vlees", "Gehakt")
     await owner.execute(
-        "update product set raw = $2::jsonb"
-        " where webshop_id = (select webshop_id from hq_product where hq_id = $1)",
+        "update product set raw = $2::jsonb where webshop_id = (select webshop_id from hq_product where hq_id = $1)",
         other,
         json.dumps({"tradeItem": {"storage": {"instructions": 5}}}),
     )

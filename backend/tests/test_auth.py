@@ -53,9 +53,7 @@ async def dev_app(app_db: None, monkeypatch: pytest.MonkeyPatch) -> FastAPI:
 
 
 @pytest.fixture
-async def oidc_client(
-    app_db: None, monkeypatch: pytest.MonkeyPatch
-) -> AsyncIterator[httpx.AsyncClient]:
+async def oidc_client(app_db: None, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncClient]:
     """A client on an app in OIDC mode, served over https so Secure cookies are sent."""
     monkeypatch.setenv("BONNETJE_AUTH_MODE", "oidc")
     monkeypatch.setenv("BONNETJE_PUBLIC_URL", "https://spend.example")
@@ -64,9 +62,7 @@ async def oidc_client(
     monkeypatch.setenv("BONNETJE_OIDC_CLIENT_SECRET", "client-secret")
     get_settings.cache_clear()
     app = create_app(get_settings())
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="https://spend.example"
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://spend.example") as client:
         yield client
 
 
@@ -78,9 +74,7 @@ def fake_token(userinfo: dict[str, str]) -> Any:
 
 
 async def test_dev_login_sets_cookie_and_me_works(dev_app: FastAPI) -> None:
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost"
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost") as client:
         response = await client.get("/auth/login", params={"next": "/"})
         assert response.status_code == 302
         assert response.headers["location"] == "/"
@@ -110,21 +104,15 @@ async def test_dev_login_sets_cookie_and_me_works(dev_app: FastAPI) -> None:
         ("receipts", "/"),
     ],
 )
-async def test_login_next_must_be_relative_path(
-    dev_app: FastAPI, next_value: str, expected: str
-) -> None:
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost"
-    ) as client:
+async def test_login_next_must_be_relative_path(dev_app: FastAPI, next_value: str, expected: str) -> None:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost") as client:
         response = await client.get("/auth/login", params={"next": next_value})
     assert response.status_code == 302
     assert response.headers["location"] == expected
 
 
 async def test_api_requires_session(dev_app: FastAPI) -> None:
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost"
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost") as client:
         response = await client.get("/api/me")
         assert response.status_code == 401
         assert response.json()["detail"] == "not_authenticated"
@@ -136,9 +124,7 @@ async def test_api_requires_session(dev_app: FastAPI) -> None:
 
 
 async def test_csrf_required_on_post(api_client: httpx.AsyncClient) -> None:
-    response = await api_client.post(
-        "/api/households", json={"name": "Home"}, headers={"X-Requested-With": "other"}
-    )
+    response = await api_client.post("/api/households", json={"name": "Home"}, headers={"X-Requested-With": "other"})
     assert response.status_code == 403
     assert response.json()["detail"] == "csrf"
 
@@ -149,9 +135,7 @@ async def test_csrf_required_on_post(api_client: httpx.AsyncClient) -> None:
 
 
 async def test_csrf_checked_before_session(dev_app: FastAPI) -> None:
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost"
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost") as client:
         response = await client.post("/api/households", json={"name": "Home"})
     assert response.status_code == 403
     assert response.json()["detail"] == "csrf"
@@ -169,9 +153,7 @@ async def test_expired_session_rejected(api_client: httpx.AsyncClient, owner_url
     response = await api_client.get("/api/me")
     assert response.status_code == 401
     assert response.json()["detail"] == "not_authenticated"
-    rows = await owner_fetch(
-        owner_url, "select 1 from web_session where token_hash = $1", token_hash(token)
-    )
+    rows = await owner_fetch(owner_url, "select 1 from web_session where token_hash = $1", token_hash(token))
     assert rows == []
 
 
@@ -198,9 +180,7 @@ async def test_logout_deletes_session(api_client: httpx.AsyncClient, owner_url: 
     assert response.status_code == 200
     assert response.json() == {"redirect": "/"}
     assert f'{SESSION_COOKIE}=""' in response.headers["set-cookie"]
-    rows = await owner_fetch(
-        owner_url, "select 1 from web_session where token_hash = $1", token_hash(token)
-    )
+    rows = await owner_fetch(owner_url, "select 1 from web_session where token_hash = $1", token_hash(token))
     assert rows == []
 
     api_client.cookies.set(SESSION_COOKIE, token)
@@ -237,9 +217,7 @@ def test_oidc_is_read_as_normal_mode() -> None:
 
 async def test_complete_login_reuses_user(app_db: None) -> None:
     first = await complete_login("https://idp.test", "same-subject", "a@b", "A", session_days=30)
-    second = await complete_login(
-        "https://idp.test", "same-subject", "a@b", "A again", session_days=30
-    )
+    second = await complete_login("https://idp.test", "same-subject", "a@b", "A again", session_days=30)
     assert first != second
     first_user = await session_user(first)
     assert first_user is not None
@@ -306,9 +284,7 @@ async def test_oidc_login_uses_pkce_and_keeps_next(
     assert query["redirect_uri"] == ["https://spend.example/auth/callback"]
     assert query["client_id"] == ["bonnetje"]
 
-    monkeypatch.setattr(
-        StarletteOAuth2App, "authorize_access_token", fake_token({"sub": "s4", "name": "N"})
-    )
+    monkeypatch.setattr(StarletteOAuth2App, "authorize_access_token", fake_token({"sub": "s4", "name": "N"}))
     callback = await oidc_client.get("/auth/callback", params={"code": "c", "state": "s"})
     assert callback.headers["location"] == "/receipts"
 
@@ -340,9 +316,7 @@ async def test_oidc_callback_token_failures_are_login_failed(
     assert SESSION_COOKIE not in response.headers.get("set-cookie", "")
 
 
-async def test_oidc_callback_needs_id_token(
-    oidc_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_oidc_callback_needs_id_token(oidc_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
     async def no_id_token(self: StarletteOAuth2App, request: Any, **kwargs: Any) -> dict[str, Any]:
         return {"access_token": "at"}
 
@@ -356,15 +330,11 @@ async def test_oidc_callback_needs_id_token(
     assert response.json()["detail"] == "login_failed"
 
 
-async def test_issuer_trailing_slash_keeps_user(
-    app_db: None, monkeypatch: pytest.MonkeyPatch, owner_url: str
-) -> None:
+async def test_issuer_trailing_slash_keeps_user(app_db: None, monkeypatch: pytest.MonkeyPatch, owner_url: str) -> None:
     monkeypatch.setenv("BONNETJE_AUTH_MODE", "oidc")
     monkeypatch.setenv("BONNETJE_PUBLIC_URL", "https://spend.example")
     monkeypatch.setenv("BONNETJE_OIDC_CLIENT_ID", "bonnetje")
-    monkeypatch.setattr(
-        StarletteOAuth2App, "authorize_access_token", fake_token({"sub": "slash", "name": "S"})
-    )
+    monkeypatch.setattr(StarletteOAuth2App, "authorize_access_token", fake_token({"sub": "slash", "name": "S"}))
     ids = []
     for issuer in (ISSUER, f"{ISSUER}/"):
         monkeypatch.setenv("BONNETJE_OIDC_ISSUER", issuer)
@@ -376,16 +346,12 @@ async def test_issuer_trailing_slash_keeps_user(
             await client.get("/auth/callback", params={"code": "c", "state": "s"})
             ids.append((await client.get("/api/me")).json()["id"])
     assert ids[0] == ids[1]
-    rows = await owner_fetch(
-        owner_url, "select oidc_issuer from app_user where oidc_subject = 'slash'"
-    )
+    rows = await owner_fetch(owner_url, "select oidc_issuer from app_user where oidc_subject = 'slash'")
     assert [row["oidc_issuer"] for row in rows] == [ISSUER]
 
 
 async def test_oidc_callback_error_is_reported(oidc_client: httpx.AsyncClient) -> None:
-    response = await oidc_client.get(
-        "/auth/callback", params={"error": "access_denied", "state": "s"}
-    )
+    response = await oidc_client.get("/auth/callback", params={"error": "access_denied", "state": "s"})
     assert response.status_code == 400
     assert response.json()["detail"] == "login_failed"
     assert SESSION_COOKIE not in response.headers.get("set-cookie", "")
@@ -396,9 +362,7 @@ async def test_oidc_logout_returns_provider_url(
     oidc_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     respx.get(f"{ISSUER}/.well-known/openid-configuration").respond(json=METADATA)
-    monkeypatch.setattr(
-        StarletteOAuth2App, "authorize_access_token", fake_token({"sub": "s5", "name": "N"})
-    )
+    monkeypatch.setattr(StarletteOAuth2App, "authorize_access_token", fake_token({"sub": "s5", "name": "N"}))
     await oidc_client.get("/auth/callback", params={"code": "c", "state": "s"})
     response = await oidc_client.post("/auth/logout", headers={"X-Requested-With": "bonnetje"})
     assert response.json() == {"redirect": f"{ISSUER}/end-session"}
@@ -408,13 +372,9 @@ async def test_me_lists_households(api_client: httpx.AsyncClient) -> None:
     user_id = UUID((await api_client.get("/api/me")).json()["id"])
     async with user_session(user_id) as session:
         household_id = (
-            await session.execute(
-                insert(Household).values(name="Home", created_by=user_id).returning(Household.id)
-            )
+            await session.execute(insert(Household).values(name="Home", created_by=user_id).returning(Household.id))
         ).scalar_one()
-        await session.execute(
-            insert(HouseholdMember).values(household_id=household_id, user_id=user_id, role="owner")
-        )
+        await session.execute(insert(HouseholdMember).values(household_id=household_id, user_id=user_id, role="owner"))
     me = (await api_client.get("/api/me")).json()
     assert me["households"] == [{"id": str(household_id), "name": "Home", "role": "owner"}]
 
@@ -424,13 +384,9 @@ async def test_resolve_scope(app_db: None, make_user: Any) -> None:
     bob: UUID = await make_user("bob")
     async with user_session(alice) as session:
         household_id = (
-            await session.execute(
-                insert(Household).values(name="Home", created_by=alice).returning(Household.id)
-            )
+            await session.execute(insert(Household).values(name="Home", created_by=alice).returning(Household.id))
         ).scalar_one()
-        await session.execute(
-            insert(HouseholdMember).values(household_id=household_id, user_id=alice, role="owner")
-        )
+        await session.execute(insert(HouseholdMember).values(household_id=household_id, user_id=alice, role="owner"))
         assert await resolve_scope("me", alice, session) == [alice]
         assert await resolve_scope(f"household:{household_id}", alice, session) == [alice]
 
@@ -447,9 +403,7 @@ async def test_error_shapes(dev_app: FastAPI) -> None:
     async def probe(n: int) -> dict[str, int]:
         return {"n": n}
 
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost"
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=dev_app), base_url="http://localhost") as client:
         invalid = await client.get("/api/probe", params={"n": "x"})
         assert invalid.status_code == 422
         assert invalid.json()["detail"] == "invalid_request"

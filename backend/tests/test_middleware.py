@@ -14,9 +14,7 @@ CSRF = {"X-Requested-With": "bonnetje"}
 MB = 1024 * 1024
 
 
-def _client(
-    static_dir: Path | None = None, base_url: str = "http://localhost"
-) -> httpx.AsyncClient:
+def _client(static_dir: Path | None = None, base_url: str = "http://localhost") -> httpx.AsyncClient:
     app = create_app(get_settings(), static_dir=static_dir)
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=base_url)
 
@@ -88,9 +86,7 @@ async def test_dev_mode_answers_only_local_hosts(host: str, status: int) -> None
     ("host", "status"),
     [("laptop.vpn:8100", 404), ("100.64.1.2", 404), ("other.vpn", 403), ("localhost", 404)],
 )
-async def test_dev_mode_answers_listed_hosts(
-    monkeypatch: pytest.MonkeyPatch, host: str, status: int
-) -> None:
+async def test_dev_mode_answers_listed_hosts(monkeypatch: pytest.MonkeyPatch, host: str, status: int) -> None:
     monkeypatch.setenv("BONNETJE_DEV_ALLOWED_HOSTS", " Laptop.VPN , 100.64.1.2 ")
     get_settings.cache_clear()
     async with _client() as client:

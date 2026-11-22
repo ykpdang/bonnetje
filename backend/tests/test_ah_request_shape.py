@@ -94,9 +94,7 @@ async def test_android_graphql_headers(settings: Settings) -> None:
     assert request.headers["x-shopping-intent"] == "Online"
     assert request.headers["x-accept-language"] == "nl-NL"
     assert request.headers["x-client-version"] == "9.49.0"
-    assert request.headers["user-agent"] == (
-        "Appie/9.49.0 (Android 16-API36; Android; Google Pixel 8)"
-    )
+    assert request.headers["user-agent"] == ("Appie/9.49.0 (Android 16-API36; Android; Google Pixel 8)")
     assert "x-application" not in request.headers
     assert "x-favorite-store-id" not in request.headers
     await client.aclose()
@@ -152,9 +150,7 @@ async def test_ios_graphql_for_a_store_adds_the_store_headers_only(settings: Set
 
 @respx.mock
 async def test_graphql_with_errors_keeps_the_data_next_to_the_errors(settings: Settings) -> None:
-    respx.post(GRAPHQL_URL).respond(
-        200, json={"data": {"p0": {"a": 1}, "p1": None}, "errors": [{"path": ["p1"]}]}
-    )
+    respx.post(GRAPHQL_URL).respond(200, json={"data": {"p0": {"a": 1}, "p1": None}, "errors": [{"path": ["p1"]}]})
     client = make_client(settings, IPHONE)
     data, errors = await client.graphql_with_errors("query { x }")
     assert data == {"p0": {"a": 1}, "p1": None}
@@ -164,9 +160,7 @@ async def test_graphql_with_errors_keeps_the_data_next_to_the_errors(settings: S
 
 @respx.mock
 async def test_android_token_headers(settings: Settings) -> None:
-    route = respx.post(REFRESH_URL).respond(
-        200, json={"access_token": "a", "refresh_token": "r", "expires_in": 10}
-    )
+    route = respx.post(REFRESH_URL).respond(200, json={"access_token": "a", "refresh_token": "r", "expires_in": 10})
     client = make_client(settings, ANDROID)
     await client.refresh("r")
     request = route.calls.last.request
@@ -188,9 +182,7 @@ async def test_android_token_headers(settings: Settings) -> None:
 
 @respx.mock
 async def test_ios_token_headers(settings: Settings) -> None:
-    route = respx.post(REFRESH_URL).respond(
-        200, json={"access_token": "a", "refresh_token": "r", "expires_in": 10}
-    )
+    route = respx.post(REFRESH_URL).respond(200, json={"access_token": "a", "refresh_token": "r", "expires_in": 10})
     client = make_client(settings, IPHONE)
     await client.refresh("r")
     assert sent_names(route.calls.last.request) == IOS
@@ -242,8 +234,7 @@ async def test_client_without_an_installation_id_keeps_one_of_its_own(
         await client.get_json("/mobile-services/x")
         first, second = (call.request for call in route.calls[-2:])
         assert (
-            first.headers["x-fraud-detection-installation-id"]
-            == (second.headers["x-fraud-detection-installation-id"])
+            first.headers["x-fraud-detection-installation-id"] == (second.headers["x-fraud-detection-installation-id"])
         )
         ids.add(first.headers["x-fraud-detection-installation-id"])
         await client.aclose()

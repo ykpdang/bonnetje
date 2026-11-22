@@ -73,11 +73,7 @@ _COUNT = (
     "  last_failure_at = now()"
 )
 # Counts an attempt unless the key is locked; a locked key returns no row.
-_RESERVE = (
-    _COUNT + ", locked_until = null"
-    " where t.locked_until is null or t.locked_until <= now()"
-    " returning failures"
-)
+_RESERVE = _COUNT + ", locked_until = null where t.locked_until is null or t.locked_until <= now() returning failures"
 
 
 def account_key(user_id: UUID) -> str:
@@ -145,9 +141,7 @@ async def reserve(key: str) -> int:
             )
         ).scalar_one_or_none()
         if attempts is None:
-            until = await session.scalar(
-                select(LoginThrottle.locked_until).where(LoginThrottle.key == key)
-            )
+            until = await session.scalar(select(LoginThrottle.locked_until).where(LoginThrottle.key == key))
             return _seconds_until(until)
         seconds = ACCOUNT.lock_seconds(attempts)
         if seconds:

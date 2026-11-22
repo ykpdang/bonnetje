@@ -49,9 +49,7 @@ async def _seed(owner: asyncpg.Connection, user: UUID) -> dict[str, Any]:
         hq_id,
         group,
     )
-    await owner.execute(
-        "insert into budget (user_id, category_key, amount_cents) values ($1, null, 40000)", user
-    )
+    await owner.execute("insert into budget (user_id, category_key, amount_cents) values ($1, null, 40000)", user)
     await owner.execute(
         "insert into ah_account (user_id, access_token_enc, refresh_token_enc, member_id)"
         " values ($1, 'ACCESS-SECRET', 'REFRESH-SECRET', 'm-1')",
@@ -62,14 +60,12 @@ async def _seed(owner: asyncpg.Connection, user: UUID) -> dict[str, Any]:
         user,
     )
     await owner.execute(
-        "insert into notification_target (user_id, url_enc, kind)"
-        " values ($1, 'URL-SECRET-ENC', 'ntfy')",
+        "insert into notification_target (user_id, url_enc, kind) values ($1, 'URL-SECRET-ENC', 'ntfy')",
         user,
     )
     await owner.execute("insert into sync_job (user_id, state) values ($1, 'done')", user)
     await owner.execute(
-        "insert into hidden_alternative (user_id, webshop_id, alternative_webshop_id)"
-        " values ($1, $2, 7)",
+        "insert into hidden_alternative (user_id, webshop_id, alternative_webshop_id) values ($1, $2, 7)",
         user,
         webshop_id,
     )
@@ -95,9 +91,7 @@ async def _export(client: httpx.AsyncClient) -> dict[str, bytes]:
     return _unzip(response.content)
 
 
-async def test_export_has_all_of_the_users_data(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_export_has_all_of_the_users_data(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me = await _user_id(api_client)
     ids = await _seed(owner, me)
     household = await _household(owner, me)
@@ -144,18 +138,14 @@ async def test_export_has_all_of_the_users_data(
     assert "MELK" in csv_text
 
 
-async def test_export_holds_no_secrets(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_export_holds_no_secrets(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     await _seed(owner, await _user_id(api_client))
     everything = b"".join((await _export(api_client)).values())
     for secret in (b"ACCESS-SECRET", b"REFRESH-SECRET", b"URL-SECRET-ENC"):
         assert secret not in everything
 
 
-async def test_export_leaves_out_other_peoples_data(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_export_leaves_out_other_peoples_data(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     anna, ben = await make_api_client("Anna"), await make_api_client("Ben")
     anna_id, ben_id = await _user_id(anna), await _user_id(ben)
     await _household(owner, anna_id, ben_id)
@@ -164,9 +154,7 @@ async def test_export_leaves_out_other_peoples_data(
     ben_hq, _ = await _product(owner, _path(), "Bens product")
     await _line(owner, ben_receipt, ben_id, ben_hq, name="BENS KAAS", amount=777)
     await _group(owner, ben_id, "Bens groep", "#00ff00", [])
-    await owner.execute(
-        "insert into budget (user_id, category_key, amount_cents) values ($1, null, 12345)", ben_id
-    )
+    await owner.execute("insert into budget (user_id, category_key, amount_cents) values ($1, null, 12345)", ben_id)
 
     files = await _export(anna)
 
@@ -226,8 +214,7 @@ async def test_export_has_the_users_personal_prices_without_raw(
             100 + index,
         )
     await owner.execute(
-        "insert into personal_price (user_id, webshop_id, observed_at, now_cents)"
-        " values ($1, $2, $3, 999)",
+        "insert into personal_price (user_id, webshop_id, observed_at, now_cents) values ($1, $2, $3, 999)",
         ben_id,
         webshop_id,
         AT,
@@ -300,15 +287,11 @@ async def test_delete_removes_everything_of_the_user_and_nothing_else(
         assert await _count(owner, table, column, ben_id) >= 1, table
     assert "bonnetje_session" in response.headers["set-cookie"]
     # The shared catalogue stays.
-    assert await owner.fetchval(
-        "select count(*) from product where webshop_id = $1", ids["webshop_id"]
-    )
+    assert await owner.fetchval("select count(*) from product where webshop_id = $1", ids["webshop_id"])
     assert (await anna.get("/api/me")).status_code == 401
 
 
-async def test_delete_needs_the_users_name_typed(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_delete_needs_the_users_name_typed(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me = await _user_id(api_client)
     for wrong in ("someone else", "", None):
         response = await _delete(api_client, wrong)
@@ -326,9 +309,7 @@ async def test_delete_accepts_the_email_when_there_is_one(
     assert await _count(owner, "app_user", "id", me) == 0
 
 
-async def test_delete_needs_the_csrf_header(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_delete_needs_the_csrf_header(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me = await _user_id(api_client)
     confirm = await _confirm_text(api_client)
     response = await api_client.request(
@@ -344,9 +325,7 @@ async def test_delete_needs_login(api_client: httpx.AsyncClient) -> None:
 
 
 async def _roles(owner: asyncpg.Connection, household: UUID) -> dict[UUID, str]:
-    rows = await owner.fetch(
-        "select user_id, role from household_member where household_id = $1", household
-    )
+    rows = await owner.fetch("select user_id, role from household_member where household_id = $1", household)
     return {row["user_id"]: row["role"] for row in rows}
 
 
@@ -357,8 +336,7 @@ async def test_deleting_the_last_owner_hands_the_household_to_the_longest_member
     anna_id, ben_id, cleo_id = await _user_id(anna), await _user_id(ben), await _user_id(cleo)
     household = await _household(owner, anna_id, ben_id, cleo_id)
     await owner.execute(
-        "update household_member set joined_at = now() - interval '1 day'"
-        " where household_id = $1 and user_id = $2",
+        "update household_member set joined_at = now() - interval '1 day' where household_id = $1 and user_id = $2",
         household,
         cleo_id,
     )
@@ -376,16 +354,9 @@ async def test_deleting_the_last_owner_hands_the_household_to_the_longest_member
     assert (await _delete(anna, await _confirm_text(anna))).status_code == 204
 
     assert await _roles(owner, household) == {cleo_id: "owner", ben_id: "member"}
-    assert (
-        await owner.fetchval("select created_by from household where id = $1", household) == cleo_id
-    )
-    assert (
-        await owner.fetchval("select count(*) from budget where household_id = $1", household) == 1
-    )
-    assert (
-        await owner.fetchval("select count(*) from household_invite where token_hash = 'tok-anna'")
-        == 0
-    )
+    assert await owner.fetchval("select created_by from household where id = $1", household) == cleo_id
+    assert await owner.fetchval("select count(*) from budget where household_id = $1", household) == 1
+    assert await owner.fetchval("select count(*) from household_invite where token_hash = 'tok-anna'") == 0
 
 
 async def test_deleting_a_sole_member_deletes_the_household(
@@ -399,9 +370,7 @@ async def test_deleting_a_sole_member_deletes_the_household(
     )
     assert (await _delete(anna, await _confirm_text(anna))).status_code == 204
     assert await owner.fetchval("select count(*) from household where id = $1", household) == 0
-    assert (
-        await owner.fetchval("select count(*) from budget where household_id = $1", household) == 0
-    )
+    assert await owner.fetchval("select count(*) from budget where household_id = $1", household) == 0
 
 
 async def test_deleting_one_of_two_owners_keeps_the_household_as_it_is(
@@ -417,9 +386,7 @@ async def test_deleting_one_of_two_owners_keeps_the_household_as_it_is(
     )
     assert (await _delete(anna, await _confirm_text(anna))).status_code == 204
     assert await _roles(owner, household) == {ben_id: "owner"}
-    assert (
-        await owner.fetchval("select created_by from household where id = $1", household) == ben_id
-    )
+    assert await owner.fetchval("select created_by from household where id = $1", household) == ben_id
 
 
 async def test_deleting_a_member_leaves_the_household_to_the_others(
@@ -437,9 +404,7 @@ async def test_deleting_a_member_leaves_the_household_to_the_others(
     )
     assert (await _delete(ben, await _confirm_text(ben))).status_code == 204
     assert await _roles(owner, household) == {anna_id: "owner"}
-    used_by = await owner.fetchval(
-        "select used_by from household_invite where token_hash = 'tok-used'"
-    )
+    used_by = await owner.fetchval("select used_by from household_invite where token_hash = 'tok-used'")
     assert used_by is None
 
 
@@ -459,14 +424,10 @@ async def test_a_creator_who_left_the_household_can_delete_their_account(
         household,
         anna_id,
     )
-    assert await owner.fetchval("select created_by from household where id = $1", household) == (
-        anna_id
-    )
+    assert await owner.fetchval("select created_by from household where id = $1", household) == (anna_id)
     assert (await _delete(anna, await _confirm_text(anna))).status_code == 204
     assert await _count(owner, "app_user", "id", anna_id) == 0
-    assert await owner.fetchval("select created_by from household where id = $1", household) == (
-        ben_id
-    )
+    assert await owner.fetchval("select created_by from household where id = $1", household) == (ben_id)
     assert await _roles(owner, household) == {ben_id: "owner"}
 
 
@@ -492,9 +453,7 @@ async def test_two_admins_deleting_at_once_leave_one_admin(
     confirm_anna, confirm_ben = await _confirm_text(anna), await _confirm_text(ben)
     responses = await asyncio.gather(_delete(anna, confirm_anna), _delete(ben, confirm_ben))
     assert sorted(r.status_code for r in responses) == [204, 409]
-    admins = await owner.fetchval(
-        "select count(*) from app_user where is_admin and disabled_at is null"
-    )
+    admins = await owner.fetchval("select count(*) from app_user where is_admin and disabled_at is null")
     assert admins == 1
 
 

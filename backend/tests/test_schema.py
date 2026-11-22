@@ -160,9 +160,7 @@ def test_existing_ah_accounts_become_ios(pg: PostgresContainer) -> None:
             )
         )
         command.upgrade(cfg, "head")
-        rows = asyncio.run(
-            _admin_rows(dsn, "select platform, device_model, device_os from ah_account")
-        )
+        rows = asyncio.run(_admin_rows(dsn, "select platform, device_model, device_os from ah_account"))
         assert rows == [("ios", "iPhone15,4", "18.7")]
     finally:
         asyncio.run(_admin(server, f"drop database {name} with (force)"))
@@ -191,8 +189,7 @@ def test_full_detail_migration_keeps_rows(pg: PostgresContainer) -> None:
         rows = asyncio.run(
             _admin_rows(
                 dsn,
-                "select p.was_cents, p.offer, r.store_type, r.extras, r.vat_cents"
-                " from product p, receipt r",
+                "select p.was_cents, p.offer, r.store_type, r.extras, r.vat_cents from product p, receipt r",
             )
         )
         assert rows == [(None, None, None, None, None)]
@@ -225,14 +222,11 @@ def test_login_names_are_normalised_on_upgrade(pg: PostgresContainer) -> None:
         asyncio.run(
             _admin(
                 dsn,
-                "insert into app_user (username, email) values ('Anna', 'Anna@Straße.example')"
-                " returning id",
+                "insert into app_user (username, email) values ('Anna', 'Anna@Straße.example') returning id",
             )
         )
         command.upgrade(cfg, "0020_auth_hardening")
-        rows = asyncio.run(
-            _admin_rows(dsn, "select username, username_normalized, email_normalized from app_user")
-        )
+        rows = asyncio.run(_admin_rows(dsn, "select username, username_normalized, email_normalized from app_user"))
         assert rows == [("Anna", "anna", "anna@strasse.example")]
     finally:
         asyncio.run(_admin(server, f"drop database {name} with (force)"))
@@ -245,8 +239,7 @@ async def test_one_open_size_per_product(owner_url: str) -> None:
             await conn.execute(text("insert into product (webshop_id, title) values (77, 'x')"))
             await conn.execute(
                 text(
-                    "insert into product_size (webshop_id, sales_unit_size, valid_from)"
-                    " values (77, '1 l', '-infinity')"
+                    "insert into product_size (webshop_id, sales_unit_size, valid_from) values (77, '1 l', '-infinity')"
                 )
             )
         with pytest.raises(IntegrityError):
@@ -259,9 +252,7 @@ async def test_one_open_size_per_product(owner_url: str) -> None:
                 )
         async with engine.begin() as conn:
             await conn.execute(text("delete from product where webshop_id = 77"))
-            left = await conn.scalar(
-                text("select count(*) from product_size where webshop_id = 77")
-            )
+            left = await conn.scalar(text("select count(*) from product_size where webshop_id = 77"))
         assert left == 0
     finally:
         await engine.dispose()
@@ -272,17 +263,13 @@ async def test_sql_errors_hide_parameters(owner_url: str) -> None:
     try:
         with pytest.raises(DBAPIError) as caught:
             async with engine.connect() as conn:
-                await conn.execute(
-                    text("select cast(:v as text), 1 / 0"), {"v": "secret@example.com"}
-                )
+                await conn.execute(text("select cast(:v as text), 1 / 0"), {"v": "secret@example.com"})
     finally:
         await engine.dispose()
     assert "secret@example.com" not in str(caught.value)
 
 
-async def test_receipt_unique_per_user(
-    owner_url: str, make_user: Callable[[str], Awaitable[UUID]]
-) -> None:
+async def test_receipt_unique_per_user(owner_url: str, make_user: Callable[[str], Awaitable[UUID]]) -> None:
     user = await make_user("a")
     engine = make_engine(owner_url)
     try:
@@ -295,9 +282,7 @@ async def test_receipt_unique_per_user(
         await engine.dispose()
 
 
-async def test_override_needs_exactly_one_target(
-    owner_url: str, make_user: Callable[[str], Awaitable[UUID]]
-) -> None:
+async def test_override_needs_exactly_one_target(owner_url: str, make_user: Callable[[str], Awaitable[UUID]]) -> None:
     user = await make_user("b")
     engine = make_engine(owner_url)
     try:

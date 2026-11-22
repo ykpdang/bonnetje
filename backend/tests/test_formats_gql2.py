@@ -182,9 +182,7 @@ def test_product_prices_and_facts() -> None:
 
 def test_unit_price_falls_back_to_price() -> None:
     raw = next(
-        raw
-        for raw in gql2_products().values()
-        if raw["priceV2"]["unitInfo"] is None and raw["price"]["unitInfo"]
+        raw for raw in gql2_products().values() if raw["priceV2"]["unitInfo"] is None and raw["price"]["unitInfo"]
     )
     parsed, warnings = product_fmt.parse(raw)
     assert warnings == []

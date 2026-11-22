@@ -87,9 +87,7 @@ async def test_a_tag_cannot_point_at_anothers_receipt(
             )
 
 
-async def test_strangers_see_no_tags(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_strangers_see_no_tags(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     client, stranger = await make_api_client("Owner"), await make_api_client("Stranger")
     user_id = await _user_id(client)
     receipt = await _receipt(owner, user_id, AT)
@@ -113,9 +111,7 @@ async def test_a_tag_is_trimmed_short_and_once_per_receipt(
 # ---- changing tags and the excluded flag ----
 
 
-async def test_owner_sets_tags_and_excludes(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_owner_sets_tags_and_excludes(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     receipt = await _receipt(owner, user_id, AT)
 
@@ -151,9 +147,7 @@ async def test_a_new_tag_takes_the_spelling_the_owner_used_before(
     assert response.json()["tags"] == ["Verjaardag Oma"]
 
 
-async def test_bad_tags_are_invalid_requests(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_bad_tags_are_invalid_requests(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     receipt = await _receipt(owner, await _user_id(api_client), AT)
     for body in (
         {"tags": ["   "]},
@@ -167,9 +161,7 @@ async def test_bad_tags_are_invalid_requests(
         assert response.status_code == 422, body
 
 
-async def test_two_saves_at_once_both_succeed(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_two_saves_at_once_both_succeed(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     receipt = await _receipt(owner, await _user_id(api_client), AT)
 
     responses = await asyncio.gather(
@@ -191,16 +183,12 @@ async def test_a_member_cannot_change_anothers_receipt(
 
     assert refused.status_code == 403
     assert refused.json()["detail"] == "not_owner"
-    shared = (
-        await viewer.get("/api/receipts", params={"scope": f"household:{household}", **NOVEMBER})
-    ).json()
+    shared = (await viewer.get("/api/receipts", params={"scope": f"household:{household}", **NOVEMBER})).json()
     assert [(r["id"], r["tags"], r["excluded"]) for r in shared] == [(theirs, ["party"], False)]
     assert (await viewer.get(f"/api/receipts/{theirs}")).json()["tags"] == ["party"]
 
 
-async def test_a_stranger_gets_not_found(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_a_stranger_gets_not_found(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     client, stranger = await make_api_client("Owner"), await make_api_client("Stranger")
     receipt = await _receipt(owner, await _user_id(client), AT)
 
@@ -214,9 +202,7 @@ async def test_a_stranger_gets_not_found(
 # ---- the tag list and the tag filter ----
 
 
-async def test_tag_list_counts_receipts_per_scope(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_tag_list_counts_receipts_per_scope(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     viewer, partner, viewer_id, partner_id, household = await _pair(make_api_client, owner)
     stranger = await make_api_client("Stranger")
     mine = [await _receipt(owner, viewer_id, AT) for _ in range(3)]
@@ -239,18 +225,14 @@ async def test_tag_list_counts_receipts_per_scope(
     assert (await stranger.get("/api/tags", params={"scope": "me"})).json() == []
 
 
-async def test_receipts_filter_by_any_of_some_tags(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_receipts_filter_by_any_of_some_tags(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     party, work, plain = [await _receipt(owner, user_id, AT) for _ in range(3)]
     await api_client.patch(f"/api/receipts/{party}", json={"tags": ["party"]})
     await api_client.patch(f"/api/receipts/{work}", json={"tags": ["for work"], "excluded": True})
 
     async def ids(**params: str | list[str]) -> set[int]:
-        response = await api_client.get(
-            "/api/receipts", params={"scope": "me", **NOVEMBER, **params}
-        )
+        response = await api_client.get("/api/receipts", params={"scope": "me", **NOVEMBER, **params})
         assert response.status_code == 200, response.text
         return {receipt["id"] for receipt in response.json()}
 
@@ -262,7 +244,5 @@ async def test_receipts_filter_by_any_of_some_tags(
     assert await ids(tag="party", excluded="only") == set()
     assert await ids(tag="for work", excluded="only") == {work}
     assert await ids(tag="nothing", excluded="include") == set()
-    bad = await api_client.get(
-        "/api/receipts", params={"scope": "me", **NOVEMBER, "excluded": "none"}
-    )
+    bad = await api_client.get("/api/receipts", params={"scope": "me", **NOVEMBER, "excluded": "none"})
     assert bad.status_code == 422

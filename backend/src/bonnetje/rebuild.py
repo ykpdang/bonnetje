@@ -85,9 +85,7 @@ class RebuildStats:
     failed: int = 0
 
 
-async def rebuild(
-    user_id: UUID | None = None, *, quarantine_format: str | None = None
-) -> RebuildStats:
+async def rebuild(user_id: UUID | None = None, *, quarantine_format: str | None = None) -> RebuildStats:
     """Rebuild receipts and products from their stored responses.
 
     Each receipt is parsed again with its own format and rebuilt in a transaction of its own:
@@ -182,15 +180,9 @@ async def _rebuild_products() -> tuple[int, int]:
     """Rebuild every stale product. Return how many were rebuilt and how many failed."""
     async with system_session() as session:
         rows = await session.execute(
-            select(Product.webshop_id, Product.ah_format, Product.parsed_with).order_by(
-                Product.webshop_id
-            )
+            select(Product.webshop_id, Product.ah_format, Product.parsed_with).order_by(Product.webshop_id)
         )
-        stale = [
-            row.webshop_id
-            for row in rows
-            if _is_stale(row.ah_format, row.parsed_with, product_parsed_with)
-        ]
+        stale = [row.webshop_id for row in rows if _is_stale(row.ah_format, row.parsed_with, product_parsed_with)]
     rebuilt = failed = 0
     for webshop_id in stale:
         try:
@@ -271,9 +263,7 @@ async def _accept_receipt(session: AsyncSession, user_id: UUID, fmt: str, row: A
     if receipt.ah_receipt_id != row.ah_id:
         raise AHFormatError(fmt, "id", "the stored response is of another receipt")
     existing = await session.execute(
-        select(Receipt.id).where(
-            Receipt.user_id == user_id, Receipt.ah_receipt_id == receipt.ah_receipt_id
-        )
+        select(Receipt.id).where(Receipt.user_id == user_id, Receipt.ah_receipt_id == receipt.ah_receipt_id)
     )
     if existing.first() is None:
         await store_receipt(session, user_id, fmt, receipt, raw)
@@ -292,9 +282,7 @@ async def _accept_product(session: AsyncSession, fmt: str, row: AhUnparsed) -> N
     raw: dict[str, Any] = row.raw if isinstance(row.raw, dict) else {}
     parsed, _ = parse_product_checked(fmt, raw, webshop_id)
     linked = await session.execute(
-        select(HqProduct.hq_id).where(
-            HqProduct.hq_id == parsed.hq_id, HqProduct.webshop_id == webshop_id
-        )
+        select(HqProduct.hq_id).where(HqProduct.hq_id == parsed.hq_id, HqProduct.webshop_id == webshop_id)
     )
     if linked.first() is None:
         raise AHFormatError(fmt, "hqId", "the product has another hqId than converted from")

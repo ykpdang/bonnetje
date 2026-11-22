@@ -39,9 +39,7 @@ def resolve(path, override=None, memberships=None, groups=None, rest_tops=None):
 
 
 def test_override_to_group():
-    group, drill, _ = resolve(
-        path_of(2), override=(X.id, None), groups={X.id: X}, memberships={2: Y}
-    )
+    group, drill, _ = resolve(path_of(2), override=(X.id, None), groups={X.id: X}, memberships={2: Y})
     assert group.kind == "group"
     assert group.key == f"group:{X.id}"
     assert group.name == "X"

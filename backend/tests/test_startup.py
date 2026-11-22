@@ -91,9 +91,7 @@ async def test_all_problems_in_one_message(owner_url: str) -> None:
     assert "owns tables" in message
 
 
-async def test_migrations_behind_head_rejected(
-    app_url: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_migrations_behind_head_rejected(app_url: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(startup, "_head_revision", lambda: "9999_future")
     with pytest.raises(StartupError, match="not at head"):
         await _check(app_url, _settings())

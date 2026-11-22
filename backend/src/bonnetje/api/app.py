@@ -97,9 +97,7 @@ def _csrf_protected(path: str) -> bool:
     return path in ("/api", "/auth") or path.startswith(("/api/", "/auth/"))
 
 
-async def _csrf_middleware(
-    request: Request, call_next: Callable[[Request], Awaitable[Response]]
-) -> Response:
+async def _csrf_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     # A middleware, not a route dependency, so it also covers requests that match no
     # route: every non-GET under /api is refused without the header.
     if _csrf_protected(request.scope["path"]):
@@ -123,17 +121,13 @@ def dev_hosts(settings: Settings) -> frozenset[str]:
 def _dev_local_only_middleware(
     allowed: frozenset[str],
 ) -> Callable[[Request, Callable[[Request], Awaitable[Response]]], Awaitable[Response]]:
-    async def middleware(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+    async def middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         # Dev mode logs anyone in. The public URL check at startup misses an app that is
         # still reached through a proxy or a published port, so every request must name a
         # local host or one listed in BONNETJE_DEV_ALLOWED_HOSTS.
         host = urlsplit(f"//{request.headers.get('host', '')}").hostname
         if host not in allowed:
-            return error_response(
-                403, "dev_mode_local_only", "Dev mode only answers requests to localhost"
-            )
+            return error_response(403, "dev_mode_local_only", "Dev mode only answers requests to localhost")
         return await call_next(request)
 
     return middleware
@@ -207,9 +201,7 @@ async def _startup_checks(app: FastAPI) -> AsyncGenerator[None]:
         await dispose_engine()
 
 
-def create_app(
-    settings: Settings, static_dir: Path | None = None, *, startup_checks: bool = False
-) -> FastAPI:
+def create_app(settings: Settings, static_dir: Path | None = None, *, startup_checks: bool = False) -> FastAPI:
     """Build the app: /auth routes, /api routes, sessions, CSRF and error handling.
 
     Every request under /api and /auth other than GET and HEAD needs the CSRF header. Every

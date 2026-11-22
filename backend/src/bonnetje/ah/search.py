@@ -33,8 +33,7 @@ def search_request(texts: Sequence[str]) -> tuple[str, dict[str, str]]:
     """
     params = ", ".join(f"$q{index}: String!" for index in range(len(texts)))
     fields = " ".join(
-        f"s{index}: productSearch(input: {{query: $q{index}, size: {SEARCH_SIZE}, page: 0}})"
-        f" {{ {SEARCH_FIELDS} }}"
+        f"s{index}: productSearch(input: {{query: $q{index}, size: {SEARCH_SIZE}, page: 0}}) {{ {SEARCH_FIELDS} }}"
         for index in range(len(texts))
     )
     return f"query ({params}) {{ {fields} }}", {f"q{i}": text for i, text in enumerate(texts)}

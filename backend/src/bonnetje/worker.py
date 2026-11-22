@@ -86,9 +86,7 @@ def _stop_on_signals(stop: asyncio.Event) -> None:
             signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
 
 
-async def _pass(
-    base: Settings, saved: SavedSettings, stop: asyncio.Event, notifier: Notifier
-) -> None:
+async def _pass(base: Settings, saved: SavedSettings, stop: asyncio.Event, notifier: Notifier) -> None:
     """Run one worker pass.
 
     The settings in force are read again before each step, so a value saved on the Admin
@@ -205,9 +203,7 @@ async def _run_job(settings: Settings, job_id: int, user_id: UUID) -> None:
     progress = _Progress(job_id, user_id)
     error: str | None = None
     try:
-        await asyncio.wait_for(
-            sync_account(user_id, settings, progress=progress), SYNC_TIMEOUT_SECONDS
-        )
+        await asyncio.wait_for(sync_account(user_id, settings, progress=progress), SYNC_TIMEOUT_SECONDS)
     except TimeoutError:
         log.warning("sync job %s for user %s timed out", job_id, user_id)
         error = TIMED_OUT
@@ -226,11 +222,7 @@ async def _run_job(settings: Settings, job_id: int, user_id: UUID) -> None:
 async def _record_account_error(user_id: UUID, message: str) -> None:
     try:
         async with user_session(user_id) as session:
-            await session.execute(
-                update(AhAccount)
-                .where(AhAccount.user_id == user_id)
-                .values(last_sync_error=message)
-            )
+            await session.execute(update(AhAccount).where(AhAccount.user_id == user_id).values(last_sync_error=message))
     except Exception:
         log.exception("could not record the account error")
 

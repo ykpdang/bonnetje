@@ -76,9 +76,7 @@ async def test_sends_ah_headers(settings: Settings, sleeps: list[float]) -> None
 
 @respx.mock
 async def test_no_authorization_without_token(settings: Settings, sleeps: list[float]) -> None:
-    route = respx.post(TOKEN_URL).respond(
-        200, json={"access_token": "a", "refresh_token": "r", "expires_in": 10}
-    )
+    route = respx.post(TOKEN_URL).respond(200, json={"access_token": "a", "refresh_token": "r", "expires_in": 10})
     client = make_client(settings)
     await client.exchange_code("c")
     assert "authorization" not in route.calls.last.request.headers
@@ -109,9 +107,7 @@ async def test_exchange_code_posts_client_id(settings: Settings, sleeps: list[fl
 
 @respx.mock
 async def test_refresh_returns_rotated_token(settings: Settings, sleeps: list[float]) -> None:
-    route = respx.post(REFRESH_URL).respond(
-        200, json={"access_token": "a2", "refresh_token": "r2", "expires_in": 100}
-    )
+    route = respx.post(REFRESH_URL).respond(200, json={"access_token": "a2", "refresh_token": "r2", "expires_in": 100})
     client = make_client(settings)
     tokens = await client.refresh("r1")
     assert json.loads(route.calls.last.request.content) == {
@@ -246,9 +242,7 @@ async def test_gives_up_unavailable(settings: Settings, sleeps: list[float]) -> 
 
 
 @respx.mock
-async def test_exchange_code_tries_less_with_short_timeout(
-    settings: Settings, sleeps: list[float]
-) -> None:
+async def test_exchange_code_tries_less_with_short_timeout(settings: Settings, sleeps: list[float]) -> None:
     route = respx.post(TOKEN_URL).respond(503)
     client = make_client(settings)
     with pytest.raises(AHUnavailable):
@@ -263,9 +257,7 @@ async def test_exchange_code_tries_less_with_short_timeout(
 
 
 @respx.mock
-async def test_exchange_code_rejection_is_not_unavailable(
-    settings: Settings, sleeps: list[float]
-) -> None:
+async def test_exchange_code_rejection_is_not_unavailable(settings: Settings, sleeps: list[float]) -> None:
     respx.post(TOKEN_URL).respond(400, json={"error": "invalid_grant"})
     client = make_client(settings)
     with pytest.raises(AHError) as caught:
@@ -307,8 +299,7 @@ def test_reprs_hide_tokens(settings: Settings) -> None:
 
 def test_build_convert_query() -> None:
     assert (
-        build_convert_query([5, 7])
-        == "query { c0: productConvertId(sourceId: 5) c1: productConvertId(sourceId: 7) }"
+        build_convert_query([5, 7]) == "query { c0: productConvertId(sourceId: 5) c1: productConvertId(sourceId: 7) }"
     )
 
 

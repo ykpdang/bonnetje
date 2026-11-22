@@ -102,8 +102,7 @@ class Search:
         if self.rejected & set(variables.values()):
             return httpx.Response(200, json={"errors": [{"message": "bad search"}]})
         data = {
-            f"s{name.removeprefix('q')}": {"products": self.results.get(text, [])}
-            for name, text in variables.items()
+            f"s{name.removeprefix('q')}": {"products": self.results.get(text, [])} for name, text in variables.items()
         }
         return httpx.Response(200, json={"data": data})
 
@@ -120,8 +119,7 @@ def _id() -> int:
 
 async def _receipt(owner: Owner, user: UUID, at: datetime = NOW) -> int:
     rows = await owner(
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, $2, $3, 100) returning id",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, $2, $3, 100) returning id",
         user,
         secrets.token_hex(6),
         at,
@@ -141,9 +139,7 @@ async def _buy(owner: Owner, user: UUID, hq_id: int, name: str, at: datetime = N
     )
 
 
-async def _product(
-    owner: Owner, title: str, brand: str | None, *, category: bool = False
-) -> tuple[int, int]:
+async def _product(owner: Owner, title: str, brand: str | None, *, category: bool = False) -> tuple[int, int]:
     """Insert a product with an hq id. Return (hq_id, webshop_id)."""
     hq_id, webshop_id = _id(), _id()
     await owner(
@@ -160,17 +156,13 @@ async def _product(
     )
     if category:
         await owner("insert into taxonomy (id, name) values ($1, 'Kaas')", webshop_id)
-        await owner(
-            "insert into product_taxonomy (webshop_id, taxonomy_id) values ($1, $1)", webshop_id
-        )
+        await owner("insert into product_taxonomy (webshop_id, taxonomy_id) values ($1, $1)", webshop_id)
     return hq_id, webshop_id
 
 
 async def _unresolved(owner: Owner) -> int:
     hq_id = _id()
-    await owner(
-        "insert into hq_product (hq_id, webshop_id, resolved_at) values ($1, null, now())", hq_id
-    )
+    await owner("insert into hq_product (hq_id, webshop_id, resolved_at) values ($1, null, now())", hq_id)
     return hq_id
 
 
@@ -326,9 +318,7 @@ async def test_overridden_receipt_products_are_not_searched(
     hq_id = await _unresolved(owner)
     await _buy(owner, user, hq_id, "VERS BELEGD")
     await owner("insert into taxonomy (id, name) values (77, 'Brood')")
-    await owner(
-        "insert into line_override (user_id, hq_id, taxonomy_id) values ($1, $2, 77)", user, hq_id
-    )
+    await owner("insert into line_override (user_id, hq_id, taxonomy_id) values ($1, $2, 77)", user, hq_id)
     stats = await _run(client, user)
     assert (stats.texts, search.requests) == (0, 0)
 
@@ -409,9 +399,7 @@ async def test_a_rejected_search_does_not_stop_the_others(
 
 async def _linked(make_user: MakeUser) -> UUID:
     user = await make_user("command")
-    await link_account(
-        user, TokenSet("A1", "R1", datetime.now(UTC) + timedelta(days=7), "m"), get_settings()
-    )
+    await link_account(user, TokenSet("A1", "R1", datetime.now(UTC) + timedelta(days=7), "m"), get_settings())
     return user
 
 
@@ -473,9 +461,7 @@ async def test_command_stops_when_a_sync_arrives(
     assert len(await _estimates(user)) == 2
 
 
-async def test_command_refuses_while_a_sync_waits(
-    search: Search, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_command_refuses_while_a_sync_waits(search: Search, make_user: MakeUser, owner: Owner) -> None:
     user = await _linked(make_user)
     await owner("insert into sync_job (user_id, state) values ($1, 'queued')", user)
     with pytest.raises(AccountBusy):
@@ -483,9 +469,7 @@ async def test_command_refuses_while_a_sync_waits(
     assert search.requests == 0
 
 
-def test_cli_prints_stats_and_failures(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_prints_stats_and_failures(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     user = UUID("00000000-0000-0000-0000-000000000001")
     answers: list[list[tuple[UUID, EstimateStats | str]]] = [
         [(user, EstimateStats(products=3, estimated=1, requests=1))],

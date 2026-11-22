@@ -61,9 +61,7 @@ async def test_a_target_is_stored_encrypted_and_never_shown_again(
     assert [t["id"] for t in listing.json()["targets"]] == [target["id"]]
     assert "very-secret-topic" not in added.text + listing.text
 
-    stored = await owner.fetchval(
-        "select url_enc from notification_target where id = $1", UUID(target["id"])
-    )
+    stored = await owner.fetchval("select url_enc from notification_target where id = $1", UUID(target["id"]))
     assert isinstance(stored, str) and "very-secret-topic" not in stored
     assert decrypt(stored) == URL
 
@@ -109,9 +107,7 @@ async def test_the_default_limit_is_ten_targets(api_client: httpx.AsyncClient) -
     assert response.json()["detail"] == "too_many_targets"
 
 
-async def test_the_limit_is_the_instance_setting(
-    three_targets: None, api_client: httpx.AsyncClient
-) -> None:
+async def test_the_limit_is_the_instance_setting(three_targets: None, api_client: httpx.AsyncClient) -> None:
     for index in range(3):
         assert (await _add(api_client, f"ntfy://topic-{index}")).status_code == 201
     response = await _add(api_client, "ntfy://one-too-many")
@@ -152,9 +148,7 @@ async def test_a_target_can_be_deleted_only_by_its_user(make_api_client: ClientF
     assert (await anna.get("/api/notifications")).json()["targets"] == []
 
 
-async def test_a_test_is_requested_not_sent(
-    api_client: httpx.AsyncClient, fake_apprise: type[FakeApprise]
-) -> None:
+async def test_a_test_is_requested_not_sent(api_client: httpx.AsyncClient, fake_apprise: type[FakeApprise]) -> None:
     target = (await _add(api_client)).json()["id"]
     response = await api_client.post(f"/api/notifications/targets/{target}/test")
     assert response.status_code == 202
@@ -185,8 +179,7 @@ async def test_settings_round_trip_and_validation(api_client: httpx.AsyncClient)
 async def _sent_long_ago(owner: asyncpg.Connection, user: UUID) -> bool:
     return bool(
         await owner.fetchval(
-            "select weekly_sent_at < now() - interval '1 day' from notification_setting"
-            " where user_id = $1",
+            "select weekly_sent_at < now() - interval '1 day' from notification_setting where user_id = $1",
             user,
         )
     )
@@ -203,9 +196,7 @@ async def test_changing_the_schedule_keeps_what_was_sent(
         " monthly_sent_at = now() - interval '30 days' where user_id = $1",
         me,
     )
-    await api_client.put(
-        "/api/notifications/settings", json={**current, "summary_hour": 20, "weekly_weekday": 3}
-    )
+    await api_client.put("/api/notifications/settings", json={**current, "summary_hour": 20, "weekly_weekday": 3})
     assert await _sent_long_ago(owner, me) is True
 
 
@@ -222,9 +213,7 @@ async def test_parallel_adds_cannot_pass_the_target_limit(
 
 
 async def test_changes_need_the_csrf_header_and_a_login(api_client: httpx.AsyncClient) -> None:
-    response = await api_client.post(
-        "/api/notifications/targets", json={"url": URL}, headers={"X-Requested-With": ""}
-    )
+    response = await api_client.post("/api/notifications/targets", json={"url": URL}, headers={"X-Requested-With": ""})
     assert response.status_code == 403
     api_client.cookies.clear()
     assert (await api_client.get("/api/notifications")).status_code == 401
@@ -237,9 +226,7 @@ def switched_off(monkeypatch: pytest.MonkeyPatch) -> None:
     get_settings.cache_clear()
 
 
-async def test_the_kill_switch_shows_and_refuses_tests(
-    switched_off: None, api_client: httpx.AsyncClient
-) -> None:
+async def test_the_kill_switch_shows_and_refuses_tests(switched_off: None, api_client: httpx.AsyncClient) -> None:
     assert (await api_client.get("/api/notifications")).json()["enabled"] is False
     target = (await _add(api_client)).json()["id"]
     response = await api_client.post(f"/api/notifications/targets/{target}/test")

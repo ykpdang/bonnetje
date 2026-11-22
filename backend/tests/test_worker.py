@@ -228,8 +228,7 @@ async def test_failure_from_yesterday_is_requeued(
     yesterday = datetime(2026, 11, 20, 7, 0, tzinfo=AMS)
     await owner_exec(
         owner_url,
-        "insert into sync_job (user_id, state, error, created_at, finished_at)"
-        " values ($1, 'failed', 'x', $2, $2)",
+        "insert into sync_job (user_id, state, error, created_at, finished_at) values ($1, 'failed', 'x', $2, $2)",
         user,
         yesterday,
     )
@@ -280,9 +279,7 @@ async def test_timeout_sets_account_error(
     assert account.last_sync_error == "Sync timed out"
 
 
-async def test_worker_runs_job_once(
-    make_user: MakeUser, settings: Settings, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_worker_runs_job_once(make_user: MakeUser, settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[UUID] = []
 
     async def fake(user_id: UUID, *args: object, **kwargs: object) -> SyncResult:
@@ -397,9 +394,7 @@ async def test_failed_job_logs_traceback(
     assert str(user) in record.getMessage()
 
 
-async def test_timeout_fails_job(
-    make_user: MakeUser, settings: Settings, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_timeout_fails_job(make_user: MakeUser, settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
     async def fake(*args: object, **kwargs: object) -> SyncResult:
         await asyncio.sleep(10)
         return SyncResult(new_receipts=0)
@@ -417,9 +412,7 @@ async def test_timeout_fails_job(
 async def test_progress_is_throttled_and_final_written(
     make_user: MakeUser, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    async def fake(
-        user_id: UUID, *args: object, progress: Progress, **kwargs: object
-    ) -> SyncResult:
+    async def fake(user_id: UUID, *args: object, progress: Progress, **kwargs: object) -> SyncResult:
         for done in range(6):
             await progress(done, 5)
         return SyncResult(new_receipts=5)
@@ -551,9 +544,7 @@ async def test_needs_relink_not_enqueued(
     make_user: MakeUser, settings: Settings, owner_url: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     user = await linked_user(make_user, settings)
-    await owner_exec(
-        owner_url, "update ah_account set status = 'needs_relink' where user_id = $1", user
-    )
+    await owner_exec(owner_url, "update ah_account set status = 'needs_relink' where user_id = $1", user)
     monkeypatch.setattr(worker, "sync_account", ok)
     clock_at(monkeypatch, 7)
     await worker.run_worker(settings, once=True)

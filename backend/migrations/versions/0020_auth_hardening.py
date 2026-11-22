@@ -181,8 +181,7 @@ FUNCTIONS: dict[str, str] = {
             end if;
         end
         $$""",
-    "bonnetje_admin_link_oidc(local_user uuid, oidc_user uuid, confirm_username text,"
-    " confirm_email text)": f"""
+    "bonnetje_admin_link_oidc(local_user uuid, oidc_user uuid, confirm_username text, confirm_email text)": f"""
         returns void {DEFINER_PLPGSQL} as $$
         declare
             local_name text;
@@ -286,8 +285,7 @@ PREVIOUS: dict[str, str] = {
                or (strpos($1, '@') > 0 and u.username is not null
                    and lower(u.email) = lower($1))
         $$""",
-    "bonnetje_register(invite_hash text, username text, email text, name text,"
-    " password_hash text)": f"""
+    "bonnetje_register(invite_hash text, username text, email text, name text, password_hash text)": f"""
         returns uuid {DEFINER_PLPGSQL} as $$
         declare
             created uuid;
@@ -414,27 +412,18 @@ def upgrade() -> None:
 
     bind = op.get_bind()
     rows = bind.execute(
-        sa.text(
-            "select id, username, email from app_user"
-            " where username is not null or email is not null"
-        )
+        sa.text("select id, username, email from app_user where username is not null or email is not null")
     ).all()
     for row in rows:
         bind.execute(
-            sa.text(
-                "update app_user set username_normalized = :username, email_normalized = :email"
-                " where id = :id"
-            ),
+            sa.text("update app_user set username_normalized = :username, email_normalized = :email where id = :id"),
             {"id": row.id, "username": _normalize(row.username), "email": _normalize(row.email)},
         )
 
     op.execute("drop index app_user_username_key")
     op.execute("drop index app_user_local_email_key")
     op.execute("create unique index app_user_username_key on app_user (username_normalized)")
-    op.execute(
-        "create unique index app_user_local_email_key on app_user (email_normalized)"
-        " where username is not null"
-    )
+    op.execute("create unique index app_user_local_email_key on app_user (email_normalized) where username is not null")
     op.create_check_constraint(
         "app_user_username_normalized",
         "app_user",
@@ -464,10 +453,7 @@ def downgrade() -> None:
     op.execute("drop index app_user_local_email_key")
     op.execute("drop index app_user_username_key")
     op.execute("create unique index app_user_username_key on app_user (lower(username))")
-    op.execute(
-        "create unique index app_user_local_email_key on app_user (lower(email))"
-        " where username is not null"
-    )
+    op.execute("create unique index app_user_local_email_key on app_user (lower(email)) where username is not null")
     op.drop_column("instance_setting", "setup_token_hash")
     op.drop_column("app_user", "email_verified")
     op.drop_column("app_user", "email_normalized")

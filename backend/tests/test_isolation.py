@@ -104,8 +104,7 @@ async def _share_household(owner: Owner, a: UUID, b: UUID) -> UUID:
     rows = await owner("insert into household (name, created_by) values ('h', $1) returning id", a)
     household = rows[0]["id"]
     await owner(
-        "insert into household_member (household_id, user_id, role)"
-        " values ($1, $2, 'owner'), ($1, $3, 'member')",
+        "insert into household_member (household_id, user_id, role) values ($1, $2, 'owner'), ($1, $3, 'member')",
         household,
         a,
         b,
@@ -167,9 +166,7 @@ async def test_household_member_reads_but_cannot_write(owner: Owner, make_user: 
                 {"u": a},
             )
         ).all()
-        deleted = (
-            await s.execute(text("delete from receipt where user_id = :u returning id"), {"u": a})
-        ).all()
+        deleted = (await s.execute(text("delete from receipt where user_id = :u returning id"), {"u": a})).all()
     assert updated == []
     assert deleted == []
     with pytest.raises(DBAPIError, match="row-level security"):
@@ -194,10 +191,7 @@ async def test_leaving_household_ends_access_both_ways(owner: Owner, make_user: 
     async with user_session(b) as s:
         left = (
             await s.execute(
-                text(
-                    "delete from household_member where household_id = :h and user_id = :u"
-                    " returning user_id"
-                ),
+                text("delete from household_member where household_id = :h and user_id = :u returning user_id"),
                 {"h": household, "u": b},
             )
         ).all()
@@ -210,8 +204,7 @@ async def test_ah_account_owner_only(owner: Owner, make_user: MakeUser) -> None:
     a, b = await make_user("a"), await make_user("b")
     await _share_household(owner, a, b)
     await owner(
-        "insert into ah_account (user_id, access_token_enc, refresh_token_enc)"
-        " values ($1, 'x', 'y')",
+        "insert into ah_account (user_id, access_token_enc, refresh_token_enc) values ($1, 'x', 'y')",
         a,
     )
 
@@ -227,10 +220,7 @@ async def _budget_keys(user: UUID) -> set[tuple[str, str | None]]:
     """Return the budgets a user can read, as (owner kind, category key)."""
     async with user_session(user) as s:
         rows = await s.execute(
-            text(
-                "select case when user_id is null then 'household' else 'user' end, category_key"
-                " from budget"
-            )
+            text("select case when user_id is null then 'household' else 'user' end, category_key from budget")
         )
         return {(kind, key) for kind, key in rows}
 
@@ -240,9 +230,7 @@ async def _try_insert_budget(user: UUID, column: str, owner_id: UUID, key: str) 
     try:
         async with user_session(user) as s:
             await s.execute(
-                text(
-                    f"insert into budget ({column}, category_key, amount_cents) values (:o, :k, 1)"
-                ),
+                text(f"insert into budget ({column}, category_key, amount_cents) values (:o, :k, 1)"),
                 {"o": owner_id, "k": key},
             )
     except DBAPIError:
@@ -250,14 +238,10 @@ async def _try_insert_budget(user: UUID, column: str, owner_id: UUID, key: str) 
     return True
 
 
-async def test_budgets_read_by_scope_and_changed_by_owners(
-    owner: Owner, make_user: MakeUser
-) -> None:
+async def test_budgets_read_by_scope_and_changed_by_owners(owner: Owner, make_user: MakeUser) -> None:
     a, b, c = await make_user("a"), await make_user("b"), await make_user("c")
     household = await _share_household(owner, a, b)
-    await owner(
-        "insert into budget (user_id, category_key, amount_cents) values ($1, null, 100)", a
-    )
+    await owner("insert into budget (user_id, category_key, amount_cents) values ($1, null, 100)", a)
     await owner(
         "insert into budget (household_id, category_key, amount_cents) values ($1, null, 500)",
         household,
@@ -281,15 +265,10 @@ async def test_budgets_read_by_scope_and_changed_by_owners(
     assert getattr(deleted, "rowcount", None) == 0
 
 
-async def test_hidden_alternatives_are_seen_and_changed_by_their_user_only(
-    owner: Owner, make_user: MakeUser
-) -> None:
+async def test_hidden_alternatives_are_seen_and_changed_by_their_user_only(owner: Owner, make_user: MakeUser) -> None:
     a, b = await make_user("a"), await make_user("b")
     await _share_household(owner, a, b)
-    insert = text(
-        "insert into hidden_alternative (user_id, webshop_id, alternative_webshop_id)"
-        " values (:u, 1, 2)"
-    )
+    insert = text("insert into hidden_alternative (user_id, webshop_id, alternative_webshop_id) values (:u, 1, 2)")
     async with user_session(a) as s:
         await s.execute(insert, {"u": a})
 
@@ -302,20 +281,14 @@ async def test_hidden_alternatives_are_seen_and_changed_by_their_user_only(
     with pytest.raises(DBAPIError):
         async with user_session(b) as s:
             await s.execute(insert, {"u": a})
-    rows = await owner(
-        "select user_id from hidden_alternative where user_id = any($1::uuid[])", [a, b]
-    )
+    rows = await owner("select user_id from hidden_alternative where user_id = any($1::uuid[])", [a, b])
     assert [row["user_id"] for row in rows] == [a]
 
 
-async def test_overview_layouts_are_seen_and_changed_by_their_user_only(
-    owner: Owner, make_user: MakeUser
-) -> None:
+async def test_overview_layouts_are_seen_and_changed_by_their_user_only(owner: Owner, make_user: MakeUser) -> None:
     a, b = await make_user("a"), await make_user("b")
     await _share_household(owner, a, b)
-    insert = text(
-        "insert into overview_layout (user_id, layout) values (:u, '{\"version\": 1}'::jsonb)"
-    )
+    insert = text("insert into overview_layout (user_id, layout) values (:u, '{\"version\": 1}'::jsonb)")
     async with user_session(a) as s:
         await s.execute(insert, {"u": a})
 
@@ -330,9 +303,7 @@ async def test_overview_layouts_are_seen_and_changed_by_their_user_only(
     with pytest.raises(DBAPIError):
         async with user_session(b) as s:
             await s.execute(insert, {"u": a})
-    rows = await owner(
-        "select user_id, layout from overview_layout where user_id = any($1::uuid[])", [a, b]
-    )
+    rows = await owner("select user_id, layout from overview_layout where user_id = any($1::uuid[])", [a, b])
     assert [(row["user_id"], row["layout"]) for row in rows] == [(a, '{"version": 1}')]
 
 
@@ -340,9 +311,7 @@ async def test_one_budget_per_owner_and_key(owner: Owner, make_user: MakeUser) -
     a = await make_user("a")
     await owner("insert into budget (user_id, category_key, amount_cents) values ($1, null, 1)", a)
     with pytest.raises(asyncpg.UniqueViolationError):
-        await owner(
-            "insert into budget (user_id, category_key, amount_cents) values ($1, null, 2)", a
-        )
+        await owner("insert into budget (user_id, category_key, amount_cents) values ($1, null, 2)", a)
     with pytest.raises(asyncpg.CheckViolationError):
         await owner("insert into budget (category_key, amount_cents) values ('ah:1', 2)")
 
@@ -374,9 +343,7 @@ async def test_invite_accept_once(owner: Owner, make_user: MakeUser) -> None:
 
     assert await _accept(b, valid) == household
     async with user_session(b) as s:
-        role = (
-            await s.execute(text("select role from household_member where user_id = :u"), {"u": b})
-        ).scalar_one()
+        role = (await s.execute(text("select role from household_member where user_id = :u"), {"u": b})).scalar_one()
     assert role == "member"
 
     for token in (valid, expired, secrets.token_hex(16)):
@@ -403,9 +370,7 @@ async def test_claim_job_skip_locked(owner: Owner, make_user: MakeUser) -> None:
 async def test_app_role_cannot_bypass(make_user: MakeUser) -> None:
     async with user_session(await make_user("a")) as s:
         row = (
-            await s.execute(
-                text("select current_user, rolbypassrls from pg_roles where rolname = current_user")
-            )
+            await s.execute(text("select current_user, rolbypassrls from pg_roles where rolname = current_user"))
         ).one()
     assert row.current_user == "bonnetje_app"
     assert row.rolbypassrls is False
@@ -413,8 +378,7 @@ async def test_app_role_cannot_bypass(make_user: MakeUser) -> None:
 
 async def test_rls_enabled_on_per_user_tables(owner: Owner) -> None:
     rows = await owner(
-        "select relname, relrowsecurity from pg_class"
-        " where relnamespace = 'public'::regnamespace and relkind = 'r'"
+        "select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'"
     )
     enabled = {r["relname"] for r in rows if r["relrowsecurity"]}
     assert PER_USER_TABLES <= enabled
@@ -455,9 +419,7 @@ async def test_admin_rows_are_locked_in_the_order_of_their_ids(owner: Owner) -> 
             " where p.proname = $1 and p.pronamespace = 'public'::regnamespace",
             name,
         )
-        assert "order by app_user.id for update" in rows[0]["def"] or (
-            "order by id for update" in rows[0]["def"]
-        ), name
+        assert "order by app_user.id for update" in rows[0]["def"] or ("order by id for update" in rows[0]["def"]), name
 
 
 async def test_receipts_cannot_be_deleted(owner: Owner, make_user: MakeUser) -> None:
@@ -472,9 +434,7 @@ async def test_receipts_cannot_be_deleted(owner: Owner, make_user: MakeUser) -> 
 
 async def test_household_creator_becomes_owner(make_user: MakeUser) -> None:
     a, b = await make_user("a"), await make_user("b")
-    insert_member = text(
-        "insert into household_member (household_id, user_id, role) values (:h, :u, 'owner')"
-    )
+    insert_member = text("insert into household_member (household_id, user_id, role) values (:h, :u, 'owner')")
 
     async with user_session(a) as s:
         household = (
@@ -497,16 +457,10 @@ async def test_upsert_user_is_stable(owner: Owner) -> None:
     upsert = text("select bonnetje_upsert_user('iss', :s, :e, lower(:e), :v, 'Name')")
 
     async with system_session() as s:
-        first = (
-            await s.execute(upsert, {"s": subject, "e": "old@example.com", "v": True})
-        ).scalar_one()
-        second = (
-            await s.execute(upsert, {"s": subject, "e": "New@example.com", "v": False})
-        ).scalar_one()
+        first = (await s.execute(upsert, {"s": subject, "e": "old@example.com", "v": True})).scalar_one()
+        second = (await s.execute(upsert, {"s": subject, "e": "New@example.com", "v": False})).scalar_one()
     assert first == second
-    rows = await owner(
-        "select email, email_normalized, email_verified from app_user where id = $1", first
-    )
+    rows = await owner("select email, email_normalized, email_verified from app_user where id = $1", first)
     assert tuple(rows[0]) == ("New@example.com", "new@example.com", False)
 
 
@@ -568,8 +522,7 @@ async def test_claim_requeues_stale_running(owner: Owner, make_user: MakeUser) -
         claimed = (await s.execute(text("select * from bonnetje_claim_job()"))).one()
     assert claimed.job_id == rows[0]["id"]
     state = await owner(
-        "select state, started_at > now() - interval '1 minute' as fresh"
-        " from sync_job where id = $1",
+        "select state, started_at > now() - interval '1 minute' as fresh from sync_job where id = $1",
         claimed.job_id,
     )
     assert state[0]["state"] == "running"
@@ -594,16 +547,13 @@ async def test_claim_requeues_running_job_without_lock(owner: Owner, make_user: 
         claimed = (await s.execute(text("select * from bonnetje_claim_job()"))).one()
     assert claimed.job_id == job
     state = await owner(
-        "select state, started_at > now() - interval '1 minute' as fresh"
-        " from sync_job where id = $1",
+        "select state, started_at > now() - interval '1 minute' as fresh from sync_job where id = $1",
         job,
     )
     assert (state[0]["state"], state[0]["fresh"]) == ("running", True)
 
 
-async def test_requeued_job_forgets_the_progress_of_the_dead_run(
-    owner: Owner, make_user: MakeUser
-) -> None:
+async def test_requeued_job_forgets_the_progress_of_the_dead_run(owner: Owner, make_user: MakeUser) -> None:
     await _clear_active_jobs(owner)
     user = await make_user("a")
     job = await _running_job(owner, user, "5 minutes")
@@ -616,9 +566,7 @@ async def test_requeued_job_forgets_the_progress_of_the_dead_run(
     assert (state[0]["done"], state[0]["total"]) == (0, None)
 
 
-async def test_claim_leaves_running_job_whose_lock_is_held(
-    owner: Owner, make_user: MakeUser
-) -> None:
+async def test_claim_leaves_running_job_whose_lock_is_held(owner: Owner, make_user: MakeUser) -> None:
     await _clear_active_jobs(owner)
     user = await make_user("a")
     job = await _running_job(owner, user, "5 minutes")
@@ -668,9 +616,7 @@ async def test_finish_job_records_outcome(owner: Owner, make_user: MakeUser) -> 
     ]
 
 
-INSERT_MEMBER = text(
-    "insert into household_member (household_id, user_id, role) values (:h, :u, 'member')"
-)
+INSERT_MEMBER = text("insert into household_member (household_id, user_id, role) values (:h, :u, 'member')")
 
 
 async def test_owner_cannot_add_a_stranger(owner: Owner, make_user: MakeUser) -> None:
@@ -713,10 +659,7 @@ async def test_owner_cannot_repoint_member_row(owner: Owner, make_user: MakeUser
     with pytest.raises(DBAPIError, match="permission denied"):
         async with user_session(a) as s:
             await s.execute(
-                text(
-                    "update household_member set user_id = :v"
-                    " where household_id = :h and user_id = :b"
-                ),
+                text("update household_member set user_id = :v where household_id = :h and user_id = :b"),
                 {"v": stranger, "h": household, "b": b},
             )
 
@@ -724,10 +667,7 @@ async def test_owner_cannot_repoint_member_row(owner: Owner, make_user: MakeUser
 async def test_only_owner_changes_roles(owner: Owner, make_user: MakeUser) -> None:
     a, b = await make_user("a"), await make_user("b")
     household = await _share_household(owner, a, b)
-    set_role = text(
-        "update household_member set role = :r where household_id = :h and user_id = :u"
-        " returning user_id"
-    )
+    set_role = text("update household_member set role = :r where household_id = :h and user_id = :u returning user_id")
 
     async with user_session(b) as s:
         by_member = (await s.execute(set_role, {"r": "member", "h": household, "u": a})).all()
@@ -735,9 +675,7 @@ async def test_only_owner_changes_roles(owner: Owner, make_user: MakeUser) -> No
         by_owner = (await s.execute(set_role, {"r": "owner", "h": household, "u": b})).all()
     assert by_member == []
     assert len(by_owner) == 1
-    rows = await owner(
-        "select user_id, role from household_member where household_id = $1", household
-    )
+    rows = await owner("select user_id, role from household_member where household_id = $1", household)
     assert {r["user_id"]: r["role"] for r in rows} == {a: "owner", b: "owner"}
 
 
@@ -748,8 +686,7 @@ async def test_cannot_attach_rows_to_anothers_receipt(owner: Owner, make_user: M
     inserts = (
         "insert into receipt_line (receipt_id, user_id, line_no, name, quantity, amount_cents)"
         " values (:r, :u, 1, 'x', 1, 1)",
-        "insert into receipt_discount (receipt_id, user_id, type, name, amount_cents)"
-        " values (:r, :u, 't', 'x', 1)",
+        "insert into receipt_discount (receipt_id, user_id, type, name, amount_cents) values (:r, :u, 't', 'x', 1)",
     )
 
     for sql in inserts:
@@ -762,9 +699,7 @@ async def test_cannot_attach_rows_to_anothers_receipt(owner: Owner, make_user: M
 
 async def test_cannot_use_anothers_category_group(owner: Owner, make_user: MakeUser) -> None:
     a, b = await make_user("a"), await make_user("b")
-    rows = await owner(
-        "insert into category_group (user_id, name) values ($1, 'g') returning id", a
-    )
+    rows = await owner("insert into category_group (user_id, name) values ($1, 'g') returning id", a)
     group = rows[0]["id"]
     inserts = (
         "insert into category_group_member (group_id, user_id, taxonomy_id) values (:g, :u, 7)",
@@ -779,15 +714,10 @@ async def test_cannot_use_anothers_category_group(owner: Owner, make_user: MakeU
             await s.execute(text(sql), {"g": group, "u": a})
 
 
-async def test_my_store_is_seen_and_changed_by_its_user_only(
-    owner: Owner, make_user: MakeUser
-) -> None:
+async def test_my_store_is_seen_and_changed_by_its_user_only(owner: Owner, make_user: MakeUser) -> None:
     a, b = await make_user("a"), await make_user("b")
     await _share_household(owner, a, b)
-    await owner(
-        "insert into ah_store (id, fetched_at) values (90001, now()), (90002, now())"
-        " on conflict do nothing"
-    )
+    await owner("insert into ah_store (id, fetched_at) values (90001, now()), (90002, now()) on conflict do nothing")
     insert = text("insert into user_store (user_id, store_id) values (:u, 90001)")
     async with user_session(a) as s:
         await s.execute(insert, {"u": a})
@@ -808,7 +738,5 @@ async def test_my_store_is_seen_and_changed_by_its_user_only(
         chosen = (await s.execute(text("select * from bonnetje_chosen_stores()"))).scalars().all()
     assert 90001 in chosen
     assert 90002 not in chosen
-    rows = await owner(
-        "select user_id, store_id from user_store where user_id = any($1::uuid[])", [a, b]
-    )
+    rows = await owner("select user_id, store_id from user_store where user_id = any($1::uuid[])", [a, b])
     assert [(row["user_id"], row["store_id"]) for row in rows] == [(a, 90001)]

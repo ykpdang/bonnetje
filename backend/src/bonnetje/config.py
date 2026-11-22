@@ -89,9 +89,7 @@ class Settings(BaseSettings):
             try:
                 ip_network(entry.strip(), strict=False)
             except ValueError:
-                raise ValueError(
-                    "must be comma-separated IP addresses or networks, such as 10.0.0.0/8"
-                ) from None
+                raise ValueError("must be comma-separated IP addresses or networks, such as 10.0.0.0/8") from None
         return value
 
     # "normal" offers local accounts and OIDC as configured below; "dev" logs anyone in and
@@ -179,10 +177,7 @@ class Settings(BaseSettings):
             )
         if bool(self.oidc_issuer) != bool(self.oidc_client_id):
             missing = "BONNETJE_OIDC_CLIENT_ID" if self.oidc_issuer else "BONNETJE_OIDC_ISSUER"
-            problems.append(
-                f"OIDC login needs BONNETJE_OIDC_ISSUER and BONNETJE_OIDC_CLIENT_ID; {missing}"
-                " is missing."
-            )
+            problems.append(f"OIDC login needs BONNETJE_OIDC_ISSUER and BONNETJE_OIDC_CLIENT_ID; {missing} is missing.")
         elif not self.oidc_enabled and not self.auth_local:
             problems.append(
                 "No login method is enabled. Set BONNETJE_OIDC_ISSUER and"
@@ -205,9 +200,7 @@ class Settings(BaseSettings):
         try:
             Fernet(value.encode())
         except ValueError:
-            raise ValueError(
-                "must be a Fernet key (32 bytes, url-safe base64, 44 characters)"
-            ) from None
+            raise ValueError("must be a Fernet key (32 bytes, url-safe base64, 44 characters)") from None
         return value
 
     # Instance-wide switch for notifications. When false the worker sends nothing, and the API

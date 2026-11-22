@@ -122,9 +122,7 @@ class SavedSettings:
     :param clock: Returns the current time in seconds.
     """
 
-    def __init__(
-        self, ttl: float = REFRESH_SECONDS, clock: Callable[[], float] = time.monotonic
-    ) -> None:
+    def __init__(self, ttl: float = REFRESH_SECONDS, clock: Callable[[], float] = time.monotonic) -> None:
         self._ttl = ttl
         self._clock = clock
         self._values: dict[str, bool | int] = {}

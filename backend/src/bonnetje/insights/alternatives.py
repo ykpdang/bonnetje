@@ -142,9 +142,7 @@ async def load_current(session: AsyncSession, webshop_ids: set[int]) -> dict[int
     ids = list(webshop_ids)
     catalogue = {
         row.webshop_id: _from_catalogue(row)
-        for row in await session.scalars(
-            select(CatalogueProduct).where(CatalogueProduct.webshop_id.in_(ids))
-        )
+        for row in await session.scalars(select(CatalogueProduct).where(CatalogueProduct.webshop_id.in_(ids)))
     }
     rows = await session.execute(
         select(Product, ProductTaxonomy.taxonomy_id)
@@ -201,9 +199,7 @@ class Shelf:
 
 
 def _sold(row: CatalogueProduct) -> bool:
-    return (
-        row.hq_id is not None and row.shelf_cents is not None and row.availability_label != DELISTED
-    )
+    return row.hq_id is not None and row.shelf_cents is not None and row.availability_label != DELISTED
 
 
 async def load_shelf(session: AsyncSession, taxonomy_ids: set[int]) -> Shelf:
@@ -243,9 +239,7 @@ async def load_category_names(session: AsyncSession, taxonomy_ids: set[int]) -> 
     """
     if not taxonomy_ids:
         return {}
-    rows = await session.execute(
-        select(Taxonomy.id, Taxonomy.name).where(Taxonomy.id.in_(list(taxonomy_ids)))
-    )
+    rows = await session.execute(select(Taxonomy.id, Taxonomy.name).where(Taxonomy.id.in_(list(taxonomy_ids))))
     return {taxonomy_id: name for taxonomy_id, name in rows}
 
 
@@ -280,9 +274,7 @@ class Bought:
         :param product: The product.
         :return: True when its webshop id or its hq id is on the scope's receipts.
         """
-        return product.webshop_id in self.webshop_ids or (
-            product.hq_id is not None and product.hq_id in self.hq_ids
-        )
+        return product.webshop_id in self.webshop_ids or (product.hq_id is not None and product.hq_id in self.hq_ids)
 
 
 async def load_bought(session: AsyncSession, user_ids: list[UUID]) -> Bought:
@@ -357,9 +349,7 @@ def comparable(
     )
     if mine_pieces is not None and other_pieces is not None:
         return my_cents / mine_pieces, other_cents / other_pieces, mine_pieces
-    if mine.sales_unit_size is not None and _normal(mine.sales_unit_size) == _normal(
-        other.sales_unit_size
-    ):
+    if mine.sales_unit_size is not None and _normal(mine.sales_unit_size) == _normal(other.sales_unit_size):
         return my_cents, other_cents, 1
     return None
 
@@ -400,9 +390,7 @@ def year_factor(lines: list[schemas.Line], today: date) -> float:
     return WINDOW_DAYS / max(MIN_TRACKED_DAYS, min(days, WINDOW_DAYS))
 
 
-def yearly_amount(
-    lines: list[schemas.Line], product: Current, basis: PriceBasis, factor: float
-) -> float:
+def yearly_amount(lines: list[schemas.Line], product: Current, basis: PriceBasis, factor: float) -> float:
     """Return how much of a product the scope buys in a year, on a basis.
 
     Per item, weighed lines do not count. Per kg or litre, a line counts its weight, or its
@@ -421,9 +409,7 @@ def yearly_amount(
             if line.weight_amount is None:
                 total += line.quantity
             continue
-        bought = units_bought(
-            line.quantity, line.weight_amount, line.weight_unit, line.sales_unit_size
-        )
+        bought = units_bought(line.quantity, line.weight_amount, line.weight_unit, line.sales_unit_size)
         if bought is not None and bought[1] == basis:
             total += float(bought[0])
         elif line.weight_amount is None and product.shelf_cents and product.unit_price_cents:
@@ -510,9 +496,7 @@ def _elsewhere(alt: schemas.CheaperAlternative | schemas.HealthierAlternative) -
     return alt.in_store is False
 
 
-def wanted_similar(
-    regular: dict[int, list[schemas.Line]], current: dict[int, Current], finder: Finder
-) -> set[int]:
+def wanted_similar(regular: dict[int, list[schemas.Line]], current: dict[int, Current], finder: Finder) -> set[int]:
     """Return the regular products whose precise matches depend on AH's similar products.
 
     :param regular: From regular_lines.
@@ -663,9 +647,7 @@ def healthier_items(
                 similar_pending=finder.pending(mine, mine.taxonomy_id),
             )
         )
-    items.sort(
-        key=lambda item: (not item.alternatives, -item.yearly_spend_cents, item.product.title)
-    )
+    items.sort(key=lambda item: (not item.alternatives, -item.yearly_spend_cents, item.product.title))
     return items
 
 

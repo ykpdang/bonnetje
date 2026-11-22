@@ -68,12 +68,8 @@ async def anonymous_client(
             created = True
             expires_at = None
         else:
-            device = DeviceProfile(
-                row.device_model, row.device_os, to_platform(row.platform), row.installation_id
-            )
-            client = AHClient(
-                settings, access_token=decrypt(row.access_token_enc), http=http, device=device
-            )
+            device = DeviceProfile(row.device_model, row.device_os, to_platform(row.platform), row.installation_id)
+            client = AHClient(settings, access_token=decrypt(row.access_token_enc), http=http, device=device)
             created = False
             expires_at = row.access_expires_at
 
@@ -140,9 +136,7 @@ async def _request_session(client: AHClient) -> None:
 def _failed(error: AHError) -> SessionFailed:
     said = error.detail or error.code
     status = f"HTTP {error.status}" if error.status else "no answer"
-    return SessionFailed(
-        f"Could not get the anonymous AH session ({status}{f': {said}' if said else ''})."
-    )
+    return SessionFailed(f"Could not get the anonymous AH session ({status}{f': {said}' if said else ''}).")
 
 
 async def _store(device: DeviceProfile, tokens: TokenSet) -> None:
@@ -161,9 +155,7 @@ async def _store(device: DeviceProfile, tokens: TokenSet) -> None:
     }
     async with system_session() as session:
         statement = insert(AhAnonymousSession).values(id=True, **values, **profile)
-        await session.execute(
-            statement.on_conflict_do_update(index_elements=[AhAnonymousSession.id], set_=values)
-        )
+        await session.execute(statement.on_conflict_do_update(index_elements=[AhAnonymousSession.id], set_=values))
 
 
 async def forget_access_token() -> None:

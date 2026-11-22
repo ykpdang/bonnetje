@@ -135,9 +135,7 @@ async def sync_account(
             raise
         except AHAuthError as error:
             # AH rejected even a refreshed access token; refresh first on the next sync.
-            await _set_account(
-                user_id, last_sync_error=error_message(error), access_expires_at=None
-            )
+            await _set_account(user_id, last_sync_error=error_message(error), access_expires_at=None)
             raise
         except Exception as error:
             await _set_account(user_id, last_sync_error=error_message(error))
@@ -148,9 +146,7 @@ async def sync_account(
 
 async def _set_account(user_id: UUID, **values: Any) -> None:
     async with user_session(user_id) as session:
-        await session.execute(
-            update(AhAccount).where(AhAccount.user_id == user_id).values(**values)
-        )
+        await session.execute(update(AhAccount).where(AhAccount.user_id == user_id).values(**values))
 
 
 def error_message(error: Exception) -> str:
@@ -172,9 +168,7 @@ def _shorten(text: str) -> str:
     return text[: MAX_MESSAGE_CHARS - 3] + "..."
 
 
-async def _sync(
-    client: AHClient, user_id: UUID, now: datetime, progress: Progress | None
-) -> SyncResult:
+async def _sync(client: AHClient, user_id: UUID, now: datetime, progress: Progress | None) -> SyncResult:
     fmt = CURRENT_RECEIPT_FORMAT
     new_items = await _new_list_items(client, user_id, fmt)
     total = len(new_items)
@@ -204,15 +198,11 @@ async def _sync(
         if progress is not None:
             await progress(done, total)
     if total >= MIN_RECEIPTS_TO_CHECK and unreconciled > MAX_UNRECONCILED_SHARE * total:
-        raise UnreconciledReceiptsError(
-            fmt, "total", f"{unreconciled} of {total} new receipts do not add up"
-        )
+        raise UnreconciledReceiptsError(fmt, "total", f"{unreconciled} of {total} new receipts do not add up")
     async with user_session(user_id) as session:
         hq_ids.update(await _unconverted_hq_ids(session, user_id))
         recent = await recent_hq_ids(session, user_id, now)
-        stats = await resolve_products(
-            session, client, user_id, hq_ids | recent, now, recent=recent
-        )
+        stats = await resolve_products(session, client, user_id, hq_ids | recent, now, recent=recent)
         log.info(
             "sync of user %s: %d new receipts, %d product requests, %d products fetched",
             user_id,
@@ -261,9 +251,7 @@ async def _new_list_items(client: AHClient, user_id: UUID, fmt: str) -> list[dic
     seen: set[str] = set()
     offset = 0
     while True:
-        data = await client.graphql(
-            RECEIPT_FORMATS[fmt].LIST_QUERY, {"offset": offset, "limit": PAGE_SIZE}
-        )
+        data = await client.graphql(RECEIPT_FORMATS[fmt].LIST_QUERY, {"offset": offset, "limit": PAGE_SIZE})
         items = page_items(fmt, data)
         if not items:
             return new
@@ -328,9 +316,7 @@ def parse_checked(fmt: str, item: Any, detail: Any) -> tuple[ParsedReceipt, list
     return receipt, warnings
 
 
-async def _quarantine(
-    user_id: UUID, fmt: str, ah_id: str, raw: dict[str, Any], error: AHFormatError
-) -> None:
+async def _quarantine(user_id: UUID, fmt: str, ah_id: str, raw: dict[str, Any], error: AHFormatError) -> None:
     """Store a failed receipt in ah_unparsed, in a transaction of its own.
 
     An open row of the same receipt is replaced, so each receipt has at most one open row.
@@ -368,9 +354,7 @@ def without_personal(value: Any) -> Any:
     :return: The copy.
     """
     if isinstance(value, dict):
-        return {
-            key: without_personal(item) for key, item in value.items() if key not in PERSONAL_KEYS
-        }
+        return {key: without_personal(item) for key, item in value.items() if key not in PERSONAL_KEYS}
     if isinstance(value, list):
         return [without_personal(item) for item in value]
     return value
@@ -420,9 +404,7 @@ def receipt_values(fmt: str, receipt: ParsedReceipt) -> dict[str, Any]:
     }
 
 
-def add_lines_and_discounts(
-    session: AsyncSession, receipt_id: int, user_id: UUID, receipt: ParsedReceipt
-) -> None:
+def add_lines_and_discounts(session: AsyncSession, receipt_id: int, user_id: UUID, receipt: ParsedReceipt) -> None:
     """Add a receipt's lines, with their discount shares, and its discounts to a session.
 
     :param session: A session of the receipt's owner.
@@ -461,9 +443,7 @@ def add_lines_and_discounts(
     )
 
 
-async def replace_lines_and_discounts(
-    session: AsyncSession, row: Receipt, receipt: ParsedReceipt
-) -> None:
+async def replace_lines_and_discounts(session: AsyncSession, row: Receipt, receipt: ParsedReceipt) -> None:
     """Delete a stored receipt's lines and discounts and add those of a parsed receipt.
 
     :param session: A session of the receipt's owner.
@@ -471,13 +451,9 @@ async def replace_lines_and_discounts(
     :param receipt: The receipt parsed again.
     """
     owner = row.user_id
+    await session.execute(delete(ReceiptLine).where(ReceiptLine.receipt_id == row.id, ReceiptLine.user_id == owner))
     await session.execute(
-        delete(ReceiptLine).where(ReceiptLine.receipt_id == row.id, ReceiptLine.user_id == owner)
-    )
-    await session.execute(
-        delete(ReceiptDiscount).where(
-            ReceiptDiscount.receipt_id == row.id, ReceiptDiscount.user_id == owner
-        )
+        delete(ReceiptDiscount).where(ReceiptDiscount.receipt_id == row.id, ReceiptDiscount.user_id == owner)
     )
     add_lines_and_discounts(session, row.id, owner, receipt)
 

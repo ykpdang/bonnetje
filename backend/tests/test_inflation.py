@@ -14,9 +14,7 @@ NOW_DAYS = [date(2026, 9, 10), date(2026, 10, 10), date(2026, 11, 10)]
 Lines = list[schemas.Line]
 
 
-def _bought(
-    webshop_id: int, days: list[date], price: int, *, quantity: float = 1, size: str = "1 stuk"
-) -> Lines:
+def _bought(webshop_id: int, days: list[date], price: int, *, quantity: float = 1, size: str = "1 stuk") -> Lines:
     return [line(day, webshop_id, price, quantity=quantity, size=size) for day in days]
 
 

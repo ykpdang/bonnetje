@@ -94,9 +94,7 @@ async def load_category_tree(session: AsyncSession) -> CategoryTree:
     return CategoryTree(names, parent_of)
 
 
-async def load_viewer_categories(
-    session: AsyncSession, viewer_id: UUID, tree: CategoryTree
-) -> ViewerCategories:
+async def load_viewer_categories(session: AsyncSession, viewer_id: UUID, tree: CategoryTree) -> ViewerCategories:
     """Load a user's groups, group members and overrides.
 
     :param session: A session for the viewer.
@@ -105,30 +103,22 @@ async def load_viewer_categories(
     :return: The viewer's categories.
     """
     group_rows = await session.execute(
-        select(CategoryGroup.id, CategoryGroup.name, CategoryGroup.color).where(
-            CategoryGroup.user_id == viewer_id
-        )
+        select(CategoryGroup.id, CategoryGroup.name, CategoryGroup.color).where(CategoryGroup.user_id == viewer_id)
     )
-    groups = {
-        group_id: GroupInfo(group_id, name, color or "") for group_id, name, color in group_rows
-    }
+    groups = {group_id: GroupInfo(group_id, name, color or "") for group_id, name, color in group_rows}
     member_rows = await session.execute(
         select(CategoryGroupMember.taxonomy_id, CategoryGroupMember.group_id).where(
             CategoryGroupMember.user_id == viewer_id
         )
     )
-    memberships = {
-        taxonomy_id: groups[group_id] for taxonomy_id, group_id in member_rows if group_id in groups
-    }
+    memberships = {taxonomy_id: groups[group_id] for taxonomy_id, group_id in member_rows if group_id in groups}
     override_rows = await session.execute(
         select(LineOverride.hq_id, LineOverride.category_group_id, LineOverride.taxonomy_id).where(
             LineOverride.user_id == viewer_id
         )
     )
     overrides = {hq_id: (group_id, taxonomy_id) for hq_id, group_id, taxonomy_id in override_rows}
-    return ViewerCategories(
-        groups, memberships, overrides, rest_top_ids(memberships, tree.parent_of)
-    )
+    return ViewerCategories(groups, memberships, overrides, rest_top_ids(memberships, tree.parent_of))
 
 
 def counted() -> ColumnElement[bool]:
@@ -200,9 +190,7 @@ def _line(row: Row, tree: CategoryTree, viewer: ViewerCategories) -> schemas.Lin
         deposit_cents=row.deposit_cents,
         discount_flag=cast(Literal["B", "BB"] | None, row.discount_flag),
         category_path=category_nodes(effective_path),
-        group=schemas.LineGroup(
-            key=group.key, kind=group.kind, name=group.name, color=group.color, rest=group.rest
-        ),
+        group=schemas.LineGroup(key=group.key, kind=group.kind, name=group.name, color=group.color, rest=group.rest),
         drill_path=category_nodes(drill_path),
         category_estimated=bool(row.category_estimated) and override is None,
         excluded=row.excluded,
@@ -405,10 +393,7 @@ async def select_receipts(
         )
     )
     tags = await load_tags(session, [row.id for row in rows])
-    return [
-        schemas.Receipt.model_validate({**row._mapping, "tags": tags.get(row.id, [])})
-        for row in rows
-    ]
+    return [schemas.Receipt.model_validate({**row._mapping, "tags": tags.get(row.id, [])}) for row in rows]
 
 
 async def load_receipts(

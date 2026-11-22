@@ -33,10 +33,7 @@ def test_query_filters_by_category_and_pages() -> None:
 
 def test_search_query_filters_by_category_and_text() -> None:
     query, variables = search_query(6409, "Grand' Italia", 2)
-    assert (
-        f"productSearch(input: {{taxonomyId: 6409, size: {PAGE_SIZE}, page: 2, query: $q}})"
-        in query
-    )
+    assert f"productSearch(input: {{taxonomyId: 6409, size: {PAGE_SIZE}, page: 2, query: $q}})" in query
     assert variables == {"q": "Grand' Italia"}
 
 
@@ -111,11 +108,7 @@ def test_regular_price_and_unit_price_come_from_price_when_price_v2_has_none() -
 
 def test_hero_image_nutri_score_and_availability() -> None:
     [item] = parse_page(
-        _page(
-            _product(
-                availability={"isOrderable": False, "availabilityLabel": "Alleen in de winkel"}
-            )
-        )
+        _page(_product(availability={"isOrderable": False, "availabilityLabel": "Alleen in de winkel"}))
     ).items
     assert item.image_url == "https://img/hero"
     assert item.nutri_score == "B"

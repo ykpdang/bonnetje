@@ -99,10 +99,7 @@ def test_the_same_pack_written_differently_is_priced_per_item(then: str) -> None
 def test_a_changed_pack_is_priced_per_unit_or_not_at_all() -> None:
     assert line_now(_line(sales_unit_size="1,5 l"), _current()) == (600, "l")
     assert line_now(_line(sales_unit_size="per stuk"), _current()) == "size_changed"
-    assert (
-        line_now(_line(sales_unit_size="1,5 l"), _current(unit=None, unit_price_cents=None))
-        == "size_changed"
-    )
+    assert line_now(_line(sales_unit_size="1,5 l"), _current(unit=None, unit_price_cents=None)) == "size_changed"
 
 
 def test_a_weighed_line_needs_a_price_per_kg() -> None:
@@ -112,9 +109,7 @@ def test_a_weighed_line_needs_a_price_per_kg() -> None:
 
 
 def test_a_product_without_any_price_is_unpriced() -> None:
-    assert line_now(_line(), _current(shelf_cents=None, unit=None, unit_price_cents=None)) == (
-        "no_price"
-    )
+    assert line_now(_line(), _current(shelf_cents=None, unit=None, unit_price_cents=None)) == ("no_price")
 
 
 def test_basis_is_per_unit_when_known_else_per_item() -> None:
@@ -129,15 +124,11 @@ def test_year_factor_scales_short_histories_only() -> None:
     today = date(2026, 11, 22)
     assert year_factor([], today) == 1
     assert year_factor([_line(purchased_at=datetime(2025, 1, 1, tzinfo=UTC))], today) == 1
-    assert year_factor([_line(purchased_at=datetime(2026, 11, 20, 12, tzinfo=UTC))], today) == (
-        pytest.approx(365 / 28)
-    )
+    assert year_factor([_line(purchased_at=datetime(2026, 11, 20, 12, tzinfo=UTC))], today) == (pytest.approx(365 / 28))
 
 
 def _piece(size: str | None, cents: int, **fields: Any) -> Current:
-    return _current(
-        sales_unit_size=size, shelf_cents=cents, unit=None, unit_price_cents=None, **fields
-    )
+    return _current(sales_unit_size=size, shelf_cents=cents, unit=None, unit_price_cents=None, **fields)
 
 
 def test_packs_counted_in_pieces_compare_per_piece() -> None:
@@ -160,10 +151,7 @@ def test_weight_and_volume_prices_are_compared_as_they_are() -> None:
 
 def test_a_single_piece_is_not_cheaper_than_a_pack_that_costs_less_per_piece() -> None:
     mine = _piece("3 stuks", 199)
-    lines = [
-        _line(webshop_id=1, purchased_at=datetime(2026, 6, 1 + day, 12, tzinfo=UTC))
-        for day in range(3)
-    ]
+    lines = [_line(webshop_id=1, purchased_at=datetime(2026, 6, 1 + day, 12, tzinfo=UTC)) for day in range(3)]
     cheap_single = _piece("per stuk", 85, webshop_id=9)
     cheap_pack = _piece("6 stuks", 300, webshop_id=8)
 

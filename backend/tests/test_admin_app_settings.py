@@ -10,9 +10,7 @@ from bonnetje.app_settings import EDITABLE
 from bonnetje.config import get_settings
 
 PATH = "/api/admin/app-settings"
-SQL_ALL_NULL = "select * from instance_setting where " + " and ".join(
-    f"{name} is null" for name in EDITABLE
-)
+SQL_ALL_NULL = "select * from instance_setting where " + " and ".join(f"{name} is null" for name in EDITABLE)
 
 
 @pytest.fixture
@@ -93,9 +91,7 @@ def sync_hour_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("BONNETJE_SYNC_HOUR", "6")
 
 
-async def test_env_variable_locks_a_setting(
-    sync_hour_env: None, admin: httpx.AsyncClient, owner_url: str
-) -> None:
+async def test_env_variable_locks_a_setting(sync_hour_env: None, admin: httpx.AsyncClient, owner_url: str) -> None:
     await owner_fetch(owner_url, "update instance_setting set sync_hour = 9")
     response = await admin.get(PATH)
     assert entry(response, "sync_hour")["locked"] is True
@@ -145,9 +141,7 @@ async def test_local_accounts_need_oidc_configured(
     assert await owner_fetch(owner_url, SQL_ALL_NULL)
 
 
-async def test_admin_without_oidc_cannot_switch_local_accounts_off(
-    admin: httpx.AsyncClient, owner_url: str
-) -> None:
+async def test_admin_without_oidc_cannot_switch_local_accounts_off(admin: httpx.AsyncClient, owner_url: str) -> None:
     response = await admin.patch(PATH, json={"auth_local": False})
     assert response.status_code == 409
     assert response.json()["detail"] == "admin_needs_oidc"

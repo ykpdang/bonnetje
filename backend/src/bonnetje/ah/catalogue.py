@@ -138,9 +138,7 @@ def catalogue_query(taxonomy_id: int, page: int, size: int | None = None) -> str
     )
 
 
-def search_query(
-    taxonomy_id: int, search: str, page: int, size: int | None = None
-) -> tuple[str, dict[str, Any]]:
+def search_query(taxonomy_id: int, search: str, page: int, size: int | None = None) -> tuple[str, dict[str, Any]]:
     """Build the query for one page of the products of a category that match a search text.
 
     :param taxonomy_id: The AH category.
@@ -316,7 +314,5 @@ def parse_page(value: Any) -> CataloguePage:
         and isinstance(item.get("title"), str)
         and item.get("isDeactivated") is not True
     ]
-    ids = frozenset(
-        item["id"] for item in products if isinstance(item, dict) and _is_int(item.get("id"))
-    )
+    ids = frozenset(item["id"] for item in products if isinstance(item, dict) and _is_int(item.get("id")))
     return CataloguePage(total=total, items=items, count=len(products), ids=ids)

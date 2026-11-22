@@ -168,9 +168,7 @@ async def test_a_refused_batch_is_split_in_halves_and_the_bad_product_retried_la
     assert (await _rows(owner))[2]["similar_ids"] == [5]
 
 
-async def test_failures_back_off_longer_each_time(
-    owner: Owner, ah: FakeAH, client: AHClient
-) -> None:
+async def test_failures_back_off_longer_each_time(owner: Owner, ah: FakeAH, client: AHClient) -> None:
     ah.bad = {2}
     await _want(2)
     now = NOW
@@ -227,9 +225,7 @@ async def test_the_worker_stops_asking_when_the_days_requests_are_used(
     assert len(ah.asked) == 6
 
 
-async def test_a_pass_stops_after_its_time_limit(
-    ah: FakeAH, client: AHClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_a_pass_stops_after_its_time_limit(ah: FakeAH, client: AHClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(similar, "PER_REQUEST", 1)
     await _want(1, 2, 3)
     await refresh_due(client, NOW, similar.Budget(10, seconds=0))
@@ -251,9 +247,7 @@ async def test_wanting_rarely_writes_and_unwanted_rows_are_forgotten(
     assert ah.asked == [[1]]
 
 
-async def test_the_worker_does_nothing_when_nothing_is_due_or_the_catalogue_is_off(
-    owner: Owner, ah: FakeAH
-) -> None:
+async def test_the_worker_does_nothing_when_nothing_is_due_or_the_catalogue_is_off(owner: Owner, ah: FakeAH) -> None:
     assert await run_similar(_settings(), NOW) is None
     await _want(1)
     assert await run_similar(_settings(catalogue_enabled=False), NOW) is None

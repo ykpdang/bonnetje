@@ -114,9 +114,7 @@ class DeviceProfile:
         return f"Appie/{app_version} ({self.model}; iPhone; CPU OS {ios} like Mac OS X)"
 
 
-def pick_device_profile(
-    platform: Platform = "ios", rng: random.Random | None = None
-) -> DeviceProfile:
+def pick_device_profile(platform: Platform = "ios", rng: random.Random | None = None) -> DeviceProfile:
     """Pick a random listed phone of a platform and one of the OS versions listed for it.
 
     :param platform: The platform to pick a phone of.

@@ -30,9 +30,7 @@ def _kg_per_unit(weight_unit: str | None) -> Decimal | None:
     return None if weight_unit is None else _KG_PER_UNIT.get(weight_unit.strip().upper())
 
 
-def price_per_kg_cents(
-    amount_cents: int, weight_amount: float | None, weight_unit: str | None
-) -> int | None:
+def price_per_kg_cents(amount_cents: int, weight_amount: float | None, weight_unit: str | None) -> int | None:
     """Return the price per kilogram of a weighed line from its amount and weight.
 
     :param amount_cents: What the line cost.
@@ -123,9 +121,7 @@ def units_bought(
     return Decimal(str(quantity)) * size.amount / 1000, "kg" if size.unit == "g" else "l"
 
 
-def price_per_size(
-    shelf_cents: int | None, weight_amount: float | None, sales_unit_size: str | None
-) -> int | None:
+def price_per_size(shelf_cents: int | None, weight_amount: float | None, sales_unit_size: str | None) -> int | None:
     """Return a line's regular price for one sales unit.
 
     :param shelf_cents: The line's shelf price, from shelf_price_cents.

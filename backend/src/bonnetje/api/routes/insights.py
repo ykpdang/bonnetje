@@ -130,9 +130,7 @@ async def get_year_review(
 
 
 @router.get("/savings")
-async def get_savings(
-    user_id: CurrentUser, session: Db, scope: Scope, days: Days
-) -> schemas.Savings:
+async def get_savings(user_id: CurrentUser, session: Db, scope: Scope, days: Days) -> schemas.Savings:
     """Return what Bonus, Bonus Box, Premium and other discounts saved on some days.
 
     :param user_id: The logged-in user.
@@ -171,6 +169,4 @@ async def get_offers(
     """
     user_ids = await resolve_scope(scope, user_id, session)
     offers, staples = await staple_offers(session, user_id, user_ids, datetime.now(UTC))
-    return schemas.StapleOffers(
-        items=offers[offset : offset + limit], total=len(offers), staples=staples
-    )
+    return schemas.StapleOffers(items=offers[offset : offset + limit], total=len(offers), staples=staples)

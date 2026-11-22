@@ -153,9 +153,7 @@ async def refetch_receipts(
         for start in range(0, len(products), PRODUCT_CHUNK):
             products_left = len(products) - start
             async with _held_client(user_id, settings, http, now) as client:
-                await _refetch_products(
-                    client, user_id, products[start : start + PRODUCT_CHUNK], counts, moment
-                )
+                await _refetch_products(client, user_id, products[start : start + PRODUCT_CHUNK], counts, moment)
         products_left = 0
     except AccountBusy as error:
         log.info("refetch for user %s stopped: %s", user_id, error)
@@ -164,9 +162,7 @@ async def refetch_receipts(
     return _stats(counts, receipts_left, products_left)
 
 
-async def refetch_users(
-    settings: Settings, user_id: UUID | None = None
-) -> list[tuple[UUID, RefetchStats]]:
+async def refetch_users(settings: Settings, user_id: UUID | None = None) -> list[tuple[UUID, RefetchStats]]:
     """Run refetch_receipts for one user, or for every user whose AH account is usable.
 
     :param settings: The app settings.
@@ -245,21 +241,15 @@ async def _stale_product_hq_ids(user_id: UUID, now: datetime) -> list[int]:
                 product_state[webshop_id] = (fetched_at, ah_format)
     for webshop_id, hq_ids in by_product.items():
         fetched_at, ah_format = product_state[webshop_id]
-        if fetched_at is None or not is_fresh(
-            fetched_at, ah_format, any(hq_id in recent for hq_id in hq_ids), now
-        ):
+        if fetched_at is None or not is_fresh(fetched_at, ah_format, any(hq_id in recent for hq_id in hq_ids), now):
             stale.update(hq_ids)
     return sorted(stale)
 
 
-async def _refetch_products(
-    client: AHClient, user_id: UUID, hq_ids: list[int], counts: _Counts, now: datetime
-) -> None:
+async def _refetch_products(client: AHClient, user_id: UUID, hq_ids: list[int], counts: _Counts, now: datetime) -> None:
     async with user_session(user_id) as session:
         recent = await recent_hq_ids(session, user_id, now)
-        stats = await resolve_products(
-            session, client, user_id, hq_ids, now, recent=recent.intersection(hq_ids)
-        )
+        stats = await resolve_products(session, client, user_id, hq_ids, now, recent=recent.intersection(hq_ids))
     counts.products_refetched += stats.fetched
     counts.products_converted += stats.converted
     counts.products_failed += stats.quarantined + stats.hq_mismatch
@@ -331,11 +321,7 @@ async def _store_refetched(session: AsyncSession, receipt_id: int, detail: Any) 
         before, _ = parse_checked(row.ah_format, item, old_raw.get("detail"))
     except (AHFormatError, KeyError):
         before = None
-    same = (
-        before is not None
-        and before.lines == receipt.lines
-        and before.discounts == receipt.discounts
-    )
+    same = before is not None and before.lines == receipt.lines and before.discounts == receipt.discounts
     for column, value in receipt_values(fmt, receipt).items():
         setattr(row, column, value)
     row.raw = {"list_item": item, "detail": detail}

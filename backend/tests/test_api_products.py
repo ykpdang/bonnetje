@@ -50,15 +50,11 @@ async def _buy(
     quantity: float = 1.0,
 ) -> int:
     receipt_id = await _receipt(owner, user_id, at)
-    await _line(
-        owner, receipt_id, user_id, hq_id, amount=amount, share=share, name=name, quantity=quantity
-    )
+    await _line(owner, receipt_id, user_id, hq_id, amount=amount, share=share, name=name, quantity=quantity)
     return receipt_id
 
 
-async def test_lists_products_with_totals(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_lists_products_with_totals(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     milk_hq, milk_id = await _product(owner, _path(), "AH Halfvolle melk")
     cheese_hq, cheese_id = await _product(owner, _path(), "AH Kaas")
@@ -99,9 +95,7 @@ async def test_lists_products_with_totals(
     assert cheese["spent_cents"] == 450
 
 
-async def test_search_title_brand_and_receipt_text(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_search_title_brand_and_receipt_text(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     at = datetime(2026, 11, 2, 9, tzinfo=UTC)
     creme_hq, creme_id = await _product(owner, _path(), "Crème fraîche")
@@ -136,9 +130,7 @@ async def test_search_keeps_totals_of_lines_that_do_not_match(
     assert item["spent_cents"] == 398
 
 
-async def test_category_filter_includes_descendants(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_category_filter_includes_descendants(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     at = datetime(2026, 11, 2, 9, tzinfo=UTC)
     path = _path()
@@ -167,15 +159,11 @@ async def test_category_filter_follows_taxonomy_override(
         bread_path[1][0],
     )
 
-    assert _titles(await _products(api_client, taxonomy_id=bread_path[0][0])) == [
-        "AH Halfvolle melk"
-    ]
+    assert _titles(await _products(api_client, taxonomy_id=bread_path[0][0])) == ["AH Halfvolle melk"]
     assert _titles(await _products(api_client, taxonomy_id=milk_path[0][0])) == []
 
 
-async def test_group_filter_matches_the_category_list(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_group_filter_matches_the_category_list(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     at = datetime(2026, 11, 2, 9, tzinfo=UTC)
     path = _path()
@@ -198,9 +186,7 @@ async def test_group_filter_matches_the_category_list(
         yoghurt_id,
         sibling[1][0],
     )
-    await owner.execute(
-        "insert into hq_product (hq_id, webshop_id) values ($1, $2)", yoghurt_hq, yoghurt_id
-    )
+    await owner.execute("insert into hq_product (hq_id, webshop_id) values ($1, $2)", yoghurt_hq, yoghurt_id)
     unknown_hq = _new_id()
     await owner.execute("insert into hq_product (hq_id, webshop_id) values ($1, null)", unknown_hq)
     group_id = await _group(owner, user_id, "Melk", "#112233", [path[1][0]])
@@ -211,9 +197,7 @@ async def test_group_filter_matches_the_category_list(
     assert _titles(await _products(api_client, group=f"group:{group_id}")) == ["AH Halfvolle melk"]
     assert _titles(await _products(api_client, group=f"ah:{path[0][0]}")) == ["AH Yoghurt"]
     unknown = await _products(api_client, group="unknown")
-    assert [(item["hq_id"], item["name"]) for item in unknown["items"]] == [
-        (unknown_hq, "STATIEGELD")
-    ]
+    assert [(item["hq_id"], item["name"]) for item in unknown["items"]] == [(unknown_hq, "STATIEGELD")]
     # A group override moves the product out of its AH top level and into the group.
     await owner.execute(
         "insert into line_override (user_id, hq_id, category_group_id) values ($1, $2, $3)",
@@ -228,9 +212,7 @@ async def test_group_filter_matches_the_category_list(
     assert _titles(await _products(api_client, group=f"ah:{path[0][0]}")) == []
 
 
-async def test_unknown_products_carry_receipt_text(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_unknown_products_carry_receipt_text(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     hq_id = _new_id()
     await owner.execute("insert into hq_product (hq_id, webshop_id) values ($1, null)", hq_id)
@@ -271,9 +253,7 @@ async def test_period_and_paging(api_client: httpx.AsyncClient, owner: asyncpg.C
     user_id = await _user_id(api_client)
     hq_ids = [(await _product(owner, _path(), f"Product {i}"))[0] for i in range(3)]
     for i, hq_id in enumerate(hq_ids):
-        await _buy(
-            owner, user_id, hq_id, datetime(2026, 11, 2, 9, tzinfo=UTC), amount=100 * (i + 1)
-        )
+        await _buy(owner, user_id, hq_id, datetime(2026, 11, 2, 9, tzinfo=UTC), amount=100 * (i + 1))
     await _buy(owner, user_id, hq_ids[0], datetime(2026, 12, 2, 9, tzinfo=UTC), amount=1000)
 
     november = await _products(api_client, **{"from": "2026-11-01", "to": "2026-11-30"})

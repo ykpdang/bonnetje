@@ -111,9 +111,7 @@ async def summary(user_id: CurrentUser, session: Db, scope: Scope) -> schemas.Su
     user_ids = await resolve_scope(scope, user_id, session)
     first, count = (
         await session.execute(
-            select(func.min(Receipt.purchased_at), func.count()).where(
-                Receipt.user_id.in_(user_ids), counted()
-            )
+            select(func.min(Receipt.purchased_at), func.count()).where(Receipt.user_id.in_(user_ids), counted())
         )
     ).one()
     return schemas.Summary(first_purchase_at=first, receipt_count=count)
@@ -146,14 +144,10 @@ async def export_csv(user_id: CurrentUser, session: Db, scope: Scope, days: Days
     :raises ApiError: 404 not_found for a household the user is not in.
     """
     user_ids = await resolve_scope(scope, user_id, session)
-    found = await load_lines(
-        session, user_ids, days.start, days.end, user_id, include_excluded=True
-    )
+    found = await load_lines(session, user_ids, days.start, days.end, user_id, include_excluded=True)
     members = None
     if scope != "me":
-        rows = await session.execute(
-            select(AppUser.id, AppUser.display_name).where(AppUser.id.in_(user_ids))
-        )
+        rows = await session.execute(select(AppUser.id, AppUser.display_name).where(AppUser.id.in_(user_ids)))
         members = {member_id: name or "" for member_id, name in rows}
     body = "\ufeff" + lines_to_csv(found, members)
     filename = f"bonnetje-{days.start.isoformat()}-{days.end.isoformat()}.csv"
@@ -327,27 +321,19 @@ async def update_receipt(
         raise ApiError(403, "not_owner", "Only the receipt's owner can change it")
     if body.excluded is not None:
         await session.execute(
-            update(Receipt)
-            .where(Receipt.id == receipt_id, Receipt.user_id == user_id)
-            .values(excluded=body.excluded)
+            update(Receipt).where(Receipt.id == receipt_id, Receipt.user_id == user_id).values(excluded=body.excluded)
         )
     if body.tags is not None:
         # Two saves of the same receipt at once would each delete and insert the tags and
         # collide; the second waits for the first.
         await session.scalar(
-            select(Receipt.id)
-            .where(Receipt.id == receipt_id, Receipt.user_id == user_id)
-            .with_for_update()
+            select(Receipt.id).where(Receipt.id == receipt_id, Receipt.user_id == user_id).with_for_update()
         )
         wanted = await _own_spelling(session, user_id, body.tags)
         await session.execute(
-            delete(ReceiptTag).where(
-                ReceiptTag.receipt_id == receipt_id, ReceiptTag.user_id == user_id
-            )
+            delete(ReceiptTag).where(ReceiptTag.receipt_id == receipt_id, ReceiptTag.user_id == user_id)
         )
-        session.add_all(
-            ReceiptTag(receipt_id=receipt_id, user_id=user_id, tag=tag) for tag in wanted
-        )
+        session.add_all(ReceiptTag(receipt_id=receipt_id, user_id=user_id, tag=tag) for tag in wanted)
         await session.flush()
     excluded = await session.scalar(select(Receipt.excluded).where(Receipt.id == receipt_id))
     found = await load_tags(session, [receipt_id])
@@ -375,9 +361,7 @@ async def stores(user_id: CurrentUser, session: Db, scope: Scope) -> list[str]:
 
 
 @router.get("/receipts/{receipt_id}")
-async def receipt_detail(
-    receipt_id: schemas.RowId, user_id: CurrentUser, session: Db
-) -> schemas.ReceiptDetail:
+async def receipt_detail(receipt_id: schemas.RowId, user_id: CurrentUser, session: Db) -> schemas.ReceiptDetail:
     """Return one of the caller's or a co-member's receipts, with lines and discounts.
 
     :param receipt_id: The receipt.
@@ -412,10 +396,7 @@ async def receipt_detail(
     return schemas.ReceiptDetail(
         **receipt.model_dump(),
         lines=receipt_lines,
-        discounts=[
-            schemas.Discount(type=kind, name=name, amount_cents=amount)
-            for kind, name, amount in discounts
-        ],
+        discounts=[schemas.Discount(type=kind, name=name, amount_cents=amount) for kind, name, amount in discounts],
     )
 
 
@@ -461,18 +442,14 @@ async def product_detail(
         raise ApiError(404, "not_found", "Product not found")
     hq_id = info.hq_id
     if hq_id is None:
-        hq_id = await session.scalar(
-            select(func.min(HqProduct.hq_id)).where(HqProduct.webshop_id == webshop_id)
-        )
+        hq_id = await session.scalar(select(func.min(HqProduct.hq_id)).where(HqProduct.webshop_id == webshop_id))
     # The viewer's own fix beats AH's category and any estimate, as it does on their lines.
     hq_ids = select(HqProduct.hq_id).where(HqProduct.webshop_id == webshop_id)
     same_product = LineOverride.hq_id.in_(hq_ids)
     if hq_id is not None:
         same_product = or_(LineOverride.hq_id == hq_id, same_product)
     overrides = (
-        await session.execute(
-            select(LineOverride.taxonomy_id).where(LineOverride.user_id == user_id, same_product)
-        )
+        await session.execute(select(LineOverride.taxonomy_id).where(LineOverride.user_id == user_id, same_product))
     ).all()
     fixed = [taxonomy_id for (taxonomy_id,) in overrides if taxonomy_id is not None]
     ah_taxonomy_id = found.taxonomy_id if found is not None else None
@@ -538,6 +515,4 @@ async def _store_status(
     known = (await store_statuses(session, store.id, [webshop_id])).get(webshop_id)
     if known is None:
         return None
-    return schemas.StoreStatus(
-        in_store=known.status == IN_STORE, checked_at=known.checked_at, store=store_info(store)
-    )
+    return schemas.StoreStatus(in_store=known.status == IN_STORE, checked_at=known.checked_at, store=store_info(store))

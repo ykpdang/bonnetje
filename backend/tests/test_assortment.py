@@ -71,9 +71,7 @@ def owner(owner_url: str) -> Owner:
 
 @pytest.fixture(autouse=True)
 async def clean(owner: Owner) -> None:
-    await owner(
-        "truncate store_assortment, user_store, ah_store, catalogue_product, hq_product cascade"
-    )
+    await owner("truncate store_assortment, user_store, ah_store, catalogue_product, hq_product cascade")
     await owner(
         "insert into taxonomy (id, name, parent_id) values (501, 'Mayo', null), (502, 'Kaas', null)"
         " on conflict do nothing"
@@ -265,9 +263,7 @@ async def test_bought_products_come_first_then_their_categories_then_the_rest(
 ) -> None:
     monkeypatch.setattr(assortment, "PER_REQUEST", 2)
     user = await make_user("shopper")
-    await _catalogue(
-        owner, (1, 101, 501), (2, 102, 501), (3, 103, 502), (4, None, 501), (5, 105, 502)
-    )
+    await _catalogue(owner, (1, 101, 501), (2, 102, 501), (3, 103, 502), (4, None, 501), (5, 105, 502))
     # Bought: product 3 (in the catalogue) and product 9 (only on receipts).
     await _buys(owner, user, (103, 3), (109, 9))
     await _choose(owner, user, MARKTPLEIN)

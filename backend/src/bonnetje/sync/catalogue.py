@@ -161,10 +161,7 @@ async def store_page(session: AsyncSession, items: list[CatalogueItem], now: dat
         statement.on_conflict_do_update(
             index_elements=[CatalogueProduct.webshop_id],
             set_={name: getattr(excluded, name) for name in rows[0] if name not in kept}
-            | {
-                name: func.coalesce(getattr(excluded, name), getattr(CatalogueProduct, name))
-                for name in kept
-            },
+            | {name: func.coalesce(getattr(excluded, name), getattr(CatalogueProduct, name)) for name in kept},
         )
     )
     return len(rows)
@@ -172,17 +169,13 @@ async def store_page(session: AsyncSession, items: list[CatalogueItem], now: dat
 
 async def _top_categories(session: AsyncSession) -> list[int]:
     """Return TOP_CATEGORIES, then the other top levels of the stored taxonomy by id."""
-    stored = await session.scalars(
-        select(Taxonomy.id).where(Taxonomy.parent_id.is_(None)).order_by(Taxonomy.id)
-    )
+    stored = await session.scalars(select(Taxonomy.id).where(Taxonomy.parent_id.is_(None)).order_by(Taxonomy.id))
     seeds = list(TOP_CATEGORIES)
     return seeds + [node for node in stored if node not in seeds]
 
 
 async def _children(session: AsyncSession, taxonomy_id: int) -> list[int]:
-    rows = await session.scalars(
-        select(Taxonomy.id).where(Taxonomy.parent_id == taxonomy_id).order_by(Taxonomy.id)
-    )
+    rows = await session.scalars(select(Taxonomy.id).where(Taxonomy.parent_id == taxonomy_id).order_by(Taxonomy.id))
     return list(rows)
 
 
@@ -292,9 +285,7 @@ def _failed_split(split: dict[str, Any]) -> dict[str, Any]:
 
 async def _open_crawl(session: AsyncSession) -> CatalogueCrawl | None:
     return (
-        await session.execute(
-            select(CatalogueCrawl).where(CatalogueCrawl.finished_at.is_(None)).with_for_update()
-        )
+        await session.execute(select(CatalogueCrawl).where(CatalogueCrawl.finished_at.is_(None)).with_for_update())
     ).scalar_one_or_none()
 
 
@@ -355,9 +346,7 @@ async def _finish(session: AsyncSession, crawl: CatalogueCrawl, now: datetime) -
                 CatalogueProduct.taxonomy_id.is_not(None),
                 CatalogueProduct.taxonomy_id.not_in(unread),
             )
-        gone = await session.execute(
-            statement.values(gone_at=now).returning(CatalogueProduct.webshop_id)
-        )
+        gone = await session.execute(statement.values(gone_at=now).returning(CatalogueProduct.webshop_id))
         count = len(gone.all())
     crawl.finished_at = now
     log.info(
@@ -369,9 +358,7 @@ async def _finish(session: AsyncSession, crawl: CatalogueCrawl, now: datetime) -
     return count
 
 
-async def _record_error(
-    crawl_id: int, now: datetime, message: str, *, stalled: bool = True
-) -> None:
+async def _record_error(crawl_id: int, now: datetime, message: str, *, stalled: bool = True) -> None:
     """Record that a slice stopped on an error.
 
     :param stalled: Count the stop against the page the crawl is at; an error that says
@@ -397,9 +384,7 @@ async def _fail_split(
     :return: The crawl's new todo and the failed page to record.
     """
     failed = _failed_split(split)
-    log.warning(
-        "catalogue crawl could not read all of category %s: %s", split["category"], failed["error"]
-    )
+    log.warning("catalogue crawl could not read all of category %s: %s", split["category"], failed["error"])
     children = await _children(session, split["category"])
     queued = _categories(todo)
     return [child for child in children if child not in queued] + todo[1:], failed
@@ -477,9 +462,7 @@ async def _store(
                     split = _new_split(taxonomy_id, found.total)
             if split is not None:
                 split = _scored(split, found, page * ah_catalogue.PAGE_SIZE)
-            children = (
-                await _children(session, taxonomy_id) if failure is not None or capped else []
-            )
+            children = await _children(session, taxonomy_id) if failure is not None or capped else []
             if capped:
                 known = ah_children or []
                 children = [*known, *(c for c in children if c not in known)]
@@ -505,9 +488,7 @@ async def _store(
                 todo = [child for child in children if child not in queued] + todo[1:]
                 crawl.next_page = 0
             elif capped:
-                log.warning(
-                    "category %s reaches AH's result cap; crawling its children", taxonomy_id
-                )
+                log.warning("category %s reaches AH's result cap; crawling its children", taxonomy_id)
                 queued = _categories(todo)
                 new = [child for child in children if child not in queued]
                 if not ah_children:
@@ -521,15 +502,11 @@ async def _store(
                     crawl.next_page = 0
             elif found.listed == 0 or (page + 1) * ah_catalogue.PAGE_SIZE >= reported:
                 if found.total >= ah_catalogue.RESULT_CAP and split is not None:
-                    todo, failed = await _end_paging(
-                        session, todo, split, reported, page + 1, BEYOND_CAP
-                    )
+                    todo, failed = await _end_paging(session, todo, split, reported, page + 1, BEYOND_CAP)
                 elif found.total >= ah_catalogue.RESULT_CAP:
                     # The category was read by itself up to AH's cap; what lies beyond it
                     # was not read, so its products must not be marked gone.
-                    log.warning(
-                        "catalogue crawl read category %s only up to AH's result cap", taxonomy_id
-                    )
+                    log.warning("catalogue crawl read category %s only up to AH's result cap", taxonomy_id)
                     failed = {"category": taxonomy_id, "page": page + 1, "error": BEYOND_CAP}
                     todo = todo[1:]
                 else:
@@ -702,9 +679,7 @@ async def _read_page(
             found, refused = parse_page(data.get("s")), False
         except AHGraphQLError:
             found, refused = CataloguePage(0, []), True
-        stored, gone, failure = await _store_search(
-            crawl_id, search, page, found, now, refused=refused
-        )
+        stored, gone, failure = await _store_search(crawl_id, search, page, found, now, refused=refused)
         return 1, stored, gone, failure
     used, failure, ah_children = 1, None, None
     try:
@@ -855,15 +830,11 @@ async def _due(now: datetime, interval: timedelta) -> bool:
     """
     async with system_session() as session:
         crawl = (
-            await session.execute(
-                select(CatalogueCrawl).where(CatalogueCrawl.finished_at.is_(None))
-            )
+            await session.execute(select(CatalogueCrawl).where(CatalogueCrawl.finished_at.is_(None)))
         ).scalar_one_or_none()
         if crawl is not None:
             last = crawl.last_run_at
-            return (
-                last is None or last.astimezone(AMSTERDAM).date() < now.astimezone(AMSTERDAM).date()
-            )
+            return last is None or last.astimezone(AMSTERDAM).date() < now.astimezone(AMSTERDAM).date()
         started = await _last_started(session)
         ran = await session.scalar(select(func.max(CatalogueCrawl.last_run_at)))
         if ran is not None and ran.astimezone(AMSTERDAM).date() >= now.astimezone(AMSTERDAM).date():

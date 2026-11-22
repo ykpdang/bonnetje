@@ -243,13 +243,9 @@ def test_sendmsg_to_a_private_address_is_refused_in_a_send() -> None:
         sock.close()
 
 
-async def test_the_database_still_connects_while_a_send_is_held(
-    network: Network, owner_url: str
-) -> None:
+async def test_the_database_still_connects_while_a_send_is_held(network: Network, owner_url: str) -> None:
     network.hold = threading.Event()
-    sending = asyncio.create_task(
-        sender.send("json://hooks.example.com/hook", "t", "b", allow_private=False)
-    )
+    sending = asyncio.create_task(sender.send("json://hooks.example.com/hook", "t", "b", allow_private=False))
     try:
         assert await asyncio.to_thread(network.entered.wait, 10)
         url = make_url(owner_url)

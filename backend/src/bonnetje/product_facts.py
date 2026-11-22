@@ -42,9 +42,7 @@ def product_facts(ah_format: str | None, raw: Any) -> schemas.ProductFacts | Non
     return schemas.ProductFacts(
         nutri_score=found.nutri_score,
         nutrition_basis=found.nutrition_basis,
-        nutrients=[
-            schemas.Nutrient(code=n.code, name=n.name, value=n.value) for n in found.nutrients
-        ],
+        nutrients=[schemas.Nutrient(code=n.code, name=n.name, value=n.value) for n in found.nutrients],
         ingredients=found.ingredients,
         allergens_contains=list(found.allergens_contains),
         allergens_may_contain=list(found.allergens_may_contain),
@@ -71,9 +69,7 @@ def today_price(product: Product, now: datetime | None = None) -> schemas.TodayP
     facts = product_facts(product.ah_format, product.raw)
     if facts is not None and facts.availability == "delisted":
         return None
-    if all(
-        value is None for value in (product.was_cents, product.now_cents, product.unit_price_cents)
-    ):
+    if all(value is None for value in (product.was_cents, product.now_cents, product.unit_price_cents)):
         return None
     unit = UNITS.get(product.unit_price_unit or "")
     offer = product.offer.get("description") if isinstance(product.offer, dict) else None
@@ -139,9 +135,7 @@ def catalogue_price(item: CatalogueProduct) -> schemas.TodayPrice | None:
     )
 
 
-async def personal_offer(
-    session: AsyncSession, viewer_id: UUID, webshop_id: int
-) -> schemas.PersonalOffer | None:
+async def personal_offer(session: AsyncSession, viewer_id: UUID, webshop_id: int) -> schemas.PersonalOffer | None:
     """Return the viewer's own offer on a product, if seen within PERSONAL_OFFER_AGE.
 
     :param session: A session for the viewer; personal_price has row-level security.

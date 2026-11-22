@@ -69,9 +69,7 @@ def information_request(store_id: int) -> tuple[str, dict[str, int]]:
     :param store_id: The store.
     :return: The query text and its variables.
     """
-    query = (
-        f"query StoresInformation($id: Int!) {{ storesInformation(id: $id) {{ {STORE_FIELDS} }} }}"
-    )
+    query = f"query StoresInformation($id: Int!) {{ storesInformation(id: $id) {{ {STORE_FIELDS} }} }}"
     return query, {"id": store_id}
 
 
@@ -130,10 +128,7 @@ def assortment_query(webshop_ids: Sequence[int]) -> str:
     :return: The query text.
     """
     fields = "{ availability { storeSpecificAssortmentStatus } }"
-    parts = " ".join(
-        f"p{index}: product(id: {webshop_id}) {fields}"
-        for index, webshop_id in enumerate(webshop_ids)
-    )
+    parts = " ".join(f"p{index}: product(id: {webshop_id}) {fields}" for index, webshop_id in enumerate(webshop_ids))
     return f"query ProductStoreAssortment {{ {parts} }}"
 
 
@@ -168,10 +163,6 @@ def parse_assortment(
             continue
         value = data[alias]
         availability = value.get("availability") if isinstance(value, dict) else None
-        status = (
-            availability.get("storeSpecificAssortmentStatus")
-            if isinstance(availability, dict)
-            else None
-        )
+        status = availability.get("storeSpecificAssortmentStatus") if isinstance(availability, dict) else None
         statuses[webshop_id] = status if status in STATUSES else None
     return statuses, failed

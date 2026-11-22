@@ -20,9 +20,7 @@ async def owner(owner_url: str) -> AsyncIterator[asyncpg.Connection]:
     await conn.close()
 
 
-async def _with_payments(
-    owner: asyncpg.Connection, receipt_id: int, payments: list[tuple[str, int]]
-) -> None:
+async def _with_payments(owner: asyncpg.Connection, receipt_id: int, payments: list[tuple[str, int]]) -> None:
     """Give a receipt payment details, as the newest receipt format stores them."""
     extras = {
         "vat": [],
@@ -30,9 +28,7 @@ async def _with_payments(
         "promotions": [],
         "stamps_quantity": 0,
     }
-    await owner.execute(
-        "update receipt set extras = $2::jsonb where id = $1", receipt_id, json.dumps(extras)
-    )
+    await owner.execute("update receipt set extras = $2::jsonb where id = $1", receipt_id, json.dumps(extras))
 
 
 def _day(month: int, day: int, year: int = 2026) -> datetime:
@@ -52,9 +48,7 @@ async def _bottle(
         await _with_payments(owner, receipt_id, payments)
 
 
-async def test_deposits_paid_returned_and_still_out(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_deposits_paid_returned_and_still_out(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me = await _user_id(api_client)
     # Before receipts listed payments: the deposit counts as paid, returns are unknown.
     await _bottle(owner, me, _day(1, 10), 100, None)
@@ -62,25 +56,19 @@ async def test_deposits_paid_returned_and_still_out(
     await _bottle(owner, me, _day(4, 10), 40, [("EMBALLAGE", 30), ("PINNEN", 900)])
     await _bottle(owner, me, _day(5, 10), 0, [("EMBALLAGE", 25), ("KOOPZEGELS", 52)])
 
-    april = await api_client.get(
-        "/api/deposits", params={"scope": "me", "from": "2026-04-01", "to": "2026-04-30"}
-    )
+    april = await api_client.get("/api/deposits", params={"scope": "me", "from": "2026-04-01", "to": "2026-04-30"})
     assert april.json() == {
         "paid_cents": 40,
         "returned_cents": 30,
         "balance_cents": 60,
         "tracked_since": "2026-03-10",
     }
-    year = await api_client.get(
-        "/api/deposits", params={"scope": "me", "from": "2026-01-01", "to": "2026-12-31"}
-    )
+    year = await api_client.get("/api/deposits", params={"scope": "me", "from": "2026-01-01", "to": "2026-12-31"})
     assert year.json()["paid_cents"] == 190
     assert year.json()["returned_cents"] == 55
     assert year.json()["balance_cents"] == 35
 
-    january = await api_client.get(
-        "/api/deposits", params={"scope": "me", "from": "2026-01-01", "to": "2026-01-31"}
-    )
+    january = await api_client.get("/api/deposits", params={"scope": "me", "from": "2026-01-01", "to": "2026-01-31"})
     assert january.json() == {
         "paid_cents": 100,
         "returned_cents": 0,
@@ -89,14 +77,10 @@ async def test_deposits_paid_returned_and_still_out(
     }
 
 
-async def test_deposits_without_payment_details(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_deposits_without_payment_details(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me = await _user_id(api_client)
     await _bottle(owner, me, _day(2, 10), 25, None)
-    response = await api_client.get(
-        "/api/deposits", params={"scope": "me", "from": "2026-01-01", "to": "2026-12-31"}
-    )
+    response = await api_client.get("/api/deposits", params={"scope": "me", "from": "2026-01-01", "to": "2026-12-31"})
     assert response.json() == {
         "paid_cents": 25,
         "returned_cents": 0,
@@ -127,9 +111,7 @@ async def test_household_deposits_count_each_member_from_their_own_start(
     }
 
 
-async def test_inflation_over_a_past_year(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_inflation_over_a_past_year(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me = await _user_id(api_client)
     for n in range(10):
         hq_id, webshop_id = await _product(owner, [], title=f"Product {n}")
@@ -137,9 +119,7 @@ async def test_inflation_over_a_past_year(
             for month in (10, 12):
                 receipt_id = await _receipt(owner, me, _day(month, 1, year))
                 await _line(owner, receipt_id, me, hq_id, amount=price)
-    response = await api_client.get(
-        "/api/inflation", params={"scope": "me", "period": "year", "date": "2025-06-01"}
-    )
+    response = await api_client.get("/api/inflation", params={"scope": "me", "period": "year", "date": "2025-06-01"})
     assert response.status_code == 200
     found = response.json()
     # Nine products 10% up and one doubled, all with the same spend a year earlier.
@@ -157,20 +137,14 @@ async def test_inflation_over_a_past_year(
 
 
 async def test_inflation_without_enough_history_is_null(api_client: httpx.AsyncClient) -> None:
-    response = await api_client.get(
-        "/api/inflation", params={"scope": "me", "period": "month", "date": "2026-11-01"}
-    )
+    response = await api_client.get("/api/inflation", params={"scope": "me", "period": "month", "date": "2026-11-01"})
     assert response.status_code == 200
     assert response.json() is None
 
 
 async def test_inflation_bad_input(api_client: httpx.AsyncClient) -> None:
-    bad_period = await api_client.get(
-        "/api/inflation", params={"scope": "me", "period": "week", "date": "2026-11-01"}
-    )
-    bad_date = await api_client.get(
-        "/api/inflation", params={"scope": "me", "period": "month", "date": "2026-13-01"}
-    )
+    bad_period = await api_client.get("/api/inflation", params={"scope": "me", "period": "week", "date": "2026-11-01"})
+    bad_date = await api_client.get("/api/inflation", params={"scope": "me", "period": "month", "date": "2026-13-01"})
     other = await api_client.get(
         "/api/inflation",
         params={"scope": f"household:{UUID(int=1)}", "period": "month", "date": "2026-11-01"},

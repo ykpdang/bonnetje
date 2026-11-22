@@ -182,8 +182,7 @@ POLICIES: list[tuple[str, str, str, str | None, str | None]] = [
         "household",
         "read",
         "select",
-        "id in (select bonnetje_my_household_ids())"
-        f" or (created_by = {ME} and not bonnetje_household_has_members(id))",
+        f"id in (select bonnetje_my_household_ids()) or (created_by = {ME} and not bonnetje_household_has_members(id))",
         None,
     ),
     ("household", "insert", "insert", None, f"created_by = {ME}"),
@@ -288,20 +287,14 @@ def upgrade() -> None:
             f" references {parent} (id, user_id) on delete cascade"
         )
 
-    op.execute(
-        "alter default privileges in schema public"
-        f" grant select, insert, update, delete on tables to {role}"
-    )
+    op.execute(f"alter default privileges in schema public grant select, insert, update, delete on tables to {role}")
     op.execute(f"alter default privileges in schema public grant usage on sequences to {role}")
 
 
 def downgrade() -> None:
     role = _app_role()
     op.execute(f"alter default privileges in schema public revoke usage on sequences from {role}")
-    op.execute(
-        "alter default privileges in schema public"
-        f" revoke select, insert, update, delete on tables from {role}"
-    )
+    op.execute(f"alter default privileges in schema public revoke select, insert, update, delete on tables from {role}")
     for table, column, parent, single, same_owner in reversed(SAME_OWNER_KEYS):
         op.execute(f"alter table {table} drop constraint {same_owner}")
         op.execute(

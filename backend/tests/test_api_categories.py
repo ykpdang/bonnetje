@@ -31,9 +31,7 @@ async def _node(owner: asyncpg.Connection, name: str = "Los") -> int:
     return node_id
 
 
-async def _bought(
-    owner: asyncpg.Connection, user_id: UUID, path: list[tuple[int, str]]
-) -> tuple[int, int]:
+async def _bought(owner: asyncpg.Connection, user_id: UUID, path: list[tuple[int, str]]) -> tuple[int, int]:
     hq_id, _ = await _product(owner, path)
     receipt_id = await _receipt(owner, user_id, datetime(2026, 11, 21, 12, tzinfo=UTC))
     await _line(owner, receipt_id, user_id, hq_id)
@@ -90,17 +88,13 @@ async def test_group_crud(api_client: httpx.AsyncClient) -> None:
         {"name": "x" * 61, "color": "#aabbcc"},
     ],
 )
-async def test_group_create_rejects_bad_body(
-    api_client: httpx.AsyncClient, body: dict[str, str]
-) -> None:
+async def test_group_create_rejects_bad_body(api_client: httpx.AsyncClient, body: dict[str, str]) -> None:
     response = await api_client.post("/api/groups", json=body)
     assert response.status_code == 422
     assert response.json()["detail"] == "invalid_request"
 
 
-async def test_add_member_moves_from_other_group(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_add_member_moves_from_other_group(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     node = await _node(owner)
     group_a, group_b = await _new_group(api_client, "A"), await _new_group(api_client, "B")
 
@@ -125,9 +119,7 @@ async def test_add_member_unknown_category(api_client: httpx.AsyncClient) -> Non
     assert response.json()["detail"] == "not_found"
 
 
-async def test_delete_group_releases_members(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_delete_group_releases_members(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     node = await _node(owner)
     user_id = await _user_id(api_client)
     group = await _new_group(api_client)
@@ -138,9 +130,7 @@ async def test_delete_group_releases_members(
 
     assert (await api_client.get("/api/groups")).json() == []
     assert (await api_client.get("/api/overrides")).json() == []
-    left = await owner.fetchval(
-        "select count(*) from category_group_member where user_id = $1", user_id
-    )
+    left = await owner.fetchval("select count(*) from category_group_member where user_id = $1", user_id)
     assert left == 0
     assert (await api_client.delete(f"/api/groups/{group['id']}")).status_code == 404
 
@@ -157,9 +147,7 @@ async def test_override_requires_exactly_one(
     assert response.json()["detail"] == "invalid_request"
 
 
-async def test_override_to_category_and_delete(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_override_to_category_and_delete(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     node = await _node(owner)
     response = await api_client.put("/api/overrides/7", json={"taxonomy_id": node})
     assert response.json() == {"hq_id": 7, "group_id": None, "taxonomy_id": node}
@@ -175,9 +163,7 @@ async def test_override_to_category_and_delete(
     assert (await api_client.get("/api/overrides")).json() == []
 
 
-async def test_override_changes_line_group(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_override_changes_line_group(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user_id = await _user_id(api_client)
     hq_id, _ = await _bought(owner, user_id, _path())
     group = await _new_group(api_client, "Mijn")
@@ -185,17 +171,13 @@ async def test_override_changes_line_group(
     response = await api_client.put(f"/api/overrides/{hq_id}", json={"group_id": group["id"]})
     assert response.status_code == 200
 
-    lines = await api_client.get(
-        "/api/lines", params={"scope": "me", "from": "2026-11-21", "to": "2026-11-21"}
-    )
+    lines = await api_client.get("/api/lines", params={"scope": "me", "from": "2026-11-21", "to": "2026-11-21"})
     [line] = lines.json()
     assert line["group"]["key"] == f"group:{group['id']}"
     assert line["group"]["name"] == "Mijn"
 
 
-async def test_cannot_touch_other_users_group(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_cannot_touch_other_users_group(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     mine, theirs = await make_api_client("Mine"), await make_api_client("Theirs")
     group = await _new_group(theirs)
     node = await _node(owner)

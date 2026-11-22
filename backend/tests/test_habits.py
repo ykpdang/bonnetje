@@ -86,17 +86,13 @@ class Shop:
                     deposit_cents=0,
                     discount_flag=None,
                     category_path=[schemas.CategoryNode(id=i, name=n) for i, n in path],
-                    group=schemas.LineGroup(
-                        key="ah:1", kind="ah", name="Groceries", color=None, rest=False
-                    ),
+                    group=schemas.LineGroup(key="ah:1", kind="ah", name="Groceries", color=None, rest=False),
                     drill_path=[],
                 )
             )
         return receipt
 
-    def habits(
-        self, first: date | None = LONG_AGO, use_by: set[int] | None = None
-    ) -> schemas.Habits:
+    def habits(self, first: date | None = LONG_AGO, use_by: set[int] | None = None) -> schemas.Habits:
         return habits(build_window(self.lines, self.receipts, END), first, use_by or set())
 
 

@@ -36,9 +36,7 @@ NATIONAL = "NATIONAL"
 PREMIUM_MARKER = "PREMIUM"
 
 
-async def staple_products(
-    session: AsyncSession, user_ids: list[UUID], today: date
-) -> dict[int, int]:
+async def staple_products(session: AsyncSession, user_ids: list[UUID], today: date) -> dict[int, int]:
     """Return the products some users bought on at least MIN_DAYS days of the window.
 
     The window is the WINDOW_DAYS Amsterdam days up to and including today. Only lines whose
@@ -85,9 +83,7 @@ def _number(offer: dict[str, Any], name: str) -> float | None:
     return None
 
 
-def offer_share(
-    offer: dict[str, Any], was_cents: int | None, now_cents: int | None
-) -> float | None:
+def offer_share(offer: dict[str, Any], was_cents: int | None, now_cents: int | None) -> float | None:
     """Return the share of the price an offer takes off, as far as it can be told.
 
     :param offer: The stored offer summary (see offer_json in bonnetje.sync.products).
@@ -144,9 +140,7 @@ async def _own_offers(
     found: dict[int, _Seen] = {}
     for row in await session.scalars(newest):
         if isinstance(row.offer, dict):
-            found[row.webshop_id] = _Seen(
-                _personal_kind(row.offer), row.offer, row.now_cents, row.observed_at
-            )
+            found[row.webshop_id] = _Seen(_personal_kind(row.offer), row.offer, row.now_cents, row.observed_at)
     return found
 
 

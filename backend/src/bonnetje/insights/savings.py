@@ -84,9 +84,7 @@ class _Discount:
     amount_cents: int
 
 
-async def _discounts(
-    session: AsyncSession, user_ids: list[UUID], start: date, end: date
-) -> list[_Discount]:
+async def _discounts(session: AsyncSession, user_ids: list[UUID], start: date, end: date) -> list[_Discount]:
     lower, upper = amsterdam_range(start, end)
     rows = await session.execute(
         select(
@@ -127,9 +125,7 @@ async def _spent(session: AsyncSession, user_ids: list[UUID], start: date, end: 
     return total or 0
 
 
-def _totals(
-    start: date, end: date, discounts: list[_Discount], spent: int
-) -> schemas.SavingsTotals:
+def _totals(start: date, end: date, discounts: list[_Discount], spent: int) -> schemas.SavingsTotals:
     saved: dict[DiscountKind, int] = dict.fromkeys(KINDS, 0)
     counts: dict[DiscountKind, int] = dict.fromkeys(KINDS, 0)
     for discount in discounts:
@@ -141,16 +137,11 @@ def _totals(
         period_to=end,
         saved_cents=sum(saved.values()),
         spent_cents=spent,
-        kinds=[
-            schemas.SavingsKind(kind=kind, saved_cents=saved[kind], count=counts[kind])
-            for kind in KINDS
-        ],
+        kinds=[schemas.SavingsKind(kind=kind, saved_cents=saved[kind], count=counts[kind]) for kind in KINDS],
     )
 
 
-async def savings_totals(
-    session: AsyncSession, user_ids: list[UUID], start: date, end: date
-) -> schemas.SavingsTotals:
+async def savings_totals(session: AsyncSession, user_ids: list[UUID], start: date, end: date) -> schemas.SavingsTotals:
     """Return what each kind of discount saved some users on some days.
 
     :param session: A session for the viewer; receipts have row-level security.
@@ -202,9 +193,7 @@ async def _top_products(
         )
         .order_by(Receipt.purchased_at, ReceiptLine.receipt_id, ReceiptLine.line_no)
     )
-    lines: dict[tuple[int, UUID], list[tuple[ParsedLine, int | None, str, str | None]]] = (
-        defaultdict(list)
-    )
+    lines: dict[tuple[int, UUID], list[tuple[ParsedLine, int | None, str, str | None]]] = defaultdict(list)
     for row in rows:
         key = (row.receipt_id, row.user_id)
         if key not in by_receipt:
@@ -249,9 +238,7 @@ async def _top_products(
     ]
 
 
-async def savings(
-    session: AsyncSession, user_ids: list[UUID], start: date, end: date
-) -> schemas.Savings:
+async def savings(session: AsyncSession, user_ids: list[UUID], start: date, end: date) -> schemas.Savings:
     """Return what discounts saved some users on some days, a year earlier, and on what.
 
     :param session: A session for the viewer; receipts have row-level security.

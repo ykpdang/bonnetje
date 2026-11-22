@@ -20,9 +20,7 @@ async def owner(owner_url: str) -> AsyncIterator[asyncpg.Connection]:
     await conn.close()
 
 
-async def test_personal_budgets_round_trip(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_personal_budgets_round_trip(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     path = _path()
     await _product(owner, path)
     me = await _user_id(api_client)
@@ -49,9 +47,7 @@ async def test_personal_budgets_round_trip(
         ],
     }
 
-    replaced = await api_client.put(
-        "/api/budgets", params={"scope": "me"}, json={"total_cents": 40000}
-    )
+    replaced = await api_client.put("/api/budgets", params={"scope": "me"}, json={"total_cents": 40000})
     assert replaced.json() == {"can_edit": True, "total_cents": 40000, "categories": []}
 
 
@@ -84,12 +80,8 @@ async def test_household_budgets_shared_and_changed_by_owners(
         [{"key": "ah:5", "amount_cents": 100}, {"key": "ah:5", "amount_cents": 200}],
     ],
 )
-async def test_invalid_budgets_are_refused(
-    api_client: httpx.AsyncClient, categories: list[dict[str, object]]
-) -> None:
-    response = await api_client.put(
-        "/api/budgets", params={"scope": "me"}, json={"categories": categories}
-    )
+async def test_invalid_budgets_are_refused(api_client: httpx.AsyncClient, categories: list[dict[str, object]]) -> None:
+    response = await api_client.put("/api/budgets", params={"scope": "me"}, json={"categories": categories})
     assert response.status_code == 422
 
 
@@ -133,9 +125,7 @@ async def test_refused_keys_are_named_in_the_response(
     assert response.json()["keys"] == [f"ah:{path[1][0]}", gone]
 
 
-async def test_keys_are_stored_in_one_spelling(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_keys_are_stored_in_one_spelling(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     anna = await make_api_client()
     path = _path()
     await _product(owner, path)
@@ -153,9 +143,7 @@ async def test_keys_are_stored_in_one_spelling(
     assert (await anna.put("/api/budgets", params={"scope": "me"}, json=twice)).status_code == 422
 
 
-async def test_pace_of_the_current_month(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_pace_of_the_current_month(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     path = _path()
     hq_id, _ = await _product(owner, path)
     me = await _user_id(api_client)
@@ -173,9 +161,7 @@ async def test_pace_of_the_current_month(
 
     today = now.astimezone(AMSTERDAM).date()
     month = period_for("month", today)
-    response = await api_client.get(
-        "/api/budgets/pace", params={"scope": "me", "date": today.isoformat()}
-    )
+    response = await api_client.get("/api/budgets/pace", params={"scope": "me", "date": today.isoformat()})
     assert response.status_code == 200
     pace = response.json()
     share = today.day / month.end.day
@@ -196,14 +182,10 @@ async def test_pace_of_the_current_month(
     assert category["budget_cents"] == 2000
 
 
-async def test_pace_of_a_past_and_a_future_month(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_pace_of_a_past_and_a_future_month(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     me = await _user_id(api_client)
     await _receipt(owner, me, datetime(2025, 3, 10, 12, tzinfo=UTC), total=4200)
-    past = (
-        await api_client.get("/api/budgets/pace", params={"scope": "me", "date": "2025-03-01"})
-    ).json()
+    past = (await api_client.get("/api/budgets/pace", params={"scope": "me", "date": "2025-03-01"})).json()
     assert (past["method"], past["spent_cents"], past["projected_cents"]) == (
         "complete",
         4200,
@@ -211,14 +193,10 @@ async def test_pace_of_a_past_and_a_future_month(
     )
     assert past["budget_cents"] is None
 
-    future = (
-        await api_client.get("/api/budgets/pace", params={"scope": "me", "date": "2999-01-01"})
-    ).json()
+    future = (await api_client.get("/api/budgets/pace", params={"scope": "me", "date": "2999-01-01"})).json()
     assert (future["as_of"], future["projected_cents"], future["method"]) == (None, None, None)
 
 
 async def test_pace_bad_date_is_invalid_request(api_client: httpx.AsyncClient) -> None:
-    response = await api_client.get(
-        "/api/budgets/pace", params={"scope": "me", "date": "2026-02-30"}
-    )
+    response = await api_client.get("/api/budgets/pace", params={"scope": "me", "date": "2026-02-30"})
     assert response.status_code == 422

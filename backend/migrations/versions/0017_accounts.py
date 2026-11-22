@@ -150,8 +150,7 @@ FUNCTIONS: dict[str, str] = {
             delete from web_session where user_id = bonnetje_current_user();
         end
         $$""",
-    "bonnetje_register(invite_hash text, username text, email text, name text,"
-    " password_hash text)": f"""
+    "bonnetje_register(invite_hash text, username text, email text, name text, password_hash text)": f"""
         returns uuid {DEFINER_PLPGSQL} as $$
         declare
             created uuid;
@@ -304,8 +303,7 @@ FUNCTIONS: dict[str, str] = {
             delete from app_user where id = $1;
         end
         $$""",
-    "bonnetje_admin_create_token(kind text, target uuid, token_hash text,"
-    " expires_at timestamptz)": f"""
+    "bonnetje_admin_create_token(kind text, target uuid, token_hash text, expires_at timestamptz)": f"""
         returns void {DEFINER_PLPGSQL} as $$
         begin
             perform bonnetje_require_admin();
@@ -487,9 +485,7 @@ def upgrade() -> None:
     op.alter_column("app_user", "oidc_issuer", nullable=True)
     op.alter_column("app_user", "oidc_subject", nullable=True)
     op.add_column("app_user", sa.Column("username", sa.Text))
-    op.add_column(
-        "app_user", sa.Column("is_admin", sa.Boolean, nullable=False, server_default="false")
-    )
+    op.add_column("app_user", sa.Column("is_admin", sa.Boolean, nullable=False, server_default="false"))
     op.add_column("app_user", sa.Column("disabled_at", TZ))
     op.add_column("app_user", sa.Column("last_login_at", TZ))
     op.create_check_constraint(
@@ -501,13 +497,9 @@ def upgrade() -> None:
         "username is null or (strpos(username, '@') = 0 and length(username) between 1 and 64)",
     )
     op.execute("create unique index app_user_username_key on app_user (lower(username))")
+    op.execute("create unique index app_user_local_email_key on app_user (lower(email)) where username is not null")
     op.execute(
-        "create unique index app_user_local_email_key on app_user (lower(email))"
-        " where username is not null"
-    )
-    op.execute(
-        "update app_user set is_admin = true"
-        " where id = (select id from app_user order by created_at, id limit 1)"
+        "update app_user set is_admin = true where id = (select id from app_user order by created_at, id limit 1)"
     )
 
     op.create_table(
@@ -532,9 +524,7 @@ def upgrade() -> None:
         sa.Column("used_at", TZ),
         sa.Column("used_by", pg.UUID, sa.ForeignKey("app_user.id", ondelete="set null")),
         sa.CheckConstraint("kind in ('invite', 'reset')", name="auth_token_kind"),
-        sa.CheckConstraint(
-            "(kind = 'reset') = (user_id is not null)", name="auth_token_reset_has_user"
-        ),
+        sa.CheckConstraint("(kind = 'reset') = (user_id is not null)", name="auth_token_reset_has_user"),
     )
     op.create_table(
         "instance_setting",

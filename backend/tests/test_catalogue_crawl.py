@@ -68,9 +68,7 @@ def owner(owner_url: str) -> Owner:
 
 @pytest.fixture(autouse=True)
 async def clean(owner: Owner, monkeypatch: pytest.MonkeyPatch) -> None:
-    await owner(
-        "truncate catalogue_crawl, catalogue_product, taxonomy, ah_anonymous_session cascade"
-    )
+    await owner("truncate catalogue_crawl, catalogue_product, taxonomy, ah_anonymous_session cascade")
     monkeypatch.setattr(ah_catalogue, "PAGE_SIZE", 2)
     monkeypatch.setattr(catalogue, "TOP_CATEGORIES", (100, 200))
 
@@ -148,9 +146,7 @@ class FakeAH:
         self.refreshes += 1
         if self.refresh_status != 200:
             return httpx.Response(self.refresh_status, json={})
-        return httpx.Response(
-            200, json={"access_token": "A2", "refresh_token": "R2", "expires_in": 604798}
-        )
+        return httpx.Response(200, json={"access_token": "A2", "refresh_token": "R2", "expires_in": 604798})
 
     def _graphql(self, request: httpx.Request) -> httpx.Response:
         self.tokens.append(request.headers.get("Authorization"))
@@ -166,9 +162,7 @@ class FakeAH:
         taxonomy_id, size, page = (int(group) for group in match.groups())
         if "children }" in query:
             nodes = (
-                [{"id": taxonomy_id, "children": self.children[taxonomy_id]}]
-                if taxonomy_id in self.children
-                else []
+                [{"id": taxonomy_id, "children": self.children[taxonomy_id]}] if taxonomy_id in self.children else []
             )
             result = {"products": [{"taxonomies": nodes}]}
             return httpx.Response(200, json={"data": {"s": result}})
@@ -179,10 +173,7 @@ class FakeAH:
             found = [
                 product
                 for product in self.products.get(taxonomy_id, [])
-                if all(
-                    word in f"{product['brand']} {product['title']}".lower().split()
-                    for word in words
-                )
+                if all(word in f"{product['brand']} {product['title']}".lower().split() for word in words)
             ]
             result = {
                 "page": {"totalElements": len(found), "totalPages": -(-len(found) // size)},
@@ -193,9 +184,7 @@ class FakeAH:
         if (taxonomy_id, page) in self.http_fail:
             return httpx.Response(400, json={})
         offsets = range(page * size, (page + 1) * size)
-        if (taxonomy_id, page) in self.fail or self.bad_offsets.get(taxonomy_id, set()) & {
-            *offsets
-        }:
+        if (taxonomy_id, page) in self.fail or self.bad_offsets.get(taxonomy_id, set()) & {*offsets}:
             return httpx.Response(200, json={"errors": [{"message": "Subgraph errors redacted"}]})
         found = self.products.get(taxonomy_id, [])
         total = self.totals.get(taxonomy_id, len(found))
@@ -238,9 +227,7 @@ async def _crawls(owner: Owner) -> list[Any]:
     return await owner("select * from catalogue_crawl order by id")
 
 
-async def test_a_slice_stores_products_and_stops_at_its_budget(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_a_slice_stores_products_and_stops_at_its_budget(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY)]}
 
     result = await _slice(client, 1, NOW)
@@ -265,9 +252,7 @@ async def test_a_slice_stores_products_and_stops_at_its_budget(
     assert crawl["finished_at"] is None
 
 
-async def test_the_next_slices_go_on_until_the_crawl_finishes(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_the_next_slices_go_on_until_the_crawl_finishes(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     ah.products = {
         100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY)],
         200: [_product(4, BREAD)],
@@ -305,9 +290,7 @@ async def test_a_product_is_gone_only_after_two_crawls_in_a_row_miss_it(
     assert (stored[1]["gone_at"], stored[2]["gone_at"]) == (None, third_at)
 
 
-async def test_a_product_missed_once_between_finds_is_never_gone(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_a_product_missed_once_between_finds_is_never_gone(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     both = [_product(1, DAIRY), _product(2, DAIRY)]
     at = NOW
     for products in (both, [_product(1, DAIRY)], both, [_product(1, DAIRY)]):
@@ -319,12 +302,9 @@ async def test_a_product_missed_once_between_finds_is_never_gone(
     assert (await _catalogue(owner))[2]["gone_at"] is None
 
 
-async def test_a_product_found_again_is_no_longer_gone(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_a_product_found_again_is_no_longer_gone(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     await owner(
-        "insert into catalogue_product (webshop_id, title, last_seen_at, gone_at)"
-        " values (1, 'Back', $1, $1)",
+        "insert into catalogue_product (webshop_id, title, last_seen_at, gone_at) values (1, 'Back', $1, $1)",
         NOW - timedelta(days=40),
     )
     ah.products = {100: [_product(1, DAIRY)]}
@@ -334,9 +314,7 @@ async def test_a_product_found_again_is_no_longer_gone(
     assert (await _catalogue(owner))[1]["gone_at"] is None
 
 
-async def test_a_new_crawl_starts_only_after_the_interval(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_a_new_crawl_starts_only_after_the_interval(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY)]}
     assert (await _slice(client, 5, NOW)).finished
 
@@ -368,9 +346,7 @@ def test_interval_is_at_least_a_day() -> None:
         get_settings().model_validate({**get_settings().model_dump(), "catalogue_interval_days": 0})
 
 
-async def test_top_levels_from_stored_paths_are_crawled_too(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_top_levels_from_stored_paths_are_crawled_too(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     await owner("insert into taxonomy (id, name, parent_id) values (300, 'Nieuw', null)")
     await owner("insert into taxonomy (id, name, parent_id) values (301, 'Onder', 300)")
 
@@ -607,12 +583,8 @@ async def test_a_page_of_unusable_products_does_not_end_its_category(
     assert set(await _catalogue(owner)) == {3}
 
 
-async def test_a_refused_page_is_read_in_smaller_pieces(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
-    ah.products = {
-        100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY), _product(4, DAIRY)]
-    }
+async def test_a_refused_page_is_read_in_smaller_pieces(ah: FakeAH, client: AHClient, owner: Owner) -> None:
+    ah.products = {100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY), _product(4, DAIRY)]}
     ah.bad_offsets = {100: {3}}
 
     result = await _slice(client, 20, NOW)
@@ -648,9 +620,7 @@ async def test_a_page_read_in_pieces_of_unusable_products_does_not_end_its_categ
     assert set(await _catalogue(owner)) == {1, 2, 5}
 
 
-async def test_a_page_that_works_in_smaller_pieces_is_not_a_failure(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_a_page_that_works_in_smaller_pieces_is_not_a_failure(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY)]}
     ah.fail = {(100, 1)}
 
@@ -678,9 +648,7 @@ async def test_a_failed_category_continues_with_its_children_and_the_next_catego
     assert set(await _catalogue(owner)) == {1, 2, 3}
 
 
-async def test_products_of_a_failed_category_are_not_marked_gone(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_products_of_a_failed_category_are_not_marked_gone(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     ah.products = {
         100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY)],
         200: [_product(4, BREAD)],
@@ -718,9 +686,7 @@ async def test_a_product_missed_after_a_crawl_that_failed_its_category_is_not_go
     assert (await _catalogue(owner))[3]["gone_at"] is None
 
 
-async def test_a_page_that_keeps_stopping_the_crawl_is_given_up(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_a_page_that_keeps_stopping_the_crawl_is_given_up(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY)], 200: [_product(4, BREAD)]}
     ah.http_fail = {(100, 0)}
     day = NOW
@@ -738,9 +704,7 @@ async def test_a_page_that_keeps_stopping_the_crawl_is_given_up(
     assert set(await _catalogue(owner)) == {4}
 
 
-async def test_a_successful_page_resets_the_count_of_stops(
-    ah: FakeAH, client: AHClient, owner: Owner
-) -> None:
+async def test_a_successful_page_resets_the_count_of_stops(ah: FakeAH, client: AHClient, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY)]}
     ah.http_fail = {(100, 1)}
     await _slice(client, 5, NOW)
@@ -778,9 +742,7 @@ async def _session(owner: Owner) -> Any:
     return row
 
 
-async def test_the_first_slice_starts_an_anonymous_session_and_keeps_it(
-    ah: FakeAH, owner: Owner
-) -> None:
+async def test_the_first_slice_starts_an_anonymous_session_and_keeps_it(ah: FakeAH, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY), _product(2, DAIRY), _product(3, DAIRY)]}
     settings = get_settings().model_copy(update={"catalogue_requests_per_day": 1})
 
@@ -803,13 +765,9 @@ async def test_the_first_slice_starts_an_anonymous_session_and_keeps_it(
     assert (await _session(owner))["installation_id"] == row["installation_id"]
 
 
-async def test_the_crawl_never_uses_a_users_login(
-    ah: FakeAH, make_user: MakeUser, owner: Owner
-) -> None:
+async def test_the_crawl_never_uses_a_users_login(ah: FakeAH, make_user: MakeUser, owner: Owner) -> None:
     user = await make_user("member")
-    await link_account(
-        user, TokenSet("A-member", "R-member", NOW + timedelta(hours=1), "m"), get_settings()
-    )
+    await link_account(user, TokenSet("A-member", "R-member", NOW + timedelta(hours=1), "m"), get_settings())
     before = await owner("select * from ah_account where user_id = $1", user)
     ah.products = {100: [_product(1, DAIRY)]}
 
@@ -823,9 +781,7 @@ async def test_the_crawl_never_uses_a_users_login(
     assert not await owner("select 1 from pg_proc where proname = 'bonnetje_catalogue_accounts'")
 
 
-async def test_an_expiring_session_is_renewed_with_its_refresh_token(
-    ah: FakeAH, owner: Owner
-) -> None:
+async def test_an_expiring_session_is_renewed_with_its_refresh_token(ah: FakeAH, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY)]}
     await run_slice(get_settings(), budget=1, now=NOW)
     await owner("update ah_anonymous_session set access_expires_at = $1", NOW + timedelta(hours=2))
@@ -840,9 +796,7 @@ async def test_an_expiring_session_is_renewed_with_its_refresh_token(
     assert decrypt(row["refresh_token_enc"]) == "R2"
 
 
-async def test_a_refused_refresh_token_gets_a_new_session_on_the_same_device(
-    ah: FakeAH, owner: Owner
-) -> None:
+async def test_a_refused_refresh_token_gets_a_new_session_on_the_same_device(ah: FakeAH, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY)]}
     await run_slice(get_settings(), budget=1, now=NOW)
     first = await _session(owner)
@@ -863,9 +817,7 @@ async def test_a_refused_refresh_token_gets_a_new_session_on_the_same_device(
     )
 
 
-async def test_a_rejected_token_is_renewed_once_and_the_slice_goes_on(
-    ah: FakeAH, owner: Owner
-) -> None:
+async def test_a_rejected_token_is_renewed_once_and_the_slice_goes_on(ah: FakeAH, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY)]}
     ah.rejections = 1
 
@@ -877,9 +829,7 @@ async def test_a_rejected_token_is_renewed_once_and_the_slice_goes_on(
     assert set(ah.tokens[1:]) == {"Bearer A2"}
 
 
-async def test_a_token_rejected_even_after_renewing_stops_the_slice(
-    ah: FakeAH, owner: Owner
-) -> None:
+async def test_a_token_rejected_even_after_renewing_stops_the_slice(ah: FakeAH, owner: Owner) -> None:
     ah.status = 401
 
     result = await run_slice(get_settings(), budget=5, now=NOW)
@@ -897,9 +847,7 @@ async def test_a_token_rejected_even_after_renewing_stops_the_slice(
     assert retry.error is None and ah.refreshes == 2
 
 
-async def test_a_failed_renewal_stops_the_slice_without_blaming_the_page(
-    ah: FakeAH, owner: Owner
-) -> None:
+async def test_a_failed_renewal_stops_the_slice_without_blaming_the_page(ah: FakeAH, owner: Owner) -> None:
     ah.products = {100: [_product(1, DAIRY)]}
     await run_slice(get_settings(), budget=1, now=NOW)
     await owner("update ah_anonymous_session set access_expires_at = null")
@@ -915,9 +863,7 @@ async def test_a_failed_renewal_stops_the_slice_without_blaming_the_page(
     assert (crawl["stalls"], crawl["last_error"]) == (0, result.error)
 
 
-async def test_a_slice_that_cannot_get_a_session_is_recorded_and_waits_a_day(
-    ah: FakeAH, owner: Owner
-) -> None:
+async def test_a_slice_that_cannot_get_a_session_is_recorded_and_waits_a_day(ah: FakeAH, owner: Owner) -> None:
     ah.anonymous_status = 503
     settings = get_settings().model_copy(update={"sync_hour": 6})
     noon = datetime(2026, 11, 22, 12, tzinfo=catalogue.AMSTERDAM)
@@ -959,10 +905,7 @@ async def test_daily_slice_runs_once_a_day_after_the_sync_hour(
     noon = datetime(2026, 11, 22, 12, tzinfo=catalogue.AMSTERDAM)
 
     assert await run_daily_slice(settings, morning) is None
-    assert (
-        await run_daily_slice(settings.model_copy(update={"catalogue_enabled": False}), noon)
-        is None
-    )
+    assert await run_daily_slice(settings.model_copy(update={"catalogue_enabled": False}), noon) is None
     assert await run_daily_slice(settings, noon) == SliceResult(requests=1)
     assert calls == [noon]
 
@@ -1019,9 +962,7 @@ def test_cli_runs_a_slice(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Captur
     assert "requests: 3" in capsys.readouterr().out
 
 
-def test_cli_reports_a_stopped_slice(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
-) -> None:
+def test_cli_reports_a_stopped_slice(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
     async def fake_run(settings: Settings, **kwargs: Any) -> SliceResult:
         return SliceResult(requests=1, error="AH request failed")
 

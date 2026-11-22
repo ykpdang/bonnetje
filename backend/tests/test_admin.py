@@ -38,9 +38,7 @@ async def logged_in(
     name = unique("admin" if admin else "user")
     user = await make_local_user(name, PASSWORD, admin=admin, email=f"{name}@example.com")
     client = await make_client()
-    response = await client.post(
-        "/auth/local/login", json={"identifier": name, "password": PASSWORD}
-    )
+    response = await client.post("/auth/local/login", json={"identifier": name, "password": PASSWORD})
     assert response.status_code == 200
     return client, user, name
 
@@ -115,15 +113,13 @@ async def test_list_users_shows_metadata_only(
     _, user, name = await logged_in(make_client, make_local_user, admin=False)
     await owner_fetch(
         owner_url,
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, 'r', now(), $2)",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, 'r', now(), $2)",
         user,
         SECRET_TOTAL,
     )
     await owner_fetch(
         owner_url,
-        "insert into sync_job (user_id, state, error, finished_at)"
-        " values ($1, 'failed', 'AH said no', now())",
+        "insert into sync_job (user_id, state, error, finished_at) values ($1, 'failed', 'AH said no', now())",
         user,
     )
     response = await admin.get("/api/admin/users")
@@ -153,8 +149,7 @@ async def test_admin_cannot_read_receipts_through_the_api(
     _, user, _ = await logged_in(make_client, make_local_user, admin=False)
     await owner_fetch(
         owner_url,
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, 'secret', now(), 777)",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, 'secret', now(), 777)",
         user,
     )
     days = {"from": "2000-01-01", "to": "2100-01-01"}
@@ -231,20 +226,14 @@ async def test_admin_cannot_change_or_delete_self(admin: httpx.AsyncClient) -> N
     patch = await admin.patch(f"/api/admin/users/{me['id']}", json={"disabled": True})
     assert patch.status_code == 409
     assert patch.json()["detail"] == "cannot_change_self"
-    delete = await admin.delete(
-        f"/api/admin/users/{me['id']}", params={"confirm": me["display_name"]}
-    )
+    delete = await admin.delete(f"/api/admin/users/{me['id']}", params={"confirm": me["display_name"]})
     assert delete.status_code == 409
 
 
 async def test_unknown_user_is_404(admin: httpx.AsyncClient) -> None:
-    assert (
-        await admin.patch(f"/api/admin/users/{NOBODY}", json={"disabled": True})
-    ).status_code == 404
+    assert (await admin.patch(f"/api/admin/users/{NOBODY}", json={"disabled": True})).status_code == 404
     assert (await admin.post(f"/api/admin/users/{NOBODY}/password-reset")).status_code == 404
-    assert (
-        await admin.delete(f"/api/admin/users/{NOBODY}", params={"confirm": "x"})
-    ).status_code == 404
+    assert (await admin.delete(f"/api/admin/users/{NOBODY}", params={"confirm": "x"})).status_code == 404
 
 
 async def test_delete_needs_confirmation(
@@ -256,8 +245,7 @@ async def test_delete_needs_confirmation(
     client, user, name = await logged_in(make_client, make_local_user, admin=False)
     await owner_fetch(
         owner_url,
-        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents)"
-        " values ($1, 'r', now(), 1)",
+        "insert into receipt (user_id, ah_receipt_id, purchased_at, total_cents) values ($1, 'r', now(), 1)",
         user,
     )
     wrong = await admin.delete(f"/api/admin/users/{user}", params={"confirm": "someone else"})
@@ -292,9 +280,7 @@ async def test_registration_setting(admin: httpx.AsyncClient, make_client: Clien
         assert opened.json() == {"registration_open": True}
         guest = await make_client()
         assert (await guest.get("/auth/config")).json()["registration_open"] is True
-        registered = await guest.post(
-            "/auth/register", json={"username": unique("open"), "password": PASSWORD}
-        )
+        registered = await guest.post("/auth/register", json={"username": unique("open"), "password": PASSWORD})
         assert registered.status_code == 201
     finally:
         closed = await admin.patch("/api/admin/settings", json={"registration_open": False})
@@ -307,8 +293,7 @@ async def test_health(admin: httpx.AsyncClient, make_user: Any, owner_url: str) 
     for error in ("first error", "latest error"):
         await owner_fetch(
             owner_url,
-            "insert into ah_unparsed (user_id, kind, ah_id, ah_format, error)"
-            " values ($1, 'receipt', 'x', $2, $3)",
+            "insert into ah_unparsed (user_id, kind, ah_id, ah_format, error) values ($1, 'receipt', 'x', $2, $3)",
             user,
             fmt,
             error,
@@ -322,8 +307,7 @@ async def test_health(admin: httpx.AsyncClient, make_user: Any, owner_url: str) 
     )
     await owner_fetch(
         owner_url,
-        "insert into sync_job (user_id, state, error, finished_at)"
-        " values ($1, 'failed', 'token expired', now())",
+        "insert into sync_job (user_id, state, error, finished_at) values ($1, 'failed', 'token expired', now())",
         user,
     )
     response = await admin.get("/api/admin/health")
@@ -370,9 +354,7 @@ async def test_link_oidc_account(
             json={"oidc_user_id": str(other), "confirm_username": username, "confirm_email": typed},
         )
 
-    missing = await admin.post(
-        f"/api/admin/users/{local}/link-oidc", json={"oidc_user_id": str(oidc)}
-    )
+    missing = await admin.post(f"/api/admin/users/{local}/link-oidc", json={"oidc_user_id": str(oidc)})
     assert missing.status_code == 422
     for response, code in (
         (await link(local, stranger, typed="other@example.com"), "email_mismatch"),

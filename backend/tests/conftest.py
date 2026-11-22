@@ -71,9 +71,7 @@ def alembic_config(owner_dsn: str) -> Config:
     """Return an Alembic config that migrates the database of a plain postgresql:// DSN."""
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND_DIR / "migrations"))
-    cfg.set_main_option(
-        "sqlalchemy.url", owner_dsn.replace("postgresql://", "postgresql+asyncpg://")
-    )
+    cfg.set_main_option("sqlalchemy.url", owner_dsn.replace("postgresql://", "postgresql+asyncpg://"))
     return cfg
 
 
@@ -149,9 +147,7 @@ async def app_db(app_url: str, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator
 
 
 @pytest.fixture
-async def make_api_client(
-    app_db: None, monkeypatch: pytest.MonkeyPatch
-) -> AsyncIterator[ClientFactory]:
+async def make_api_client(app_db: None, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[ClientFactory]:
     """Return a coroutine function that makes a client logged in as a new dev-mode user.
 
     Each client talks to one app in dev mode and sends the CSRF header.
@@ -307,9 +303,7 @@ async def empty_db(
     server = pg.get_connection_url()
     name = f"empty_{secrets.token_hex(4)}"
     await _admin_execute(server, f"create database {name} template {template_db}")
-    monkeypatch.setenv(
-        "BONNETJE_DATABASE_URL", make_url(app_url).set(database=name).render_as_string(False)
-    )
+    monkeypatch.setenv("BONNETJE_DATABASE_URL", make_url(app_url).set(database=name).render_as_string(False))
     get_settings.cache_clear()
     _sessionmaker.cache_clear()
     yield make_url(server).set(database=name).render_as_string(hide_password=False)

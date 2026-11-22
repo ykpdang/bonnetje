@@ -197,11 +197,7 @@ def _weight(line: Line, warn: _Warnings, where: str) -> tuple[float | None, str 
     value = line.weight
     if value is None:
         return None, None
-    if (
-        isinstance(value, dict)
-        and _is_number(value.get("amount"))
-        and isinstance(value.get("unit"), str | None)
-    ):
+    if isinstance(value, dict) and _is_number(value.get("amount")) and isinstance(value.get("unit"), str | None):
         return float(value["amount"]), value.get("unit")
     warn.unusable("weight", where)
     return None, None
@@ -305,11 +301,7 @@ def _promotions(detail: Detail, warn: _Warnings) -> list[ParsedPromotion]:
     promotions: list[ParsedPromotion] = []
     for item in items:
         quantity = item.get("quantity")
-        if (
-            not isinstance(item.get("name"), str)
-            or not isinstance(quantity, int)
-            or isinstance(quantity, bool)
-        ):
+        if not isinstance(item.get("name"), str) or not isinstance(quantity, int) or isinstance(quantity, bool):
             warn.unusable("promotions")
             return []
         promotions.append(ParsedPromotion(name=item["name"], quantity=quantity))
@@ -413,10 +405,7 @@ def parse(list_item: dict[str, Any], detail: dict[str, Any]) -> tuple[ParsedRece
     if "discounts" not in receipt.model_fields_set:
         warn.missing("discounts")
     lines = [_line(number, line, warn) for number, line in enumerate(receipt.products, start=1)]
-    discounts = [
-        _discount(number, discount, warn)
-        for number, discount in enumerate(receipt.discounts, start=1)
-    ]
+    discounts = [_discount(number, discount, warn) for number, discount in enumerate(receipt.discounts, start=1)]
     purchased_at: datetime = item.dateTime
     return (
         ParsedReceipt(

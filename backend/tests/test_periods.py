@@ -15,15 +15,9 @@ def test_week_start_of_monday_and_sunday() -> None:
 
 
 def test_period_for_month_and_year() -> None:
-    assert period_for("month", date(2028, 2, 10)) == Period(
-        "month", date(2028, 2, 1), date(2028, 2, 29)
-    )
-    assert period_for("month", date(2026, 12, 31)) == Period(
-        "month", date(2026, 12, 1), date(2026, 12, 31)
-    )
-    assert period_for("year", date(2026, 6, 1)) == Period(
-        "year", date(2026, 1, 1), date(2026, 12, 31)
-    )
+    assert period_for("month", date(2028, 2, 10)) == Period("month", date(2028, 2, 1), date(2028, 2, 29))
+    assert period_for("month", date(2026, 12, 31)) == Period("month", date(2026, 12, 1), date(2026, 12, 31))
+    assert period_for("year", date(2026, 6, 1)) == Period("year", date(2026, 1, 1), date(2026, 12, 31))
 
 
 def test_previous_periods_newest_first() -> None:

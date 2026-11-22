@@ -74,9 +74,7 @@ def _row(line: schemas.Line, members: dict[UUID, str] | None) -> list[str]:
     ]
 
 
-def lines_to_csv(
-    lines: list[schemas.Line], members: dict[UUID, str] | None, *, header: bool = True
-) -> str:
+def lines_to_csv(lines: list[schemas.Line], members: dict[UUID, str] | None, *, header: bool = True) -> str:
     """Write receipt lines as CSV text.
 
     :param lines: The lines, in the order to write them.

@@ -76,12 +76,8 @@ async def test_bad_layouts_are_refused(api_client: httpx.AsyncClient, body: dict
     assert (await api_client.get("/api/overview-layout")).json() is None
 
 
-async def test_saving_needs_the_csrf_header(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
-    response = await api_client.put(
-        "/api/overview-layout", json=LAYOUT, headers={"X-Requested-With": ""}
-    )
+async def test_saving_needs_the_csrf_header(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
+    response = await api_client.put("/api/overview-layout", json=LAYOUT, headers={"X-Requested-With": ""})
     assert response.status_code == 403
     me = await _user_id(api_client)
     assert await owner.fetchval("select count(*) from overview_layout where user_id = $1", me) == 0

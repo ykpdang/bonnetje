@@ -31,9 +31,7 @@ async def _create(client: httpx.AsyncClient, name: str = "Thuis") -> str:
     return response.json()["id"]
 
 
-async def _join(
-    owner_client: httpx.AsyncClient, household_id: str, joiner: httpx.AsyncClient
-) -> None:
+async def _join(owner_client: httpx.AsyncClient, household_id: str, joiner: httpx.AsyncClient) -> None:
     invite = await owner_client.post(f"/api/households/{household_id}/invites")
     token = invite.json()["url"].rsplit("/", 1)[1]
     response = await joiner.post(f"/api/invites/{token}/accept", json=CONFIRM)
@@ -90,9 +88,7 @@ async def test_invite_and_accept(
     token = url.rsplit("/", 1)[1]
     expires = datetime.fromisoformat(invite.json()["expires_at"])
     assert timedelta(days=6, hours=23) < expires - datetime.now(UTC) <= timedelta(days=7)
-    stored = await owner.fetchval(
-        "select token_hash from household_invite where household_id = $1", UUID(household_id)
-    )
+    stored = await owner.fetchval("select token_hash from household_invite where household_id = $1", UUID(household_id))
     assert stored == hashlib.sha256(token.encode()).hexdigest()
     assert token not in stored
 
@@ -110,9 +106,7 @@ async def test_invite_and_accept(
     assert me["households"] == [{"id": household_id, "name": "Thuis", "role": "member"}]
 
 
-async def test_invite_single_use(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_invite_single_use(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     first = await make_api_client("Bea")
     second = await make_api_client("Cas")
     household_id = await _create(api_client)
@@ -132,8 +126,7 @@ async def test_unknown_and_expired_invites_are_invalid(
     household_id = await _create(api_client)
     invite = await api_client.post(f"/api/households/{household_id}/invites")
     await owner.execute(
-        "update household_invite set expires_at = now() - interval '1 minute'"
-        " where household_id = $1",
+        "update household_invite set expires_at = now() - interval '1 minute' where household_id = $1",
         UUID(household_id),
     )
     token = invite.json()["url"].rsplit("/", 1)[1]
@@ -175,15 +168,11 @@ async def test_preview_of_unknown_used_and_expired_invites(
     assert response.json()["detail"] == "invite_invalid"
     assert "Thuis" not in response.text
     expired = await _invite_token(api_client, household_id)
-    await owner.execute(
-        "update household_invite set expires_at = now() - interval '1 minute' where used_at is null"
-    )
+    await owner.execute("update household_invite set expires_at = now() - interval '1 minute' where used_at is null")
     assert (await other.get(f"/api/invites/{expired}")).status_code == 410
 
 
-async def test_preview_is_counted_per_address(
-    api_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_preview_is_counted_per_address(api_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
     counted: list[str] = []
 
     async def count(key: str) -> None:
@@ -208,9 +197,7 @@ async def test_accept_needs_confirmation(
     assert (await other.get(f"/api/invites/{token}")).status_code == 200
 
 
-async def test_member_cannot_invite(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_member_cannot_invite(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     other = await make_api_client("Bea")
     household_id = await _create(api_client)
     await _join(api_client, household_id, other)
@@ -219,9 +206,7 @@ async def test_member_cannot_invite(
     assert response.json()["detail"] == "not_owner"
 
 
-async def test_member_cannot_rename_or_delete(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_member_cannot_rename_or_delete(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     other = await make_api_client("Bea")
     household_id = await _create(api_client)
     await _join(api_client, household_id, other)
@@ -248,22 +233,14 @@ async def test_owner_renames_and_deletes(
     assert (await api_client.get(f"/api/households/{household_id}")).status_code == 404
     assert (await other.get("/api/me")).json()["households"] == []
     assert (
-        await owner.fetchval(
-            "select count(*) from household_member where household_id = $1", UUID(household_id)
-        )
-        == 0
+        await owner.fetchval("select count(*) from household_member where household_id = $1", UUID(household_id)) == 0
     )
     assert (
-        await owner.fetchval(
-            "select count(*) from household_invite where household_id = $1", UUID(household_id)
-        )
-        == 0
+        await owner.fetchval("select count(*) from household_invite where household_id = $1", UUID(household_id)) == 0
     )
 
 
-async def test_non_member_gets_404(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_non_member_gets_404(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     stranger = await make_api_client("Eve")
     household_id = await _create(api_client)
     user_id = await _user_id(api_client)
@@ -309,9 +286,7 @@ async def test_last_owner_cannot_leave_with_other_members(
     assert response.json()["detail"] == "last_owner"
 
 
-async def test_owner_removes_member(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_owner_removes_member(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     other = await make_api_client("Bea")
     household_id = await _create(api_client)
     await _join(api_client, household_id, other)
@@ -323,9 +298,7 @@ async def test_owner_removes_member(
     assert again.status_code == 404
 
 
-async def test_member_cannot_remove_others(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_member_cannot_remove_others(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     other = await make_api_client("Bea")
     household_id = await _create(api_client)
     await _join(api_client, household_id, other)
@@ -335,9 +308,7 @@ async def test_member_cannot_remove_others(
     assert response.json()["detail"] == "not_owner"
 
 
-async def test_promote_then_owner_can_leave(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_promote_then_owner_can_leave(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     other = await make_api_client("Bea")
     household_id = await _create(api_client)
     await _join(api_client, household_id, other)
@@ -358,9 +329,7 @@ async def test_promote_then_owner_can_leave(
 async def test_demoting_last_owner_conflicts(api_client: httpx.AsyncClient) -> None:
     household_id = await _create(api_client)
     user_id = await _user_id(api_client)
-    response = await api_client.patch(
-        f"/api/households/{household_id}/members/{user_id}", json={"role": "member"}
-    )
+    response = await api_client.patch(f"/api/households/{household_id}/members/{user_id}", json={"role": "member"})
     assert response.status_code == 409
     assert response.json()["detail"] == "last_owner"
 
@@ -381,9 +350,7 @@ async def test_household_scope_combines_lines(
     assert len(mine.json()) == 1
 
 
-async def test_user_in_two_households(
-    api_client: httpx.AsyncClient, make_api_client: ClientFactory
-) -> None:
+async def test_user_in_two_households(api_client: httpx.AsyncClient, make_api_client: ClientFactory) -> None:
     bea = await make_api_client("Bea")
     cas = await make_api_client("Cas")
     first = await _create(api_client, "Eerste")

@@ -113,9 +113,7 @@ LocalSettings = Annotated[Settings, Depends(_local_settings)]
 
 
 async def _log_in(request: Request, response: Response, settings: Settings, user_id: UUID) -> None:
-    token = await start_session(
-        user_id, request.cookies.get(SESSION_COOKIE), session_days=settings.session_days
-    )
+    token = await start_session(user_id, request.cookies.get(SESSION_COOKIE), session_days=settings.session_days)
     set_session_cookie(response, settings, token)
 
 
@@ -166,9 +164,7 @@ async def local_login(
     wait = await throttle.reserve(key)
     if wait:
         raise too_many_attempts(wait, "Too many failed logins. Try again later.")
-    matches, stale = await verify_password_async(
-        row.password_hash if row else DUMMY_HASH, body.password
-    )
+    matches, stale = await verify_password_async(row.password_hash if row else DUMMY_HASH, body.password)
     if row is None or not matches:
         raise _invalid_credentials()
     if stale:
@@ -263,9 +259,7 @@ async def register(
     invite = hash_token(body.invite) if body.invite else None
     async with system_session() as session:
         if invite is not None:
-            kind = await session.scalar(
-                text("select kind from bonnetje_check_token(:hash)"), {"hash": invite}
-            )
+            kind = await session.scalar(text("select kind from bonnetje_check_token(:hash)"), {"hash": invite})
             if kind != "invite":
                 raise _token_invalid()
         elif not await session.scalar(text("select registration_open from instance_setting")):
@@ -306,9 +300,7 @@ async def register(
 
 
 @router.post("/token/check")
-async def check_token(
-    body: schemas.TokenCheck, request: Request, settings: LocalSettings
-) -> schemas.TokenInfo:
+async def check_token(body: schemas.TokenCheck, request: Request, settings: LocalSettings) -> schemas.TokenInfo:
     """Tell whether an invite or password link still works, before its form is filled in.
 
     :param body: The token from the link.

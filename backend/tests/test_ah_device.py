@@ -26,9 +26,7 @@ GRAPHQL_URL = "https://api.ah.nl/graphql"
 TOKEN_URL = "https://api.ah.nl/mobile-auth/v1/auth/token"
 REFRESH_URL = "https://api.ah.nl/mobile-auth/v1/auth/token/refresh"
 TOKENS = {"access_token": "a", "refresh_token": "r", "expires_in": 600}
-IOS_AGENT = re.compile(
-    r"^Appie/(\S+) \((iPhone\d+,\d+); iPhone; CPU OS (\d+)_(\d+) like Mac OS X\)$"
-)
+IOS_AGENT = re.compile(r"^Appie/(\S+) \((iPhone\d+,\d+); iPhone; CPU OS (\d+)_(\d+) like Mac OS X\)$")
 ANDROID_AGENT = re.compile(r"^Appie/(\S+) \(Android (\d+)-API(\d+); Android; (.+)\)$")
 
 
@@ -75,12 +73,8 @@ def test_android_api_levels_follow_the_android_version() -> None:
     assert ANDROID_API_LEVELS["16"] == 36
 
 
-@pytest.mark.parametrize(
-    ("platform", "devices"), [("ios", IOS_DEVICES), ("android", ANDROID_DEVICES)]
-)
-def test_pick_only_returns_listed_pairs_of_the_platform(
-    platform: str, devices: dict[str, tuple[str, ...]]
-) -> None:
+@pytest.mark.parametrize(("platform", "devices"), [("ios", IOS_DEVICES), ("android", ANDROID_DEVICES)])
+def test_pick_only_returns_listed_pairs_of_the_platform(platform: str, devices: dict[str, tuple[str, ...]]) -> None:
     rng = random.Random(1)
     picked = {pick_device_profile(to_platform(platform), rng) for _ in range(300)}
     assert all(profile.platform == platform for profile in picked)
@@ -159,9 +153,7 @@ async def test_client_without_a_device_keeps_one_listed_iphone() -> None:
         (DeviceProfile("Google Pixel 8", "16", "android"), "appie-android"),
     ],
 )
-async def test_exchange_and_refresh_send_the_platforms_client_id(
-    device: DeviceProfile, client_id: str
-) -> None:
+async def test_exchange_and_refresh_send_the_platforms_client_id(device: DeviceProfile, client_id: str) -> None:
     with respx.mock:
         exchange = respx.post(TOKEN_URL).respond(200, json=TOKENS)
         refresh = respx.post(REFRESH_URL).respond(200, json=TOKENS)

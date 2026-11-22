@@ -90,9 +90,7 @@ async def _products(owner: asyncpg.Connection) -> tuple[list[int], int]:
     return regular, rare
 
 
-async def _seed(
-    owner: asyncpg.Connection, user_id: UUID, regular: list[int], rare: int, *, extra: bool
-) -> int | None:
+async def _seed(owner: asyncpg.Connection, user_id: UUID, regular: list[int], rare: int, *, extra: bool) -> int | None:
     """Store a year and more of monthly receipts and, when asked, a big receipt today.
 
     Last month's prices are higher, so the median price of recent months moves when the big
@@ -161,9 +159,7 @@ def _statistics() -> dict[str, tuple[str, dict[str, Any], Callable[[Any], Any]]]
         "products": (
             "/api/products",
             {},
-            lambda body: [
-                (i["webshop_id"], i["spent_cents"], i["times_bought"]) for i in body["items"]
-            ],
+            lambda body: [(i["webshop_id"], i["spent_cents"], i["times_bought"]) for i in body["items"]],
         ),
         "basket now": ("/api/basket-now", {"period": "month", "date": today}, whole),
     }
@@ -270,8 +266,7 @@ async def test_household_statistics_ignore_a_members_excluded_receipt(
         "insert into household (name, created_by) values ('Thuis', $1) returning id", viewer_id
     )
     await owner.execute(
-        "insert into household_member (household_id, user_id, role)"
-        " values ($1, $2, 'owner'), ($1, $3, 'member')",
+        "insert into household_member (household_id, user_id, role) values ($1, $2, 'owner'), ($1, $3, 'member')",
         household,
         viewer_id,
         partner_id,
@@ -299,9 +294,7 @@ async def test_the_product_pages_list_excluded_purchases_but_total_only_counted_
     webshop_id = await _webshop_id(owner, hq_id)
     await client.patch(f"/api/receipts/{extra}", json={"excluded": True})
 
-    purchases = (await client.get(f"/api/products/{webshop_id}", params={"scope": "me"})).json()[
-        "purchases"
-    ]
+    purchases = (await client.get(f"/api/products/{webshop_id}", params={"scope": "me"})).json()["purchases"]
     assert len(purchases) == REGULAR_MONTHS + 1
     assert [p["receipt_id"] for p in purchases if p["excluded"]] == [extra]
 
@@ -323,12 +316,8 @@ async def test_a_product_bought_only_on_an_excluded_receipt_is_still_listed(
 
     items = (await client.get("/api/products", params={"scope": "me", "q": "Rare"})).json()["items"]
 
-    assert [(i["spent_cents"], i["times_bought"], i["excluded_times"]) for i in items] == [
-        (0, 0, 1)
-    ]
-    detail = (
-        await client.get(f"/api/products/{await _webshop_id(owner, rare)}", params={"scope": "me"})
-    ).json()
+    assert [(i["spent_cents"], i["times_bought"], i["excluded_times"]) for i in items] == [(0, 0, 1)]
+    detail = (await client.get(f"/api/products/{await _webshop_id(owner, rare)}", params={"scope": "me"})).json()
     assert [(p["receipt_id"], p["excluded"]) for p in detail["purchases"]] == [(party, True)]
 
 

@@ -59,8 +59,7 @@ async def _receipt(
         )
     for kind, name, amount in discounts:
         await owner.execute(
-            "insert into receipt_discount (receipt_id, user_id, type, name, amount_cents)"
-            " values ($1, $2, $3, $4, $5)",
+            "insert into receipt_discount (receipt_id, user_id, type, name, amount_cents) values ($1, $2, $3, $4, $5)",
             receipt_id,
             user_id,
             kind,
@@ -116,12 +115,8 @@ async def test_savings_split_by_kind_with_counts_top_products_and_last_year(
         [("BONUS", "HAK", -30)],
     )
     # A year earlier, and just outside the period.
-    await _receipt(
-        owner, user, _on(date(2025, 10, 3)), [(kip, "KIP", 500, "B")], [("BONUS", "X", -70)]
-    )
-    await _receipt(
-        owner, user, _on(date(2026, 11, 1)), [(kip, "KIP", 500, "B")], [("BONUS", "X", -999)]
-    )
+    await _receipt(owner, user, _on(date(2025, 10, 3)), [(kip, "KIP", 500, "B")], [("BONUS", "X", -70)])
+    await _receipt(owner, user, _on(date(2026, 11, 1)), [(kip, "KIP", 500, "B")], [("BONUS", "X", -999)])
 
     body = await _get(api_client, "/api/savings", **OCTOBER)
 
@@ -141,9 +136,7 @@ async def test_savings_split_by_kind_with_counts_top_products_and_last_year(
     ]
     assert body["saved_cents"] == 475
     assert body["spent_cents"] == 1000 - 445 + 300 - 30
-    assert [
-        (p["webshop_id"], p["title"], p["saved_cents"], p["times"]) for p in body["products"]
-    ] == [
+    assert [(p["webshop_id"], p["title"], p["saved_cents"], p["times"]) for p in body["products"]] == [
         (melk, "AH Halfvolle melk", 180, 2),
         (None, "KAAS", 40, 1),
     ]
@@ -161,9 +154,7 @@ async def test_savings_of_an_empty_period_are_zero(api_client: httpx.AsyncClient
     assert all(kind["saved_cents"] == 0 and kind["count"] == 0 for kind in body["kinds"])
 
 
-async def test_savings_keep_to_the_scope(
-    make_api_client: ClientFactory, owner: asyncpg.Connection
-) -> None:
+async def test_savings_keep_to_the_scope(make_api_client: ClientFactory, owner: asyncpg.Connection) -> None:
     alice_client = await make_api_client("Alice")
     bob_client = await make_api_client("Bob")
     carol_client = await make_api_client("Carol")
@@ -181,9 +172,7 @@ async def test_savings_keep_to_the_scope(
     assert _kinds(shared)["bonus_box"] == (20, 1)
     assert shared["saved_cents"] == 120
 
-    outsider = await carol_client.get(
-        "/api/savings", params={"scope": f"household:{household}", **OCTOBER}
-    )
+    outsider = await carol_client.get("/api/savings", params={"scope": f"household:{household}", **OCTOBER})
     assert outsider.status_code == 404
     assert (await _get(carol_client, "/api/savings", **OCTOBER))["saved_cents"] == 7
 
@@ -244,9 +233,7 @@ async def _staple(
     return webshop_id
 
 
-async def _own_offer(
-    owner: asyncpg.Connection, user: UUID, webshop_id: int, days_ago: float, offer: str
-) -> None:
+async def _own_offer(owner: asyncpg.Connection, user: UUID, webshop_id: int, days_ago: float, offer: str) -> None:
     await owner.execute(
         "insert into personal_price (user_id, webshop_id, observed_at, now_cents, offer, raw)"
         " values ($1, $2, $3, 180, $4::jsonb, '{}'::jsonb)",
@@ -257,15 +244,11 @@ async def _own_offer(
     )
 
 
-async def test_offers_on_staples_seen_this_week(
-    api_client: httpx.AsyncClient, owner: asyncpg.Connection
-) -> None:
+async def test_offers_on_staples_seen_this_week(api_client: httpx.AsyncClient, owner: asyncpg.Connection) -> None:
     user = await _user_id(api_client)
     leaf = await _leaf(owner)
     melk = await _staple(owner, user, leaf, "Melk", offer=_offer("NATIONAL", "25% korting"))
-    await _staple(
-        owner, user, leaf, "Niet regelmatig", days=(30, 5), offer=_offer("NATIONAL", "1+1")
-    )
+    await _staple(owner, user, leaf, "Niet regelmatig", days=(30, 5), offer=_offer("NATIONAL", "1+1"))
     await _staple(
         owner,
         user,
@@ -274,9 +257,7 @@ async def test_offers_on_staples_seen_this_week(
         offer=_offer("NATIONAL", "2e halve prijs"),
         fetched_days_ago=8,
     )
-    await _staple(
-        owner, user, leaf, "Alleen online", offer=_offer("AHONLINE", "35% volume voordeel")
-    )
+    await _staple(owner, user, leaf, "Alleen online", offer=_offer("AHONLINE", "35% volume voordeel"))
     await _staple(owner, user, leaf, "Geen aanbod")
     bio = await _staple(owner, user, leaf, "Bio yoghurt")
     await _own_offer(

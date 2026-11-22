@@ -57,9 +57,7 @@ async def test_a_target_with_several_urls_is_not_sent(
     caplog.set_level("WARNING", logger="bonnetje.notify")
     sent: list[object] = []
     monkeypatch.setattr(apprise.Apprise, "notify", lambda *_, **__: sent.append(1) or True)
-    assert not await sender.send(
-        "ntfy://topic xml://10.0.0.5/x", "title", "body", allow_private=True
-    )
+    assert not await sender.send("ntfy://topic xml://10.0.0.5/x", "title", "body", allow_private=True)
     assert sent == []
     assert "one_url_per_target" in caplog.text
 

@@ -95,9 +95,7 @@ async def _call(session: AsyncSession, sql: str, params: dict[str, Any]) -> Any:
 
 
 def _user(row: Any) -> schemas.AdminUser:
-    methods: list[Any] = [
-        method for method, on in (("local", row.has_password), ("oidc", row.has_oidc)) if on
-    ]
+    methods: list[Any] = [method for method, on in (("local", row.has_password), ("oidc", row.has_oidc)) if on]
     return schemas.AdminUser(
         id=row.id,
         name=row.name,
@@ -118,9 +116,7 @@ def _user(row: Any) -> schemas.AdminUser:
 
 
 async def _one_user(session: AsyncSession, user_id: UUID) -> schemas.AdminUser:
-    row = (
-        await _call(session, "select * from bonnetje_admin_users() where id = :id", {"id": user_id})
-    ).first()
+    row = (await _call(session, "select * from bonnetje_admin_users() where id = :id", {"id": user_id})).first()
     if row is None:
         raise ApiError(*ERRORS["user_not_found"])
     return _user(row)
@@ -148,9 +144,7 @@ async def _new_link(
         {"kind": kind, "user": user_id, "hash": hash_token(token), "expires": expires_at},
     )
     page = "register" if kind == "invite" else "reset-password"
-    return schemas.Link(
-        url=f"{settings.public_url.rstrip('/')}/{page}/{token}", expires_at=expires_at
-    )
+    return schemas.Link(url=f"{settings.public_url.rstrip('/')}/{page}/{token}", expires_at=expires_at)
 
 
 @router.get("/users")
@@ -164,9 +158,7 @@ async def list_users(session: Db) -> list[schemas.AdminUser]:
 
 
 @router.post("/users", status_code=201)
-async def create_user(
-    body: schemas.AdminUserCreate, request: Request, session: Db
-) -> schemas.AdminUserCreated:
+async def create_user(body: schemas.AdminUserCreate, request: Request, session: Db) -> schemas.AdminUserCreated:
     """Create a local account without a password, and a link for its owner to set one.
 
     An email entered here counts as verified.
@@ -198,9 +190,7 @@ async def create_user(
 
 
 @router.patch("/users/{user_id}")
-async def update_user(
-    user_id: UUID, body: schemas.AdminUserUpdate, session: Db
-) -> schemas.AdminUser:
+async def update_user(user_id: UUID, body: schemas.AdminUserUpdate, session: Db) -> schemas.AdminUser:
     """Disable or enable a user, or make them an admin or not. Disabling ends their sessions.
 
     Disabling a user, or taking away their admin rights, also deletes the unused invite and
@@ -222,9 +212,7 @@ async def update_user(
 
 
 @router.delete("/users/{user_id}", status_code=204)
-async def delete_user(
-    user_id: UUID, confirm: Annotated[str, Query(max_length=300)], session: Db
-) -> Response:
+async def delete_user(user_id: UUID, confirm: Annotated[str, Query(max_length=300)], session: Db) -> Response:
     """Delete a user and everything they own: receipts, AH link, groups, budgets, sessions.
 
     Households they were in keep their other members; one left without members is deleted.
@@ -320,18 +308,14 @@ async def get_settings(session: Db) -> schemas.InstanceSettings:
 
 
 @router.patch("/settings")
-async def update_settings(
-    body: schemas.InstanceSettingsUpdate, session: Db
-) -> schemas.InstanceSettings:
+async def update_settings(body: schemas.InstanceSettingsUpdate, session: Db) -> schemas.InstanceSettings:
     """Open or close registration without an invite.
 
     :param body: The new settings.
     :param session: The admin's session.
     :return: The settings.
     """
-    await _call(
-        session, "select bonnetje_admin_set_registration(:open)", {"open": body.registration_open}
-    )
+    await _call(session, "select bonnetje_admin_set_registration(:open)", {"open": body.registration_open})
     return await _settings_view(session)
 
 
@@ -395,18 +379,10 @@ async def update_app_settings(
         raise ApiError(409, "setting_locked", f"Set by the environment variable {names}")
     if body.auth_local is False:
         if not base.oidc_enabled:
-            raise ApiError(
-                409, "local_needs_oidc", "Local accounts can only be turned off when OIDC is set up"
-            )
-        row = (
-            await _call(
-                session, "select has_oidc from bonnetje_admin_users() where id = :id", {"id": user}
-            )
-        ).first()
+            raise ApiError(409, "local_needs_oidc", "Local accounts can only be turned off when OIDC is set up")
+        row = (await _call(session, "select has_oidc from bonnetje_admin_users() where id = :id", {"id": user})).first()
         if row is None or not row.has_oidc:
-            raise ApiError(
-                409, "admin_needs_oidc", "Log in through OIDC with your own account to do this"
-            )
+            raise ApiError(409, "admin_needs_oidc", "Log in through OIDC with your own account to do this")
     saved = await read_saved(session)
     for name in sent:
         if (value := getattr(body, name)) is None:
@@ -415,9 +391,7 @@ async def update_app_settings(
             saved[name] = value
     await _call(
         session,
-        "select bonnetje_admin_set_app_settings("
-        + ", ".join(f":{name}" for name in EDITABLE)
-        + ")",
+        "select bonnetje_admin_set_app_settings(" + ", ".join(f":{name}" for name in EDITABLE) + ")",
         {name: saved.get(name) for name in EDITABLE},
     )
     request.app.state.saved_settings.forget()
@@ -434,9 +408,7 @@ async def health(session: Db) -> schemas.AdminHealth:
     """
     formats = await _call(session, "select * from bonnetje_admin_format_health()", {})
     sync = (await _call(session, "select * from bonnetje_admin_sync_health()", {})).one()
-    errors = await _call(
-        session, "select * from bonnetje_admin_sync_errors(:rows)", {"rows": SYNC_ERROR_ROWS}
-    )
+    errors = await _call(session, "select * from bonnetje_admin_sync_errors(:rows)", {"rows": SYNC_ERROR_ROWS})
     return schemas.AdminHealth(
         formats=[
             schemas.FormatHealth(
@@ -454,8 +426,6 @@ async def health(session: Db) -> schemas.AdminHealth:
             queued=sync.queued,
             running=sync.running,
             failed_last_week=sync.failed_last_week,
-            recent_errors=[
-                schemas.SyncError(user_id=row.user_id, at=row.at, error=row.error) for row in errors
-            ],
+            recent_errors=[schemas.SyncError(user_id=row.user_id, at=row.at, error=row.error) for row in errors],
         ),
     )

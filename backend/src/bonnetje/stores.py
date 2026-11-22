@@ -17,9 +17,7 @@ from bonnetje.config import Settings
 from bonnetje.db.models import AhStore, StoreAssortment, UserStore
 
 
-async def viewer_store(
-    session: AsyncSession, user_id: UUID, settings: Settings | None = None
-) -> AhStore | None:
+async def viewer_store(session: AsyncSession, user_id: UUID, settings: Settings | None = None) -> AhStore | None:
     """Load the store a user chose.
 
     :param session: A session for the user; user_store has row-level security.
@@ -32,9 +30,7 @@ async def viewer_store(
         return None
     return (
         await session.scalars(
-            select(AhStore)
-            .join(UserStore, UserStore.store_id == AhStore.id)
-            .where(UserStore.user_id == user_id)
+            select(AhStore).join(UserStore, UserStore.store_id == AhStore.id).where(UserStore.user_id == user_id)
         )
     ).one_or_none()
 

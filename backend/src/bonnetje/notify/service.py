@@ -126,9 +126,7 @@ async def ensure_setting(session: AsyncSession, user_id: UUID) -> NotificationSe
     :param user_id: The user.
     :return: The settings row.
     """
-    await session.execute(
-        insert(NotificationSetting).values(user_id=user_id).on_conflict_do_nothing()
-    )
+    await session.execute(insert(NotificationSetting).values(user_id=user_id).on_conflict_do_nothing())
     setting = await session.get(NotificationSetting, user_id, populate_existing=True)
     assert setting is not None
     return setting
@@ -164,9 +162,7 @@ class Notifier:
 
     async def _run_pass(self, now: datetime) -> None:
         async with system_session() as session:
-            user_ids = list(
-                (await session.execute(text("select bonnetje_notification_user_ids()"))).scalars()
-            )
+            user_ids = list((await session.execute(text("select bonnetje_notification_user_ids()"))).scalars())
         for user_id in user_ids:
             try:
                 await self._notify_user(user_id, now.astimezone(AMSTERDAM))
@@ -187,11 +183,7 @@ class Notifier:
 
         if not needs_relink:
             setting.relink_notified_at = None
-        elif (
-            setting.notify_relink
-            and setting.relink_notified_at is None
-            and self._ready(user_id, "relink", now)
-        ):
+        elif setting.notify_relink and setting.relink_notified_at is None and self._ready(user_id, "relink", now):
             pending.append(
                 _Pending(
                     "relink",
@@ -211,17 +203,12 @@ class Notifier:
             and setting.failing_notified_at is None
             and self._ready(user_id, "failing", now)
         ):
-            reason = (
-                f" The last error was: {account.last_sync_error}."
-                if account.last_sync_error
-                else ""
-            )
+            reason = f" The last error was: {account.last_sync_error}." if account.last_sync_error else ""
             pending.append(
                 _Pending(
                     "failing",
                     "Bonnetje: syncing keeps failing",
-                    f"Syncing your receipts failed on {FAILING_DAYS} days in a row.{reason}"
-                    f"\n\nOpen Bonnetje: {link}",
+                    f"Syncing your receipts failed on {FAILING_DAYS} days in a row.{reason}\n\nOpen Bonnetje: {link}",
                     {"failing_notified_at": now},
                 )
             )
@@ -232,18 +219,14 @@ class Notifier:
             and summary_due("week", setting.weekly_sent_at, weekly_slot)
             and self._ready(user_id, "weekly", now)
         ):
-            pending += await self._summary(
-                session, user_id, "week", now, "weekly", {"weekly_sent_at": now}
-            )
+            pending += await self._summary(session, user_id, "week", now, "weekly", {"weekly_sent_at": now})
         monthly_slot = last_monthly_slot(now, setting.summary_hour)
         if (
             setting.monthly_enabled
             and summary_due("month", setting.monthly_sent_at, monthly_slot)
             and self._ready(user_id, "monthly", now)
         ):
-            pending += await self._summary(
-                session, user_id, "month", now, "monthly", {"monthly_sent_at": now}
-            )
+            pending += await self._summary(session, user_id, "month", now, "monthly", {"monthly_sent_at": now})
         return pending
 
     async def _summary(
@@ -259,9 +242,7 @@ class Notifier:
         if summary is None:
             # Nothing to report yet; skip this round without sending.
             await session.execute(
-                update(NotificationSetting)
-                .where(NotificationSetting.user_id == user_id)
-                .values(**marks)
+                update(NotificationSetting).where(NotificationSetting.user_id == user_id).values(**marks)
             )
             return []
         return [_Pending(event, summary.title, summary.body, marks)]
@@ -283,9 +264,7 @@ class Notifier:
             setting = await ensure_setting(session, user_id)
             targets = list(
                 await session.scalars(
-                    select(NotificationTarget).order_by(
-                        NotificationTarget.created_at, NotificationTarget.id
-                    )
+                    select(NotificationTarget).order_by(NotificationTarget.created_at, NotificationTarget.id)
                 )
             )
             urls: dict[UUID, str] = {}
@@ -302,11 +281,7 @@ class Notifier:
             if not urls:
                 return
             allow_private = await private_allowed(session, user_id, self.settings)
-            tests = [
-                (t.id, t.test_requested_at)
-                for t in targets
-                if t.test_requested_at is not None and t.id in urls
-            ]
+            tests = [(t.id, t.test_requested_at) for t in targets if t.test_requested_at is not None and t.id in urls]
             pending = await self._due(session, user_id, setting, now)
 
         for target_id, requested_at in tests:
@@ -326,9 +301,7 @@ class Notifier:
                 self._retry_after.pop((user_id, item.event), None)
                 async with user_session(user_id) as session:
                     await session.execute(
-                        update(NotificationSetting)
-                        .where(NotificationSetting.user_id == user_id)
-                        .values(**item.marks)
+                        update(NotificationSetting).where(NotificationSetting.user_id == user_id).values(**item.marks)
                     )
             else:
                 self._retry_after[(user_id, item.event)] = now + RETRY_AFTER

@@ -85,9 +85,7 @@ async def change_password(
     new_hash = await hash_password_async(body.new_password)
     try:
         async with user_session(user_id) as session:
-            await session.execute(
-                text("select bonnetje_change_password(:hash)"), {"hash": new_hash}
-            )
+            await session.execute(text("select bonnetje_change_password(:hash)"), {"hash": new_hash})
     except DBAPIError as exc:
         if raised_code(exc, ["no_password"]):
             raise ApiError(409, "no_password", "This account logs in without a password") from exc

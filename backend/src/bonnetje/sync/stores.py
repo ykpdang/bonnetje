@@ -54,17 +54,9 @@ async def store_client(
     now = now or datetime.now(UTC)
     async with system_session() as session:
         row = await session.get(AhAnonymousSession, True)
-        if (
-            row is not None
-            and row.access_expires_at is not None
-            and row.access_expires_at - now > VALID_MARGIN
-        ):
-            device = DeviceProfile(
-                row.device_model, row.device_os, to_platform(row.platform), row.installation_id
-            )
-            return AHClient(
-                settings, access_token=decrypt(row.access_token_enc), http=http, device=device
-            )
+        if row is not None and row.access_expires_at is not None and row.access_expires_at - now > VALID_MARGIN:
+            device = DeviceProfile(row.device_model, row.device_os, to_platform(row.platform), row.installation_id)
+            return AHClient(settings, access_token=decrypt(row.access_token_enc), http=http, device=device)
     async with named_lock(CRAWL_LOCK, wait_seconds=WAIT_SECONDS):
         client = await anonymous_client(settings, http=http, now=now)
     client.reauthorize = None
@@ -103,9 +95,7 @@ async def save_stores(stores: Iterable[Store], now: datetime) -> None:
         )
 
 
-async def search_stores(
-    settings: Settings, text: str, *, http: httpx.AsyncClient | None = None
-) -> list[Store]:
+async def search_stores(settings: Settings, text: str, *, http: httpx.AsyncClient | None = None) -> list[Store]:
     """Find the stores near a postal code or place, nearest first, and keep them.
 
     :param settings: The app settings.
@@ -127,9 +117,7 @@ async def search_stores(
     return stores
 
 
-async def fetch_store(
-    settings: Settings, store_id: int, *, http: httpx.AsyncClient | None = None
-) -> Store | None:
+async def fetch_store(settings: Settings, store_id: int, *, http: httpx.AsyncClient | None = None) -> Store | None:
     """Ask AH for one store's details and keep them.
 
     :param settings: The app settings.

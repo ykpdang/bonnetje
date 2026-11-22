@@ -32,9 +32,7 @@ def _category(*titles: str | tuple[str, str]) -> list[P]:
     return products
 
 
-def _precise(
-    products: list[P], mine: int, similar: dict[int, list[int]] | None = None
-) -> list[str]:
+def _precise(products: list[P], mine: int, similar: dict[int, list[int]] | None = None) -> list[str]:
     matcher = Matcher({1: products}, similar)
     by_id = {product.webshop_id: product for product in products}
     profile = matcher.profile(by_id[mine], 1, products)
@@ -182,9 +180,7 @@ def test_brands_are_compared_without_punctuation() -> None:
         ("Vers geperst sinaasappelsap", "Jus d'orange", "Appelsap"),
     ],
 )
-def test_equivalence_groups_join_different_words_for_one_thing(
-    mine: str, match: str, other: str
-) -> None:
+def test_equivalence_groups_join_different_words_for_one_thing(mine: str, match: str, other: str) -> None:
     products = _category(mine, match, other, "Rode bieten", "Mixed pickles", "Kappertjes")
     found = _precise(products, 1)
     assert f"AH {match}" in found

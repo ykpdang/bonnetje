@@ -12,9 +12,7 @@ def test_trusted_proxies_default_to_localhost(monkeypatch: pytest.MonkeyPatch) -
 
 
 @pytest.mark.parametrize("value", ["10.0.0.0/8", "172.16.0.1, 172.17.0.0/16", "::1, fd00::/8"])
-def test_trusted_proxies_accept_addresses_and_networks(
-    monkeypatch: pytest.MonkeyPatch, value: str
-) -> None:
+def test_trusted_proxies_accept_addresses_and_networks(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
     monkeypatch.setenv("BONNETJE_TRUSTED_PROXIES", value)
     assert _settings(monkeypatch, "postgresql://x:y@db/ah").trusted_proxies == value
 
@@ -26,9 +24,7 @@ def test_trusted_proxies_refuse_anything_else(monkeypatch: pytest.MonkeyPatch, v
         _settings(monkeypatch, "postgresql://x:y@db/ah")
 
 
-def _settings(
-    monkeypatch: pytest.MonkeyPatch, url: str, migration_url: str | None = None
-) -> Settings:
+def _settings(monkeypatch: pytest.MonkeyPatch, url: str, migration_url: str | None = None) -> Settings:
     monkeypatch.setenv("BONNETJE_DATABASE_URL", url)
     if migration_url is not None:
         monkeypatch.setenv("BONNETJE_DATABASE_MIGRATION_URL", migration_url)
@@ -45,10 +41,7 @@ def test_plain_postgres_url_becomes_asyncpg(monkeypatch: pytest.MonkeyPatch, sch
         f"{scheme}://owner:pw2@bonnetje-db-rw:5432/bonnetje",
     )
     assert settings.database_url == "postgresql+asyncpg://app:pw@bonnetje-db-rw:5432/bonnetje"
-    assert (
-        settings.database_migration_url
-        == "postgresql+asyncpg://owner:pw2@bonnetje-db-rw:5432/bonnetje"
-    )
+    assert settings.database_migration_url == "postgresql+asyncpg://owner:pw2@bonnetje-db-rw:5432/bonnetje"
 
 
 def test_missing_migration_url_stays_none(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -94,9 +87,7 @@ def test_short_setup_token_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize(("value", "expected"), [("", None), ("x" * 24, "x" * 24)])
-def test_setup_token_blank_or_long_enough(
-    monkeypatch: pytest.MonkeyPatch, value: str, expected: str | None
-) -> None:
+def test_setup_token_blank_or_long_enough(monkeypatch: pytest.MonkeyPatch, value: str, expected: str | None) -> None:
     monkeypatch.setenv("BONNETJE_SETUP_TOKEN", value)
     assert _settings(monkeypatch, "postgresql://a:b@db/ah").setup_token == expected
 
@@ -118,9 +109,7 @@ def test_valid_encryption_key_is_accepted(monkeypatch: pytest.MonkeyPatch) -> No
     ("name", "value"),
     [("SYNC_HOUR", "24"), ("SYNC_HOUR", "-1"), ("SESSION_DAYS", "0"), ("SESSION_DAYS", "366")],
 )
-def test_hour_and_session_days_are_range_checked(
-    monkeypatch: pytest.MonkeyPatch, name: str, value: str
-) -> None:
+def test_hour_and_session_days_are_range_checked(monkeypatch: pytest.MonkeyPatch, name: str, value: str) -> None:
     monkeypatch.setenv(f"BONNETJE_{name}", value)
     with pytest.raises(ValidationError):
         Settings()

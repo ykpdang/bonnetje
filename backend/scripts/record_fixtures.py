@@ -158,9 +158,7 @@ async def fetch(client: AHClient) -> dict[str, Any]:
     """
     pages: dict[str, Any] = {}
     for offset in (0, PAGE_LIMIT):
-        pages[str(offset)] = await client.graphql(
-            receipt_gql_1.LIST_QUERY, {"offset": offset, "limit": PAGE_LIMIT}
-        )
+        pages[str(offset)] = await client.graphql(receipt_gql_1.LIST_QUERY, {"offset": offset, "limit": PAGE_LIMIT})
     total = pages["0"]["posReceiptsPage"]["pagination"]["totalElements"]
     last_offset = max(((total - 1) // PAGE_LIMIT) * PAGE_LIMIT, 0)
     if str(last_offset) not in pages:
@@ -170,9 +168,7 @@ async def fetch(client: AHClient) -> dict[str, Any]:
     print(f"list: {total} receipts, fetched pages at offsets {', '.join(pages)}")
 
     newest = [
-        item["id"]
-        for offset in ("0", str(PAGE_LIMIT))
-        for item in pages[offset]["posReceiptsPage"]["posReceipts"]
+        item["id"] for offset in ("0", str(PAGE_LIMIT)) for item in pages[offset]["posReceiptsPage"]["posReceipts"]
     ]
     oldest = [item["id"] for item in pages[str(last_offset)]["posReceiptsPage"]["posReceipts"]]
     oldest.reverse()
@@ -201,9 +197,7 @@ async def fetch(client: AHClient) -> dict[str, Any]:
     }
 
 
-async def fetch_products(
-    client: AHClient, details: dict[str, Any], selected: list[str]
-) -> dict[str, Any]:
+async def fetch_products(client: AHClient, details: dict[str, Any], selected: list[str]) -> dict[str, Any]:
     """Fetch conversions and product data for every line of the selected receipts.
 
     :param client: A logged-in client.
@@ -240,9 +234,7 @@ async def fetch_products(
     print(f"products: {len(hq_ids)} hq ids, {len(webshop_ids)} converted")
 
     bulk_ids = webshop_ids[:BULK_PRODUCT_COUNT]
-    bulk = await client.get_json(
-        "/mobile-services/product/search/v2/products", [("ids", str(i)) for i in bulk_ids]
-    )
+    bulk = await client.get_json("/mobile-services/product/search/v2/products", [("ids", str(i)) for i in bulk_ids])
     return {
         "convert": convert,
         "products": products,
@@ -250,9 +242,7 @@ async def fetch_products(
     }
 
 
-def choose_receipts(
-    oldest_id: str, details: dict[str, Any], features: dict[str, list[str]]
-) -> list[str]:
+def choose_receipts(oldest_id: str, details: dict[str, Any], features: dict[str, list[str]]) -> list[str]:
     """Pick the receipts to keep: the oldest, one per case found, then others to fill up.
 
     :param oldest_id: The oldest receipt on the account.
@@ -356,9 +346,7 @@ def store_strings(raw: dict[str, Any]) -> set[str]:
     """
     addresses: list[dict[str, Any]] = []
     for page in raw["pages"].values():
-        addresses.extend(
-            item.get("storeAddress") or {} for item in page["posReceiptsPage"]["posReceipts"]
-        )
+        addresses.extend(item.get("storeAddress") or {} for item in page["posReceiptsPage"]["posReceipts"])
     for data in raw["details"].values():
         addresses.append(data["posReceiptDetails"].get("address") or {})
     found: set[str] = set()
@@ -390,9 +378,7 @@ def update_private_strings(strings: set[str]) -> list[str]:
     existing: list[str] = []
     if PRIVATE_STRINGS_FILE.exists():
         existing = [
-            line.strip()
-            for line in PRIVATE_STRINGS_FILE.read_text(encoding="utf-8").splitlines()
-            if line.strip()
+            line.strip() for line in PRIVATE_STRINGS_FILE.read_text(encoding="utf-8").splitlines() if line.strip()
         ]
     lines = existing + sorted(strings - set(existing))
     PRIVATE_STRINGS_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -413,9 +399,7 @@ def build_fixtures(raw: dict[str, Any]) -> dict[str, Any]:
     redactor = Redactor(list_ids, offset_days=7 * random.randint(15, 57))
     files: dict[str, Any] = {}
     for offset in sorted(raw["pages"], key=int):
-        files[f"receipts_page_{int(offset):03d}.json"] = redactor.redact(
-            {"data": raw["pages"][offset]}
-        )
+        files[f"receipts_page_{int(offset):03d}.json"] = redactor.redact({"data": raw["pages"][offset]})
     for receipt_id in raw["selected"]:
         name = redactor.receipt_id(receipt_id)
         files[f"receipt_{name}.json"] = redactor.redact({"data": raw["details"][receipt_id]})
@@ -516,9 +500,7 @@ def build_gql2_fixtures(raw: dict[str, Any], raw_gql2: dict[str, Any]) -> dict[s
         files[f"receipt_{redactor.receipt_id(receipt_id)}.json"] = redactor.redact({"data": data})
     chosen = choose_gql2_products(raw, raw_gql2["products"])
     data = {f"p{index}": raw_gql2["products"][str(w)] for index, w in enumerate(chosen)}
-    files["products_gql.json"] = redactor.redact(
-        [{"webshop_ids": chosen, "response": {"data": data}}]
-    )
+    files["products_gql.json"] = redactor.redact([{"webshop_ids": chosen, "response": {"data": data}}])
     return files
 
 
@@ -585,9 +567,7 @@ async def login(code: str | None) -> AHClient:
             tokens = await client.refresh(stored["refresh_token"])
     except AHAuthError:
         await client.aclose()
-        raise SystemExit(
-            "AH login expired: do the browser login and run with --code <code>"
-        ) from None
+        raise SystemExit("AH login expired: do the browser login and run with --code <code>") from None
     save_tokens(tokens)
     client.access_token = tokens.access_token
     return client
@@ -608,9 +588,7 @@ async def record_gql2(code: str | None, offline: bool) -> None:
             raw_gql2 = await fetch_gql2(client, raw)
         finally:
             await client.aclose()
-        RAW_GQL2_FILE.write_text(
-            json.dumps(raw_gql2, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        RAW_GQL2_FILE.write_text(json.dumps(raw_gql2, indent=2, ensure_ascii=False), encoding="utf-8")
     private = update_private_strings(store_strings(raw))
     stored = json.loads(TOKENS_FILE.read_text(encoding="utf-8"))
     files = build_gql2_fixtures(raw, raw_gql2)
@@ -619,9 +597,7 @@ async def record_gql2(code: str | None, offline: bool) -> None:
     for old in GQL2_DIR.glob("*.json"):
         old.unlink()
     for name, content in files.items():
-        (GQL2_DIR / name).write_text(
-            json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+        (GQL2_DIR / name).write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {len(files)} fixture files to {GQL2_DIR}")
 
 
@@ -655,9 +631,7 @@ async def main() -> None:
     for old in FIXTURE_DIR.glob("*.json"):
         old.unlink()
     for name, content in files.items():
-        (FIXTURE_DIR / name).write_text(
-            json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+        (FIXTURE_DIR / name).write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {len(files)} fixture files to {FIXTURE_DIR}")
     for name, content in files.items():
         if name.startswith("receipt_R"):

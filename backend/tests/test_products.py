@@ -53,9 +53,7 @@ async def app_db(app_url: str, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator
 async def clean_shared_tables(owner_url: str) -> None:
     conn = await asyncpg.connect(owner_url.replace("+asyncpg", ""))
     try:
-        await conn.execute(
-            "truncate hq_product, product, taxonomy, product_taxonomy, ah_unparsed cascade"
-        )
+        await conn.execute("truncate hq_product, product, taxonomy, product_taxonomy, ah_unparsed cascade")
     finally:
         await conn.close()
 
@@ -116,9 +114,7 @@ class Ah:
             self.convert_requests += 1
             data = {
                 f"c{alias}": self.convert.get(int(hq_id), -1)
-                for alias, hq_id in re.findall(
-                    r"c(\d+): productConvertId\(sourceId: (\d+)\)", query
-                )
+                for alias, hq_id in re.findall(r"c(\d+): productConvertId\(sourceId: (\d+)\)", query)
             }
         else:
             self.product_requests += 1
@@ -159,10 +155,7 @@ async def test_resolves_and_stores_path(client: AHClient, ah: Ah, make_user: Mak
         products = (await s.execute(select(Product))).scalars().all()
         assert len(products) == len(ah.products)
         names = {t.id: (t.name, t.parent_id) for t in (await s.execute(select(Taxonomy))).scalars()}
-        links = {
-            link.webshop_id: link.taxonomy_id
-            for link in (await s.execute(select(ProductTaxonomy))).scalars()
-        }
+        links = {link.webshop_id: link.taxonomy_id for link in (await s.execute(select(ProductTaxonomy))).scalars()}
         for product in products:
             raw = ah.products[product.webshop_id]
             if not raw["taxonomyPath"]:
@@ -174,9 +167,7 @@ async def test_resolves_and_stores_path(client: AHClient, ah: Ah, make_user: Mak
                 walked.append(names[node][0])
                 node = names[node][1]
             assert walked[::-1] == [node["name"] for node in raw["taxonomyPath"]]
-            assert walked[::-1] == [
-                name for _, name in taxonomy_path(raw["taxonomies"], raw["category"])
-            ]
+            assert walked[::-1] == [name for _, name in taxonomy_path(raw["taxonomies"], raw["category"])]
     for product in products:
         pack = ah.products[product.webshop_id]["imagePack"]
         hero = next((angle for angle in pack if angle["angle"] == "HERO"), pack[0])
@@ -205,8 +196,7 @@ async def test_failed_conversion_retried_after_7_days(
     user = await make_user("a")
     old, recent = first_hq_ids(2)
     await owner(
-        "insert into hq_product (hq_id, webshop_id, resolved_at)"
-        " values ($1, null, $2), ($3, null, $4)",
+        "insert into hq_product (hq_id, webshop_id, resolved_at) values ($1, null, $2), ($3, null, $4)",
         old,
         NOW - timedelta(days=8),
         recent,
@@ -222,9 +212,7 @@ async def test_failed_conversion_retried_after_7_days(
     assert rows[recent].resolved_at == NOW - timedelta(days=1)
 
 
-async def test_unmatched_conversion_stored_as_null(
-    client: AHClient, ah: Ah, make_user: MakeUser
-) -> None:
+async def test_unmatched_conversion_stored_as_null(client: AHClient, ah: Ah, make_user: MakeUser) -> None:
     user = await make_user("a")
     stats = await run(client, user, [999999991])
     assert stats.converted == 1
@@ -261,9 +249,7 @@ async def test_second_run_makes_no_requests(client: AHClient, ah: Ah, make_user:
     assert (stats.converted, stats.fetched) == (0, 0)
 
 
-async def test_product_refetched_after_30_days(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_product_refetched_after_30_days(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     await run(client, user, first_hq_ids(3))
     await owner("update product set fetched_at = $1", NOW - timedelta(days=31))
@@ -345,9 +331,7 @@ async def test_many_invalid_products_raise(client: AHClient, ah: Ah, make_user: 
         await run(client, user, hq_ids)
 
 
-async def test_existing_taxonomy_parent_kept(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_existing_taxonomy_parent_kept(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     hq_id = first_hq_ids(1)[0]
     nodes = ah.products[ah.convert[hq_id]]["taxonomies"]
@@ -399,9 +383,7 @@ async def test_one_bad_of_two_does_not_raise(client: AHClient, ah: Ah, make_user
     assert (stats.fetched, stats.quarantined) == (1, 1)
 
 
-async def test_one_mismatch_of_two_does_not_raise(
-    client: AHClient, ah: Ah, make_user: MakeUser
-) -> None:
+async def test_one_mismatch_of_two_does_not_raise(client: AHClient, ah: Ah, make_user: MakeUser) -> None:
     user = await make_user("a")
     hq_ids = first_hq_ids(2)
     ah.products[ah.convert[hq_ids[0]]]["hqId"] = 1
@@ -448,8 +430,7 @@ async def test_mismatch_keeps_only_the_products_own_hq_id(
     hq_a, hq_b, hq_c = first_hq_ids(3)
     webshop_id = ah.convert[hq_a]
     await owner(
-        "insert into hq_product (hq_id, webshop_id, resolved_at)"
-        " values ($1, $4, $5), ($2, $4, $5), ($3, $4, $5)",
+        "insert into hq_product (hq_id, webshop_id, resolved_at) values ($1, $4, $5), ($2, $4, $5), ($3, $4, $5)",
         hq_a,
         hq_b,
         hq_c,
@@ -482,9 +463,7 @@ async def _sizes(owner: Any, webshop_id: int) -> list[tuple[str, bool, datetime 
     return [(row["sales_unit_size"], row["always"], row["valid_to"]) for row in rows]
 
 
-async def _refetch(
-    client: AHClient, ah: Ah, user: UUID, owner: Any, hq_id: int, size: Any, at: datetime
-) -> None:
+async def _refetch(client: AHClient, ah: Ah, user: UUID, owner: Any, hq_id: int, size: Any, at: datetime) -> None:
     """Let AH report another size and fetch the product again at a later time."""
     ah.products[ah.convert[hq_id]]["salesUnitSize"] = size
     await owner("update product set fetched_at = $1", at - timedelta(days=31))
@@ -492,9 +471,7 @@ async def _refetch(
         await resolve_products(session, client, user, [hq_id], at)
 
 
-async def test_first_size_covers_all_time(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_first_size_covers_all_time(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     [hq_id] = first_hq_ids(1)
     ah.products[ah.convert[hq_id]]["salesUnitSize"] = "500 g"
@@ -502,9 +479,7 @@ async def test_first_size_covers_all_time(
     assert await _sizes(owner, ah.convert[hq_id]) == [("500 g", True, None)]
 
 
-async def test_same_size_keeps_one_row(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_same_size_keeps_one_row(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     [hq_id] = first_hq_ids(1)
     ah.products[ah.convert[hq_id]]["salesUnitSize"] = "500 g"
@@ -513,9 +488,7 @@ async def test_same_size_keeps_one_row(
     assert await _sizes(owner, ah.convert[hq_id]) == [("500 g", True, None)]
 
 
-async def test_changed_size_closes_old_row(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_changed_size_closes_old_row(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     [hq_id] = first_hq_ids(1)
     ah.products[ah.convert[hq_id]]["salesUnitSize"] = "500 g"
@@ -535,9 +508,7 @@ async def test_changed_size_closes_old_row(
     assert product.sales_unit_size == "450 g"
 
 
-async def test_missing_size_keeps_last_known(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_missing_size_keeps_last_known(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     [hq_id] = first_hq_ids(1)
     ah.products[ah.convert[hq_id]]["salesUnitSize"] = "500 g"
@@ -598,9 +569,7 @@ async def test_prices_and_facts_stored(client: AHClient, ah: Ah, make_user: Make
     )
 
 
-async def test_each_fetch_adds_a_price_point(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_each_fetch_adds_a_price_point(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     [hq_id] = first_hq_ids(1)
     await run(client, user, [hq_id])
@@ -614,9 +583,7 @@ async def test_each_fetch_adds_a_price_point(
     assert len(rows) == 2
 
 
-async def test_personal_offer_stays_with_the_member(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_personal_offer_stays_with_the_member(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     a = await make_user("a")
     b = await make_user("b")
     hq_id = hq_of(ah, lambda raw: offer_kind(raw) == "PERSONAL")
@@ -684,17 +651,14 @@ async def test_product_in_an_older_format_is_fetched_again(
     hq_ids = first_hq_ids(2)
     await run(client, user, hq_ids)
     await owner(
-        "update product set ah_format = 'product.gql.1', parsed_with = 'product.gql.1@1'"
-        " where webshop_id = $1",
+        "update product set ah_format = 'product.gql.1', parsed_with = 'product.gql.1@1' where webshop_id = $1",
         ah.convert[hq_ids[0]],
     )
     stats = await run(client, user, hq_ids)
     assert stats.fetched == 1
 
 
-async def test_products_are_fetched_25_per_request(
-    client: AHClient, ah: Ah, make_user: MakeUser, owner: Any
-) -> None:
+async def test_products_are_fetched_25_per_request(client: AHClient, ah: Ah, make_user: MakeUser, owner: Any) -> None:
     user = await make_user("a")
     hq_ids = list(convert_fixture())
     stats = await run(client, user, hq_ids)

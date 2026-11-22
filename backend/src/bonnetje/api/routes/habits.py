@@ -53,9 +53,7 @@ async def get_habits(
     window_from = end - timedelta(days=config.HABIT_WINDOW_DAYS - 1)
     lines = await load_lines(session, user_ids, window_from, end, user_id)
     receipts = await load_receipts(session, user_ids, rhythm_start(end), end)
-    first = await session.scalar(
-        select(func.min(Receipt.purchased_at)).where(Receipt.user_id.in_(user_ids), counted())
-    )
+    first = await session.scalar(select(func.min(Receipt.purchased_at)).where(Receipt.user_id.in_(user_ids), counted()))
     window = build_window(lines, receipts, end)
     use_by = await use_by_products(session, storage_needed(window))
     first_day = first.astimezone(AMSTERDAM).date() if first is not None else None

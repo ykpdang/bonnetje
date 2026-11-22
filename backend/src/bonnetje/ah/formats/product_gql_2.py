@@ -232,8 +232,7 @@ def _offer(price_v2: dict[str, Any], warnings: list[str]) -> ParsedOffer | None:
     return ParsedOffer(
         kind=_text_or_none(discount.get("promotionType")),
         title=_text_or_none(discount.get("title")),
-        description=_text_or_none(discount.get("description"))
-        or _text_or_none(tier.get("description")),
+        description=_text_or_none(discount.get("description")) or _text_or_none(tier.get("description")),
         theme=_text_or_none(discount.get("theme")),
         segment_id=discount.get("segmentId") if _is_int(discount.get("segmentId")) else None,
         mechanism=_text_or_none(tier.get("mechanism")),
@@ -437,11 +436,7 @@ class _Reader:
             return None, None
         orderable = value.get("isOrderable") if isinstance(value, dict) else None
         label = value.get("availabilityLabel") if isinstance(value, dict) else None
-        if (
-            not isinstance(value, dict)
-            or not isinstance(orderable, bool | None)
-            or not isinstance(label, str | None)
-        ):
+        if not isinstance(value, dict) or not isinstance(orderable, bool | None) or not isinstance(label, str | None):
             self.unusable("availability")
             return None, None
         return orderable, label
@@ -502,16 +497,12 @@ def _per_hundred(basis: Any) -> bool:
 def _nutrition(trade_item: Any) -> tuple[str | None, tuple[ParsedNutrient, ...]]:
     """Return the basis and rows of the nutrition table per 100 g or ml, else of the first."""
     listed = _child(trade_item, "nutritions")
-    tables = (
-        [table for table in listed if isinstance(table, dict)] if isinstance(listed, list) else []
-    )
+    tables = [table for table in listed if isinstance(table, dict)] if isinstance(listed, list) else []
     if not tables:
         return None, ()
     table = next((t for t in tables if _per_hundred(t.get("basisQuantity"))), tables[0])
     rows = tuple(
-        ParsedNutrient(
-            _text_or_none(row.get("type")), row["name"].strip(), _amount_text(row["value"])
-        )
+        ParsedNutrient(_text_or_none(row.get("type")), row["name"].strip(), _amount_text(row["value"]))
         for row in (table["nutrients"] if isinstance(table.get("nutrients"), list) else [])
         if isinstance(row, dict)
         and isinstance(row.get("name"), str)
@@ -569,9 +560,7 @@ def _flags(raw: dict[str, Any]) -> tuple[str, ...]:
     codes = {
         prop["code"]
         for prop in (properties if isinstance(properties, list) else [])
-        if isinstance(prop, dict)
-        and isinstance(prop.get("code"), str)
-        and _texts(prop.get("values"))
+        if isinstance(prop, dict) and isinstance(prop.get("code"), str) and _texts(prop.get("values"))
     }
     flags = [
         flag
