@@ -1,0 +1,125 @@
+# Run from this directory with a .env file (copy ../../.env.example).
+# The image is built from the repository root.
+
+x-image: &image
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+  image: bonnetje:local
+
+# Settings shared by the api and the worker. They get the app role's database URL and
+# never the owner's.
+x-app-env: &app-env
+  # Built from the app role's password. Setting BONNETJE_DATABASE_URL in .env overrides it.
+  BONNETJE_DATABASE_URL: ${BONNETJE_DATABASE_URL:-postgresql+asyncpg://${BONNETJE_DB_APP_ROLE:-bonnetje_app}:${BONNETJE_DB_APP_PASSWORD:?set BONNETJE_DB_APP_PASSWORD}@db:5432/bonnetje}
+  BONNETJE_DB_APP_ROLE: ${BONNETJE_DB_APP_ROLE:-bonnetje_app}
+  BONNETJE_SESSION_SECRET: ${BONNETJE_SESSION_SECRET:?set BONNETJE_SESSION_SECRET}
+  BONNETJE_TOKEN_ENCRYPTION_KEY: ${BONNETJE_TOKEN_ENCRYPTION_KEY:?set BONNETJE_TOKEN_ENCRYPTION_KEY}
+  # The api sees a reverse proxy on the host as the Docker bridge gateway, and a proxy
+  # container by its Docker network address; both are in 172.16.0.0/12. Trusting that range
+  # is safe because the api is published only on 127.0.0.1 (BONNETJE_BIND), so no outside
+  # client reaches it without the proxy.
+  BONNETJE_TRUSTED_PROXIES: ${BONNETJE_TRUSTED_PROXIES:-127.0.0.1,172.16.0.0/12}
+  # Optional settings have no value here: Compose passes them on when .env sets them
+  # and leaves them out otherwise, so the defaults live in the application only. A setting
+  # passed on here is locked on the Admin page.
+  BONNETJE_PUBLIC_URL:
+  BONNETJE_AUTH_MODE:
+  BONNETJE_DEV_ALLOWED_HOSTS:
+  BONNETJE_AUTH_LOCAL:
+  BONNETJE_SETUP_TOKEN:
+  BONNETJE_OIDC_ISSUER:
+  BONNETJE_OIDC_CLIENT_ID:
+  BONNETJE_OIDC_CLIENT_SECRET:
+  BONNETJE_OIDC_PROVIDER_NAME:
+  BONNETJE_SESSION_DAYS:
+  BONNETJE_SYNC_HOUR:
+  BONNETJE_AH_API_BASE:
+  BONNETJE_AH_LOGIN_BASE:
+  BONNETJE_AH_USER_AGENT:
+  BONNETJE_AH_CLIENT_VERSION:
+  BONNETJE_AH_ANDROID_CLIENT_VERSION:
+  BONNETJE_AH_REQUESTS_PER_SECOND:
+  BONNETJE_AH_REQUEST_JITTER:
+  BONNETJE_AH_REQUEST_PAUSES:
+  BONNETJE_CATALOGUE_ENABLED:
+  BONNETJE_CATALOGUE_INTERVAL_DAYS:
+  BONNETJE_CATALOGUE_REQUESTS_PER_DAY:
+  BONNETJE_SIMILAR_REQUESTS_PER_DAY:
+  BONNETJE_ASSORTMENT_REQUESTS_PER_DAY:
+  BONNETJE_NOTIFICATIONS_ENABLED:
+  BONNETJE_NOTIFICATIONS_ALLOW_PRIVATE:
+  BONNETJE_NOTIFICATIONS_MAX_TARGETS:
+
+services:
+  # Postgres is reachable only on the compose network; no port is published.
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bonnetje
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${BONNETJE_DB_ADMIN_PASSWORD:?set BONNETJE_DB_ADMIN_PASSWORD}
+      BONNETJE_DB_OWNER_PASSWORD: ${BONNETJE_DB_OWNER_PASSWORD:?set BONNETJE_DB_OWNER_PASSWORD}
+      BONNETJE_DB_APP_PASSWORD: ${BONNETJE_DB_APP_PASSWORD:?set BONNETJE_DB_APP_PASSWORD}
+      BONNETJE_DB_APP_ROLE: ${BONNETJE_DB_APP_ROLE:-bonnetje_app}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: while the init scripts run, Postgres listens on a unix socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d bonnetje"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Applies the migrations as the owner role, then exits.
+  migrate:
+    <<: *image
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      BONNETJE_DATABASE_URL: ${BONNETJE_DATABASE_URL:-postgresql+asyncpg://${BONNETJE_DB_APP_ROLE:-bonnetje_app}:${BONNETJE_DB_APP_PASSWORD:?set BONNETJE_DB_APP_PASSWORD}@db:5432/bonnetje}
+      BONNETJE_DATABASE_MIGRATION_URL: ${BONNETJE_DATABASE_MIGRATION_URL:-postgresql+asyncpg://bonnetje_owner:${BONNETJE_DB_OWNER_PASSWORD:?set BONNETJE_DB_OWNER_PASSWORD}@db:5432/bonnetje}
+      BONNETJE_DB_APP_ROLE: ${BONNETJE_DB_APP_ROLE:-bonnetje_app}
+      BONNETJE_SESSION_SECRET: ${BONNETJE_SESSION_SECRET:?set BONNETJE_SESSION_SECRET}
+      BONNETJE_TOKEN_ENCRYPTION_KEY: ${BONNETJE_TOKEN_ENCRYPTION_KEY:?set BONNETJE_TOKEN_ENCRYPTION_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *image
+    restart: unless-stopped
+    environment: *app-env
+    ports:
+      - "${BONNETJE_BIND:-127.0.0.1}:${BONNETJE_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # One replica only. Do not scale it.
+  worker:
+    <<: *image
+    restart: unless-stopped
+    command: ["python", "-m", "bonnetje.worker"]
+    # On SIGTERM the worker finishes the sync it is running, which takes at most 50 minutes.
+    # This matches the Helm chart's terminationGracePeriodSeconds.
+    stop_grace_period: 3100s
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

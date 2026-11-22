@@ -1,0 +1,15 @@
+.git
+.idea
+.superpowers
+legacy
+docs
+**/node_modules
+**/.venv
+**/dist
+**/dev-dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.env*
+backend/tests
+**/*.har

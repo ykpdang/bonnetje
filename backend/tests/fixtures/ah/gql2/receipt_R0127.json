@@ -1,0 +1,188 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0127",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 20961,
+          "quantity": 1,
+          "name": "BROCCOLI",
+          "weight": {
+            "amount": 0.452,
+            "unit": "KG"
+          },
+          "price": {
+            "amount": 2.48
+          },
+          "amount": {
+            "amount": 1.12
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 783867,
+          "quantity": 1,
+          "name": "GALBANI MASC",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.39
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 786858,
+          "quantity": 1,
+          "name": "GALB MOZZA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.25
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 675559,
+          "quantity": 1,
+          "name": "AH KLEINTJE",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.5
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 802195,
+          "quantity": 1,
+          "name": "PADDENSTOEL",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusBox",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 745534,
+          "quantity": 1,
+          "name": "AARDBEI NED",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.69
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "type": "BBOX",
+          "name": "AHPADDENSTO",
+          "amount": {
+            "amount": -0.45
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "GALBANI",
+          "amount": {
+            "amount": -3.32
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "AHNEDAARDBEI",
+          "amount": {
+            "amount": -0.7
+          }
+        }
+      ],
+      "discountTotal": {
+        "amount": 4.47
+      },
+      "stamps": {
+        "quantity": 22,
+        "amount": {
+          "amount": 2.2
+        }
+      },
+      "promotions": [
+        {
+          "name": "eSPAARZEGELS PREMIUM",
+          "quantity": 2
+        },
+        {
+          "name": "MIJN AH MILES PREMIUM",
+          "quantity": 8
+        }
+      ],
+      "payments": [
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 13.67
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 0.95
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 0.95
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 13.67
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

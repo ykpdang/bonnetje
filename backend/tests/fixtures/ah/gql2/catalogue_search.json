@@ -1,0 +1,367 @@
+{
+  "data": {
+    "s": {
+      "page": {
+        "totalElements": 1140,
+        "totalPages": 3
+      },
+      "products": [
+        {
+          "id": 111767,
+          "hqId": 555634,
+          "title": "AH Rucola",
+          "brand": "AH",
+          "salesUnitSize": "85 g",
+          "isDeactivated": false,
+          "icons": [
+            "PRICE_FAVORITE",
+            "NUTRISCORE_A",
+            "AVAILABLE_IN_STORE"
+          ],
+          "taxonomyPath": [
+            {
+              "id": 6401,
+              "name": "Groente, aardappelen"
+            },
+            {
+              "id": 7086,
+              "name": "Sla, rauwkost en kiemgroenten"
+            },
+            {
+              "id": 1525,
+              "name": "Sla"
+            }
+          ],
+          "priceV2": {
+            "was": {
+              "amount": 1.09
+            },
+            "unitInfo": {
+              "description": "KG",
+              "price": {
+                "amount": 12.82
+              }
+            }
+          },
+          "price": {
+            "was": {
+              "amount": 1.09
+            },
+            "unitInfo": {
+              "description": "KG",
+              "price": {
+                "amount": 12.82
+              }
+            }
+          },
+          "availability": {
+            "isOrderable": true,
+            "availabilityLabel": null
+          },
+          "imagePack": [
+            {
+              "angle": "ANGLE_2D1",
+              "medium": {
+                "url": "https://static.ah.nl/dam/product/AHI_4354523130313738383431?revLabel=1&rendition=400x400_WEBP&fileType=binary"
+              }
+            }
+          ]
+        },
+        {
+          "id": 193247,
+          "hqId": 794420,
+          "title": "AH Fijngesneden ijsbergsla",
+          "brand": "AH",
+          "salesUnitSize": "100 g",
+          "isDeactivated": false,
+          "icons": [
+            "NUTRISCORE_A",
+            "LOCALLY_PRODUCED",
+            "AVAILABLE_IN_STORE"
+          ],
+          "taxonomyPath": [
+            {
+              "id": 6401,
+              "name": "Groente, aardappelen"
+            },
+            {
+              "id": 7086,
+              "name": "Sla, rauwkost en kiemgroenten"
+            },
+            {
+              "id": 1525,
+              "name": "Sla"
+            }
+          ],
+          "priceV2": {
+            "was": {
+              "amount": 0.99
+            },
+            "unitInfo": {
+              "description": "KG",
+              "price": {
+                "amount": 9.9
+              }
+            }
+          },
+          "price": {
+            "was": {
+              "amount": 0.99
+            },
+            "unitInfo": {
+              "description": "KG",
+              "price": {
+                "amount": 9.9
+              }
+            }
+          },
+          "availability": {
+            "isOrderable": true,
+            "availabilityLabel": null
+          },
+          "imagePack": [
+            {
+              "angle": "ANGLE_2D1",
+              "medium": {
+                "url": "https://static.ah.nl/dam/product/AHI_43545239383934373335?revLabel=1&rendition=400x400_WEBP&fileType=binary"
+              }
+            }
+          ]
+        },
+        {
+          "id": 54074,
+          "hqId": 508672,
+          "title": "AH Komkommer",
+          "brand": "AH",
+          "salesUnitSize": "per stuk",
+          "isDeactivated": false,
+          "icons": [
+            "PRICE_FAVORITE",
+            "NUTRISCORE_A",
+            "LOCALLY_PRODUCED",
+            "AVAILABLE_IN_STORE"
+          ],
+          "taxonomyPath": [
+            {
+              "id": 6401,
+              "name": "Groente, aardappelen"
+            },
+            {
+              "id": 5897,
+              "name": "Komkommer, tomaten, avocado"
+            },
+            {
+              "id": 4979,
+              "name": "Komkommer"
+            }
+          ],
+          "priceV2": {
+            "was": {
+              "amount": 0.85
+            },
+            "unitInfo": null
+          },
+          "price": {
+            "was": {
+              "amount": 0.85
+            },
+            "unitInfo": null
+          },
+          "availability": {
+            "isOrderable": true,
+            "availabilityLabel": null
+          },
+          "imagePack": [
+            {
+              "angle": "ANGLE_2D1",
+              "medium": {
+                "url": "https://static.ah.nl/dam/product/AHI_495036694344386551532d4d504e5a38764166376977?revLabel=1&rendition=400x400_WEBP&fileType=binary"
+              }
+            }
+          ]
+        },
+        {
+          "id": 615295,
+          "hqId": null,
+          "title": "AH Spinazie kleinverpakking 2-pack",
+          "brand": "AH",
+          "salesUnitSize": "2 stuks",
+          "isDeactivated": false,
+          "icons": [
+            "AVAILABLE_IN_STORE"
+          ],
+          "taxonomyPath": [
+            {
+              "id": 6401,
+              "name": "Groente, aardappelen"
+            },
+            {
+              "id": 1342,
+              "name": "Spinazie, andijvie, witlof, kool"
+            },
+            {
+              "id": 2695,
+              "name": "Spinazie"
+            },
+            {
+              "id": 2693,
+              "name": "Spinazie (vers)"
+            }
+          ],
+          "priceV2": {
+            "was": {
+              "amount": 3.78
+            },
+            "unitInfo": {
+              "description": null,
+              "price": {
+                "amount": 3.78
+              }
+            }
+          },
+          "price": {
+            "was": {
+              "amount": 3.78
+            },
+            "unitInfo": {
+              "description": null,
+              "price": {
+                "amount": 3.78
+              }
+            }
+          },
+          "availability": {
+            "isOrderable": true,
+            "availabilityLabel": null
+          },
+          "imagePack": [
+            {
+              "angle": "ANGLE_2D1",
+              "medium": {
+                "url": "https://static.ah.nl/dam/product/AHI_38753436516d3641546f32624a6a65546d5f62737267?revLabel=1&rendition=400x400_WEBP&fileType=binary"
+              }
+            }
+          ]
+        },
+        {
+          "id": 216290,
+          "hqId": 810957,
+          "title": "Kesbeke Amsterdamse augurkjes zoetzuur",
+          "brand": "Kesbeke",
+          "salesUnitSize": "0,58 l",
+          "isDeactivated": false,
+          "icons": [
+            "NUTRISCORE_A",
+            "AVAILABLE_IN_STORE"
+          ],
+          "taxonomyPath": [
+            {
+              "id": 6401,
+              "name": "Groente, aardappelen"
+            },
+            {
+              "id": 2723,
+              "name": "Groenteconserven"
+            },
+            {
+              "id": 2250,
+              "name": "Augurken, uitjes"
+            },
+            {
+              "id": 896,
+              "name": "Augurken"
+            }
+          ],
+          "priceV2": {
+            "was": {
+              "amount": 2.35
+            },
+            "unitInfo": {
+              "description": "LT",
+              "price": {
+                "amount": 7.83
+              }
+            }
+          },
+          "price": {
+            "was": {
+              "amount": 2.35
+            },
+            "unitInfo": {
+              "description": "LT",
+              "price": {
+                "amount": 7.83
+              }
+            }
+          },
+          "availability": {
+            "isOrderable": true,
+            "availabilityLabel": null
+          },
+          "imagePack": [
+            {
+              "angle": "ANGLE_2D1",
+              "medium": {
+                "url": "https://static.ah.nl/dam/product/AHI_4354523130313835333637?revLabel=1&rendition=400x400_WEBP&fileType=binary"
+              }
+            }
+          ]
+        },
+        {
+          "id": 572376,
+          "hqId": 14384,
+          "title": "Knorr Tomaten wraps",
+          "brand": "Knorr",
+          "salesUnitSize": "240 g",
+          "isDeactivated": false,
+          "icons": [
+            "NUTRISCORE_A",
+            "AVAILABLE_IN_STORE"
+          ],
+          "taxonomyPath": [
+            {
+              "id": 6401,
+              "name": "Groente, aardappelen"
+            },
+            {
+              "id": 44383,
+              "name": "Groentewraps"
+            }
+          ],
+          "priceV2": {
+            "was": {
+              "amount": 2.89
+            },
+            "unitInfo": {
+              "description": "KG",
+              "price": {
+                "amount": 12.04
+              }
+            }
+          },
+          "price": {
+            "was": null,
+            "unitInfo": {
+              "description": "KG",
+              "price": {
+                "amount": 12.04
+              }
+            }
+          },
+          "availability": {
+            "isOrderable": true,
+            "availabilityLabel": null
+          },
+          "imagePack": [
+            {
+              "angle": "HERO",
+              "medium": {
+                "url": "https://static.ah.nl/dam/product/AHI_4354523130303331313033?revLabel=1&rendition=400x400_WEBP&fileType=binary"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

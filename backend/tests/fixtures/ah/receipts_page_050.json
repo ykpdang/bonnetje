@@ -1,0 +1,713 @@
+{
+  "data": {
+    "posReceiptsPage": {
+      "pagination": {
+        "offset": 50,
+        "limit": 50,
+        "totalElements": 577
+      },
+      "posReceipts": [
+        {
+          "id": "R0051",
+          "dateTime": "2025-11-23T15:56:00.000Z",
+          "totalAmount": {
+            "amount": 6.53
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0052",
+          "dateTime": "2025-11-23T15:23:00.000Z",
+          "totalAmount": {
+            "amount": 66.36
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0053",
+          "dateTime": "2025-11-22T15:20:00.000Z",
+          "totalAmount": {
+            "amount": 8.87
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0054",
+          "dateTime": "2025-11-20T16:31:00.000Z",
+          "totalAmount": {
+            "amount": 25.21
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0055",
+          "dateTime": "2025-11-19T17:20:00.000Z",
+          "totalAmount": {
+            "amount": 43.42
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0056",
+          "dateTime": "2025-11-16T15:50:00.000Z",
+          "totalAmount": {
+            "amount": 63.92
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0057",
+          "dateTime": "2025-11-15T18:18:00.000Z",
+          "totalAmount": {
+            "amount": 30.31
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0058",
+          "dateTime": "2025-11-15T09:48:00.000Z",
+          "totalAmount": {
+            "amount": 4.13
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0059",
+          "dateTime": "2025-11-15T07:34:00.000Z",
+          "totalAmount": {
+            "amount": 0.56
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0060",
+          "dateTime": "2025-11-13T17:34:00.000Z",
+          "totalAmount": {
+            "amount": 11.4
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0061",
+          "dateTime": "2025-11-13T17:29:00.000Z",
+          "totalAmount": {
+            "amount": 22.69
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0062",
+          "dateTime": "2025-11-11T15:45:00.000Z",
+          "totalAmount": {
+            "amount": 24.83
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0063",
+          "dateTime": "2025-11-11T07:32:00.000Z",
+          "totalAmount": {
+            "amount": 11.41
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0064",
+          "dateTime": "2025-11-10T16:51:00.000Z",
+          "totalAmount": {
+            "amount": 20.87
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0065",
+          "dateTime": "2025-11-09T15:54:00.000Z",
+          "totalAmount": {
+            "amount": 39.05
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0066",
+          "dateTime": "2025-11-08T12:44:00.000Z",
+          "totalAmount": {
+            "amount": 23.05
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0067",
+          "dateTime": "2025-11-07T17:20:00.000Z",
+          "totalAmount": {
+            "amount": 11.27
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0068",
+          "dateTime": "2025-11-06T17:54:00.000Z",
+          "totalAmount": {
+            "amount": 41.89
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0069",
+          "dateTime": "2025-11-05T15:44:00.000Z",
+          "totalAmount": {
+            "amount": 4.63
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0070",
+          "dateTime": "2025-11-05T10:34:00.000Z",
+          "totalAmount": {
+            "amount": 16.2
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0071",
+          "dateTime": "2025-11-01T10:13:00.000Z",
+          "totalAmount": {
+            "amount": 97.28
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0072",
+          "dateTime": "2025-10-30T15:54:00.000Z",
+          "totalAmount": {
+            "amount": 44.16
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0073",
+          "dateTime": "2025-10-29T16:54:00.000Z",
+          "totalAmount": {
+            "amount": 27.89
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0074",
+          "dateTime": "2025-10-28T18:31:00.000Z",
+          "totalAmount": {
+            "amount": 26.72
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0075",
+          "dateTime": "2025-10-27T15:38:00.000Z",
+          "totalAmount": {
+            "amount": 27.67
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0076",
+          "dateTime": "2025-10-26T11:12:00.000Z",
+          "totalAmount": {
+            "amount": 26.8
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0077",
+          "dateTime": "2025-10-24T16:36:00.000Z",
+          "totalAmount": {
+            "amount": 12.1
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0078",
+          "dateTime": "2025-10-23T16:37:00.000Z",
+          "totalAmount": {
+            "amount": 57.28
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0079",
+          "dateTime": "2025-10-21T16:17:00.000Z",
+          "totalAmount": {
+            "amount": 22.44
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0080",
+          "dateTime": "2025-10-20T08:21:00.000Z",
+          "totalAmount": {
+            "amount": 8.71
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0081",
+          "dateTime": "2025-10-19T15:28:00.000Z",
+          "totalAmount": {
+            "amount": 6.97
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0082",
+          "dateTime": "2025-10-19T15:24:00.000Z",
+          "totalAmount": {
+            "amount": 50
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0083",
+          "dateTime": "2025-10-18T14:48:00.000Z",
+          "totalAmount": {
+            "amount": 41.01
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0084",
+          "dateTime": "2025-10-18T11:16:00.000Z",
+          "totalAmount": {
+            "amount": 34.1
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0085",
+          "dateTime": "2025-10-16T16:28:00.000Z",
+          "totalAmount": {
+            "amount": 65.18
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0086",
+          "dateTime": "2025-10-15T16:05:00.000Z",
+          "totalAmount": {
+            "amount": 5.58
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0087",
+          "dateTime": "2025-10-15T16:02:00.000Z",
+          "totalAmount": {
+            "amount": 31.91
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0088",
+          "dateTime": "2025-10-14T16:43:00.000Z",
+          "totalAmount": {
+            "amount": 10.5
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0089",
+          "dateTime": "2025-10-14T16:20:00.000Z",
+          "totalAmount": {
+            "amount": 24.56
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0090",
+          "dateTime": "2025-10-13T17:44:00.000Z",
+          "totalAmount": {
+            "amount": 1.49
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0091",
+          "dateTime": "2025-10-13T17:42:00.000Z",
+          "totalAmount": {
+            "amount": 15.27
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0092",
+          "dateTime": "2025-10-12T15:54:00.000Z",
+          "totalAmount": {
+            "amount": 34.97
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0093",
+          "dateTime": "2025-10-11T16:01:00.000Z",
+          "totalAmount": {
+            "amount": 8.19
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0094",
+          "dateTime": "2025-10-11T15:46:00.000Z",
+          "totalAmount": {
+            "amount": 66.14
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0095",
+          "dateTime": "2025-10-10T11:19:00.000Z",
+          "totalAmount": {
+            "amount": 25.78
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0096",
+          "dateTime": "2025-10-09T17:12:00.000Z",
+          "totalAmount": {
+            "amount": 22.24
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0097",
+          "dateTime": "2025-10-08T19:05:00.000Z",
+          "totalAmount": {
+            "amount": 23.39
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0098",
+          "dateTime": "2025-10-06T16:48:00.000Z",
+          "totalAmount": {
+            "amount": 11.17
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0099",
+          "dateTime": "2025-10-06T16:47:00.000Z",
+          "totalAmount": {
+            "amount": 29.48
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        },
+        {
+          "id": "R0100",
+          "dateTime": "2025-10-05T10:18:00.000Z",
+          "totalAmount": {
+            "amount": 20.93
+          },
+          "storeAddress": {
+            "street": "Teststraat",
+            "houseNumber": "1",
+            "postalCode": "1234AB",
+            "city": "Teststad",
+            "countryCode": "NLD"
+          }
+        }
+      ]
+    }
+  }
+}

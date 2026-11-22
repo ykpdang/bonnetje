@@ -1,0 +1,16 @@
+existingSecret: bonnetje-secrets
+
+config:
+  PUBLIC_URL: https://bonnetje.example.com
+  OIDC_ISSUER: https://idp.example.com/realms/home
+  OIDC_CLIENT_ID: bonnetje
+  DB_APP_ROLE: bonnetje_app
+
+ingress:
+  enabled: true
+  className: nginx
+  host: bonnetje.example.com
+  tls:
+    - secretName: bonnetje-tls
+      hosts:
+        - bonnetje.example.com

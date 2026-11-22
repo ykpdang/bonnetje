@@ -1,0 +1,48 @@
+# Applies the migrations as the owner role before an install or upgrade. The Secret must
+# already exist, because hooks run before the release's own resources.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "bonnetje.fullname" . }}-migrate
+  labels:
+    {{- include "bonnetje.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        {{- include "bonnetje.selectorLabels" (list . "migrate") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- include "bonnetje.pullSecrets" . | nindent 6 }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "bonnetje.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["alembic", "upgrade", "head"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          env:
+            {{- include "bonnetje.configEnv" . | nindent 12 }}
+            {{- include "bonnetje.secretEnv" (list . "BONNETJE_DATABASE_URL") | nindent 12 }}
+            {{- include "bonnetje.secretEnv" (list . "BONNETJE_DATABASE_MIGRATION_URL") | nindent 12 }}
+            {{- include "bonnetje.secretEnv" (list . "BONNETJE_SESSION_SECRET") | nindent 12 }}
+            {{- include "bonnetje.secretEnv" (list . "BONNETJE_TOKEN_ENCRYPTION_KEY") | nindent 12 }}
+          resources:
+            {{- toYaml .Values.migrate.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

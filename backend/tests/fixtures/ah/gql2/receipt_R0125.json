@@ -1,0 +1,123 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0125",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 819179,
+          "quantity": 1,
+          "name": "MOGU KOKOSN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 4.29
+          },
+          "deposit": {
+            "amount": 0.25
+          },
+          "indicators": []
+        },
+        {
+          "id": 66663,
+          "quantity": 1,
+          "name": "TORTILLA C W",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.09
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 752390,
+          "quantity": 1,
+          "name": "SOEP IN ZAK",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 4.49
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 830900,
+          "quantity": 1,
+          "name": "ROOMKAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.19
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 748342,
+          "quantity": 1,
+          "name": "GG KIPFILET",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.39
+          },
+          "deposit": null,
+          "indicators": []
+        }
+      ],
+      "discounts": null,
+      "discountTotal": {
+        "amount": 0
+      },
+      "stamps": {
+        "quantity": 30,
+        "amount": {
+          "amount": 3
+        }
+      },
+      "promotions": [
+        {
+          "name": "MIJN AH MILES PREMIUM",
+          "quantity": 12
+        }
+      ],
+      "payments": [
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 18.7
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 1.28
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 1.28
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 18.7
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

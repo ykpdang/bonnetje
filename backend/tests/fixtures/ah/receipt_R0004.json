@@ -1,0 +1,198 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0004",
+      "products": [
+        {
+          "id": 814278,
+          "quantity": 1,
+          "name": "ZWITS KAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 6.04
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 43303,
+          "quantity": 1,
+          "name": "KITKAT",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 32699,
+          "quantity": 1,
+          "name": "TONY'S CHOCO",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.69
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 697992,
+          "quantity": 1,
+          "name": "VEGAN FRIKAN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.19
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 642628,
+          "quantity": 1,
+          "name": "AFTER EIGHT",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 81315,
+          "quantity": 1,
+          "name": "MORA CHEESEM",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 4.39
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 791486,
+          "quantity": 1,
+          "name": "HAKAPPELMOES",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.19
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 773325,
+          "quantity": 1,
+          "name": "AVIKO AARD",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 809213,
+          "quantity": 1,
+          "name": "AARDAPPEL",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.39
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 855148,
+          "quantity": 1,
+          "name": "KESBEKE",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 810957,
+          "quantity": 1,
+          "name": "KES AUGURKEN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.35
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "type": "BONUS",
+          "name": "ALLEKITKATRE",
+          "amount": {
+            "amount": -0.5
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "ALLEKESBEKET",
+          "amount": {
+            "amount": -1.21
+          }
+        },
+        {
+          "type": "200",
+          "name": "MIJN AH MILES",
+          "amount": {
+            "amount": -1
+          }
+        }
+      ],
+      "stamps": {
+        "quantity": 28,
+        "amount": {
+          "amount": 2.8
+        }
+      },
+      "total": {
+        "amount": 31.29
+      },
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

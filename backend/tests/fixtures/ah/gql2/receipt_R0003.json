@@ -1,0 +1,356 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0003",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 103960,
+          "quantity": 2,
+          "name": "PAPRIKA ROOD",
+          "weight": null,
+          "price": {
+            "amount": 0.85
+          },
+          "amount": {
+            "amount": 1.7
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 20961,
+          "quantity": 1,
+          "name": "BROCCOLI",
+          "weight": {
+            "amount": 0.758,
+            "unit": "KG"
+          },
+          "price": {
+            "amount": 2.98
+          },
+          "amount": {
+            "amount": 2.26
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 596488,
+          "quantity": 1,
+          "name": "CHERRYTOMAAT",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.19
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusBox",
+              "discount": "BB",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 69057,
+          "quantity": 1,
+          "name": "MONINI OLIE",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 11.19
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 857103,
+          "quantity": 1,
+          "name": "LA MORENA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 611135,
+          "quantity": 1,
+          "name": "AH JALAPENOS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 562088,
+          "quantity": 1,
+          "name": "CHIPS SALT",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.99
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 686822,
+          "quantity": 3,
+          "name": "JALAPENO GRN",
+          "weight": null,
+          "price": {
+            "amount": 0.65
+          },
+          "amount": {
+            "amount": 1.95
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 748690,
+          "quantity": 1,
+          "name": "TENDER FRIED",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.89
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 571527,
+          "quantity": 1,
+          "name": "CUISINE KNOF",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 731985,
+          "quantity": 2,
+          "name": "AH KAAS",
+          "weight": null,
+          "price": {
+            "amount": 2.79
+          },
+          "amount": {
+            "amount": 5.58
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 688470,
+          "quantity": 1,
+          "name": "VLOER VOLK",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.45
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 522202,
+          "quantity": 1,
+          "name": "AH OLIJVEN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.3
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 30361,
+          "quantity": 1,
+          "name": "AH BIO SOUR",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.29
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 842083,
+          "quantity": 1,
+          "name": "AH SAP",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": {
+            "amount": 0.25
+          },
+          "indicators": null
+        },
+        {
+          "id": 78656,
+          "quantity": 1,
+          "name": "CHARLIE'S",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.15
+          },
+          "deposit": {
+            "amount": 0.15
+          },
+          "indicators": [
+            {
+              "name": "bonusBox",
+              "discount": "BB",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 5279,
+          "quantity": 1,
+          "name": "MORTADELLA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "type": "BONUS",
+          "name": "BIOPREMIUMST",
+          "amount": {
+            "amount": -0.13
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "TERRAPREMIUM",
+          "amount": {
+            "amount": -0.25
+          }
+        },
+        {
+          "type": "BBOX",
+          "name": "ExcJuanita25",
+          "amount": {
+            "amount": -0.64
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "MBSPECIALITE",
+          "amount": {
+            "amount": -0.58
+          }
+        },
+        {
+          "type": "BBOX",
+          "name": "Charlie",
+          "amount": {
+            "amount": -0.23
+          }
+        }
+      ],
+      "discountTotal": {
+        "amount": 1.83
+      },
+      "stamps": {
+        "quantity": 50,
+        "amount": {
+          "amount": 5
+        }
+      },
+      "promotions": [
+        {
+          "name": "eSPAARZEGELS PREMIUM",
+          "quantity": 10
+        },
+        {
+          "name": "MIJN AH MILES",
+          "quantity": 20
+        }
+      ],
+      "payments": [
+        {
+          "method": "KOOPZEGELS",
+          "amount": {
+            "amount": 52
+          }
+        },
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 4.46
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 4.22
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 4.22
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 56.46
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

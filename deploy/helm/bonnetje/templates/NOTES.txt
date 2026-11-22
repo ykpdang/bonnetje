@@ -1,0 +1,18 @@
+Bonnetje {{ .Release.Name }} is installed.
+
+{{- if .Values.ingress.enabled }}
+Open https://{{ .Values.ingress.host }}
+{{- else }}
+No ingress is configured. To reach the api locally:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "bonnetje.fullname" . }} 8080:{{ .Values.api.service.port }}
+{{- end }}
+
+Login needs HTTPS: BONNETJE_PUBLIC_URL ({{ .Values.config.PUBLIC_URL | default "unset" }}) must be an https URL.
+On a new install, create the first admin at {{ .Values.config.PUBLIC_URL }}/setup with the setup token from the api log (printed once). To make a new one:
+  kubectl --namespace {{ .Release.Namespace }} exec deploy/{{ include "bonnetje.fullname" . }}-api -- python -m bonnetje.cli setup-token
+{{- if not .Values.config.TRUSTED_PROXIES }}
+WARNING: config.TRUSTED_PROXIES is empty, so the api trusts only 127.0.0.1 and sees every visitor as the ingress controller. After 20 failed attempts within an hour from anyone, every login from everyone waits up to 10 seconds. Set it to the pod network of the ingress controller.
+{{- else if ne .Values.api.service.type "ClusterIP" }}
+WARNING: api.service.type is {{ .Values.api.service.type }}. Clients that reach the api without the ingress, from an address in config.TRUSTED_PROXIES ({{ .Values.config.TRUSTED_PROXIES }}), can claim any client address. Narrow config.TRUSTED_PROXIES to the ingress controller's pod network.
+{{- end }}
+The worker runs as a single replica. Do not scale it.

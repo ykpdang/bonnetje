@@ -1,0 +1,81 @@
+# Words that mean the same when matching alternatives (see bonnetje.insights.matching).
+#
+# This file is maintained by the developers. Users never edit it; the app reads it at start.
+#
+# How to add a group:
+#   - Put it on one line under the section it belongs to, its members separated by " = ".
+#   - A member may be several words ("taco saus"). Write members the way titles write them;
+#     case, accents and punctuation do not matter ("jus d'orange" is "jus d orange").
+#   - Plurals and diminutives mostly need no member of their own: words are compared after
+#     removing endings such as -en, -s and -tjes. Add a form when a test shows it is missed.
+#   - A word belongs to one group only. To widen a group, add members to it.
+#   - A line with one word marks it as a flavour or variety word without synonyms.
+#   - Add a unit test with the two titles the group is for (tests/test_matching.py).
+#
+# Sections:
+#   [diet]     When the product has the word, an alternative must have it too. An alternative
+#              may have it when the product does not.
+#   [variety]  Flavours and varieties. Sharing one counts as sharing a distinctive word; an
+#              alternative with one the product lacks is another variant and never matches.
+#   [same]     Words for the same thing. Sharing one counts as sharing a distinctive word;
+#              nothing else.
+
+[diet]
+light = lite
+zero = suikervrij = sugarfree
+volkoren = wholegrain = wholewheat
+
+[variety]
+bufala = buffel = buffalo = bufalo
+cherry = cherrytomaten = honingtomaten = snoeptomaten = cocktailtomaten = cocktail = ciliegini = cerise = cerises = kers = kersen
+sinaasappel = orange = sinaasappelsap = jus d'orange = vers geperst sinaasappelsap = vers geperst sap sinaasappel
+kokos = coconut = coco
+aardbei = aardbeien = strawberry
+vanille = vanilla
+hazelnoot = hazelnoten = hazelnut
+passievrucht = passionfruit = passion = maracuja
+citroen = lemon
+limoen = lime
+perzik = peach
+framboos = frambozen = raspberry
+chilli = chili
+knoflook = garlic
+verde = groen = groene = green = genovese
+geraspt = geraspte = raspkaas = grated
+pistache = pistachio
+honing = honey
+peer = pear
+mango
+appel = apple
+karamel = caramel
+chocolade = chocolate = choco
+kruiden = tuinkruiden = herbs
+bieslook
+cranberry
+bosfruit
+watermeloen = watermelon
+ananas = pineapple
+gember = ginger
+truffel = truffle
+matcha
+banaan = banana
+kiwi
+blauwe
+zwarte
+kerrie = curry
+pittig = pittige = spicy = hot
+satesaus = satay
+carne
+spinazie = spinaci
+ricotta
+harissa
+paprika
+tomaat = tomato
+ui = uien = onion
+gehaktballetjes = balletjes
+
+[same]
+halloumi = grillkaas
+knakworst = knakworsten = knaks = hotdog = hotdogs = frankfurter = frankfurters
+salsa = taco saus = taco sauce = tacosaus
+augurk = augurken = augurkjes = dwarsligger = dwarsliggers

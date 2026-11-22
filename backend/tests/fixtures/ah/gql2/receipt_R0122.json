@@ -1,0 +1,115 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0122",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 687106,
+          "quantity": 1,
+          "name": "STARB VANIL",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.99
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 748039,
+          "quantity": 1,
+          "name": "STARB COFFEE",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.09
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 846099,
+          "quantity": 1,
+          "name": "VS WORST",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.69
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 819933,
+          "quantity": 1,
+          "name": "GEITENKAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.25
+          },
+          "deposit": null,
+          "indicators": []
+        }
+      ],
+      "discounts": null,
+      "discountTotal": {
+        "amount": 0
+      },
+      "stamps": {
+        "quantity": 16,
+        "amount": {
+          "amount": 1.6
+        }
+      },
+      "promotions": [
+        {
+          "name": "MIJN AH MILES PREMIUM",
+          "quantity": 6
+        }
+      ],
+      "payments": [
+        {
+          "method": "EMBALLAGE",
+          "amount": {
+            "amount": 0.15
+          }
+        },
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 9.47
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 0.66
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 0.66
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 9.62
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

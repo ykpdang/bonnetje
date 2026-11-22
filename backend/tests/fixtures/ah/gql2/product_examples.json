@@ -1,0 +1,3252 @@
+{
+ "bonus-and-deposit-crate-2708": {
+  "id": 2708,
+  "hqId": 46554,
+  "title": "Hertog Jan Pilsener bier krat",
+  "brand": "Hertog Jan",
+  "category": "Bier, wijn, aperitieven/Pils krat",
+  "salesUnitSize": "24 x 30 cl",
+  "summary": "Bij Hertog Jan brouwen we uit liefde voor bier. Met vakmanschap, passie en de allerbeste ingredienten. Natuurzuiver water, de smaakvolste hop en geselecteerde mout maken onze pilsener zo bijzonder.",
+  "privateLabel": false,
+  "icons": [
+   "AVAILABLE_IN_STORE"
+  ],
+  "webPath": "/producten/product/wi2708/hertog-jan-pilsener-bier-krat",
+  "isSample": false,
+  "isSponsored": null,
+  "isDeactivated": false,
+  "isMedicine": false,
+  "shopType": "AH",
+  "additionalInformation": "Onze pilsener is het visitekaartje van Hertog jan. We brouwen elke dag uit liefde voor bier, op onze eigen Manier met vakmanschap, passie en de beste ingredienten. Met zorgvuldig geselecteerde ingredienten en de kunde van onze Brouwers krijgt het bier zijn prachtige gouden kleur en een mooie, volle schuimkraag. Een bier om trots op te zijn.",
+  "hasListPrice": false,
+  "ageCheck": true,
+  "taxonomies": [
+   {
+    "id": 6406,
+    "name": "Bier, wijn, aperitieven",
+    "slug": "bier-wijn-aperitieven",
+    "parents": [
+     0
+    ],
+    "children": [
+     1753,
+     21048,
+     2139,
+     1701,
+     1473,
+     1462,
+     6956,
+     18401,
+     11796,
+     20867
+    ]
+   },
+   {
+    "id": 1753,
+    "name": "Bier",
+    "slug": "bier",
+    "parents": [
+     6406
+    ],
+    "children": [
+     2137,
+     18399,
+     2139,
+     18403,
+     20752
+    ]
+   },
+   {
+    "id": 2137,
+    "name": "Bier pils",
+    "slug": "bier-pils",
+    "parents": [
+     1753
+    ],
+    "children": [
+     2493,
+     2135,
+     1798,
+     1311,
+     2146
+    ]
+   },
+   {
+    "id": 1798,
+    "name": "Pils krat",
+    "slug": "pils-krat",
+    "parents": [
+     2137
+    ],
+    "children": []
+   }
+  ],
+  "taxonomyPath": [
+   {
+    "id": 6406,
+    "name": "Bier, wijn, aperitieven"
+   },
+   {
+    "id": 1753,
+    "name": "Bier"
+   },
+   {
+    "id": 2137,
+    "name": "Bier pils"
+   },
+   {
+    "id": 1798,
+    "name": "Pils krat"
+   }
+  ],
+  "priceV2": {
+   "now": {
+    "amount": 16.49,
+    "formatted": "€16.49",
+    "formattedV2": "€16.49"
+   },
+   "was": {
+    "amount": 21.99,
+    "formatted": "€21.99",
+    "formattedV2": "€21.99"
+   },
+   "discount": {
+    "type": "Normal",
+    "title": "Alle Hertog Jan multipacks of kratten*",
+    "description": "25% korting",
+    "subtitle": null,
+    "promotionType": "NATIONAL",
+    "tieredOffer": [],
+    "segmentId": 820123,
+    "segmentType": "AH",
+    "theme": "BONUS",
+    "productCount": 28
+   },
+   "promotionLabel": {
+    "type": null,
+    "tiers": [
+     {
+      "mechanism": "PERCENTAGE",
+      "description": "25% korting",
+      "amount": null,
+      "price": null,
+      "percentage": 25.0,
+      "count": null,
+      "freeCount": null,
+      "unit": null
+     }
+    ]
+   },
+   "promotionLabels": [
+    {
+     "title": null,
+     "variant": "DISCOUNT",
+     "topText": "25%",
+     "centerText": null,
+     "bottomText": "korting"
+    }
+   ],
+   "unitInfo": {
+    "description": "LT",
+    "price": {
+     "amount": 3.05,
+     "formatted": "€3.05",
+     "formattedV2": "€3.05"
+    }
+   }
+  },
+  "price": {
+   "now": {
+    "amount": 21.99,
+    "formatted": "€ 21,99",
+    "formattedV2": "€21.99"
+   },
+   "was": {
+    "amount": 21.99,
+    "formatted": "€ 21,99",
+    "formattedV2": "€21.99"
+   },
+   "discount": null,
+   "unitInfo": {
+    "description": "LT",
+    "price": {
+     "amount": 3.05,
+     "formatted": "€ 3,05",
+     "formattedV2": "€3.05"
+    }
+   }
+  },
+  "listPrice": null,
+  "availability": {
+   "isOrderable": true,
+   "isVisible": true,
+   "availabilityLabel": null,
+   "maxUnits": null,
+   "online": {
+    "status": "AVAILABLE",
+    "availableFrom": null
+   }
+  },
+  "properties": [
+   {
+    "code": "np_boost",
+    "values": [
+     "deboost"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_store_department",
+    "values": [
+     "Houdbaar"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_free_of_sugar",
+    "values": [
+     "Ja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_grape",
+    "values": [],
+    "icon": null
+   },
+   {
+    "code": "da_free_of_alcohol",
+    "values": [
+     "Nee"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_salted_or_not_salted",
+    "values": [
+     "Ongezouten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_sugar_added_or_no_sugar_added",
+    "values": [
+     "Geen toegevoegde suikers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_type_of_grain",
+    "values": [
+     "Gerst",
+     "Mais"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_exclude_dieet_veganistisch",
+    "values": [
+     "Veganistisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_exclude_dieet_vegetarisch",
+    "values": [
+     "Vegetarisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_suiker",
+    "values": [
+     "Laag suiker"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_vet",
+    "values": [
+     "Laag vet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_zout",
+    "values": [
+     "Laag zout"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_exclude_intolerance_geen_gluten",
+    "values": [
+     "Geen gluten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lactose",
+    "values": [
+     "Geen lactose"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_selderij",
+    "values": [
+     "Geen selderij"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_eieren",
+    "values": [
+     "Geen eieren"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_vis",
+    "values": [
+     "Geen vis"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lupine",
+    "values": [
+     "Geen lupine"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_melk",
+    "values": [
+     "Geen melk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_mosterd",
+    "values": [
+     "Geen mosterd"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_pindas",
+    "values": [
+     "Geen pinda's"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sesam",
+    "values": [
+     "Geen sesam"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_soja",
+    "values": [
+     "Geen soja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sulfiet",
+    "values": [
+     "Geen sulfiet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_noten",
+    "values": [
+     "Geen noten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_kreeftachtigen",
+    "values": [
+     "Geen kreeftachtigen (schaaldieren)"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_schelpdieren",
+    "values": [
+     "Geen schelpdieren (schaaldieren)"
+    ],
+    "icon": null
+   }
+  ],
+  "imagesV2": [
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303432?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   },
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303430?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   }
+  ],
+  "imagePack": [
+   {
+    "angle": "HERO",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303432?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303432?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303432?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   },
+   {
+    "angle": "ANGLE_4D3",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303430?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303430?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303739303430?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   }
+  ],
+  "nutritionalInfo": null,
+  "variants": [],
+  "tradeItem": {
+   "gtin": "08710956001151",
+   "nutritions": [
+    {
+     "basisQuantity": "100.0 Milliliter",
+     "basisQuantityDescription": "",
+     "preparationState": "Onbereide",
+     "servingSize": null,
+     "nutrients": [
+      {
+       "name": "Energie",
+       "value": "170.0 kJ (41.0 kcal)",
+       "type": "ENER-",
+       "dailyValue": null
+      },
+      {
+       "name": "Vet",
+       "value": "0.0 g",
+       "type": "FAT",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan verzadigd",
+       "value": "0.0 g",
+       "type": "FASAT",
+       "dailyValue": null
+      },
+      {
+       "name": "Koolhydraten",
+       "value": "3.0 g",
+       "type": "CHOAVL",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan suikers",
+       "value": "0.1 g",
+       "type": "SUGAR-",
+       "dailyValue": null
+      },
+      {
+       "name": "Eiwitten",
+       "value": "0.4 g",
+       "type": "PRO-",
+       "dailyValue": null
+      },
+      {
+       "name": "Zout",
+       "value": "0.0 g",
+       "type": "SALTEQ",
+       "dailyValue": null
+      }
+     ]
+    }
+   ],
+   "ingredients": {
+    "statement": "Ingrediënten: Water, GERSTEMOUT, maïs, GERST, hop, hopextract",
+    "allergens": {
+     "contains": [
+      "Gerst",
+      "Glutenbevattende Granen"
+     ],
+     "mayContain": null,
+     "freeFrom": null,
+     "list": null
+    }
+   },
+   "contents": {
+    "statement": null,
+    "netContents": [
+     "30.0 Centiliter"
+    ]
+   },
+   "usage": {
+    "instructions": []
+   },
+   "storage": {
+    "instructions": [
+     "Koel en donker bewaren."
+    ]
+   },
+   "origin": null,
+   "description": {
+    "descriptions": [
+     "Bier Cat. 1 Alc. 5,1% Vol.",
+     "Drink niet als je rijdt"
+    ]
+   },
+   "feedingInstructions": null
+  }
+ },
+ "deposit-drink-567970": {
+  "id": 567970,
+  "hqId": 6859,
+  "title": "Spa Touch cherry bruisend",
+  "brand": "Spa",
+  "category": "Frisdrank, sappen, water/Water met smaak",
+  "salesUnitSize": "1 l",
+  "summary": "Spa touch cherry is bruisend water met fruitige kerssmaak. Dit water met smaak bevat geen suiker, zoetstoffen of calorieen.",
+  "privateLabel": false,
+  "icons": [
+   "NUTRISCORE_B",
+   "VEGAN",
+   "AVAILABLE_IN_STORE"
+  ],
+  "webPath": "/producten/product/wi567970/spa-touch-cherry-bruisend",
+  "isSample": false,
+  "isSponsored": null,
+  "isDeactivated": false,
+  "isMedicine": false,
+  "shopType": "AH",
+  "additionalInformation": "Spa touch cherry combineert bruisend natuurlijk mineraalwater met natuurlijke aroma's van kers. Zonder suiker, zoetstoffen, calorieen of kunstmatige additieven. De fles is ideaal om gekoeld te delen aan tafel. Serveer goed gekoeld.",
+  "hasListPrice": false,
+  "ageCheck": false,
+  "taxonomies": [
+   {
+    "id": 20130,
+    "name": "Frisdrank, sappen, water",
+    "slug": "frisdrank-sappen-water",
+    "parents": [
+     0
+    ],
+    "children": [
+     5586,
+     20913,
+     20914,
+     4124,
+     20915,
+     2223,
+     8304,
+     20916,
+     1677,
+     4925,
+     19628,
+     9464,
+     1083
+    ]
+   },
+   {
+    "id": 19628,
+    "name": "Water, water met smaak, vitamin water",
+    "slug": "water-water-met-smaak-vitamin-water",
+    "parents": [
+     20130
+    ],
+    "children": [
+     5624,
+     5622,
+     2221,
+     9970,
+     20916
+    ]
+   },
+   {
+    "id": 2221,
+    "name": "Water met smaak",
+    "slug": "water-met-smaak",
+    "parents": [
+     19628
+    ],
+    "children": []
+   }
+  ],
+  "taxonomyPath": [
+   {
+    "id": 20130,
+    "name": "Frisdrank, sappen, water"
+   },
+   {
+    "id": 19628,
+    "name": "Water, water met smaak, vitamin water"
+   },
+   {
+    "id": 2221,
+    "name": "Water met smaak"
+   }
+  ],
+  "priceV2": {
+   "now": {
+    "amount": 1.79,
+    "formatted": "€1.79",
+    "formattedV2": "€1.79"
+   },
+   "was": {
+    "amount": 1.79,
+    "formatted": "€1.79",
+    "formattedV2": "€1.79"
+   },
+   "discount": null,
+   "promotionLabel": null,
+   "promotionLabels": [],
+   "unitInfo": {
+    "description": "LT",
+    "price": {
+     "amount": 1.79,
+     "formatted": "€1.79",
+     "formattedV2": "€1.79"
+    }
+   }
+  },
+  "price": {
+   "now": {
+    "amount": 1.79,
+    "formatted": "€ 1,79",
+    "formattedV2": "€1.79"
+   },
+   "was": {
+    "amount": 1.79,
+    "formatted": "€ 1,79",
+    "formattedV2": "€1.79"
+   },
+   "discount": null,
+   "unitInfo": {
+    "description": "LT",
+    "price": {
+     "amount": 1.79,
+     "formatted": "€ 1,79",
+     "formattedV2": "€1.79"
+    }
+   }
+  },
+  "listPrice": null,
+  "availability": {
+   "isOrderable": true,
+   "isVisible": true,
+   "availabilityLabel": null,
+   "maxUnits": null,
+   "online": {
+    "status": "AVAILABLE",
+    "availableFrom": null
+   }
+  },
+  "properties": [
+   {
+    "code": "da_taste",
+    "values": [
+     "Kers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_store_department",
+    "values": [
+     "Houdbaar"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_carbonation_intensity",
+    "values": [
+     "bruisend"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_free_of_sugar",
+    "values": [
+     "Ja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_grape",
+    "values": [],
+    "icon": null
+   },
+   {
+    "code": "da_salted_or_not_salted",
+    "values": [
+     "Ongezouten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_sugar_added_or_no_sugar_added",
+    "values": [
+     "Geen toegevoegde suikers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "nutriscore",
+    "values": [
+     "B"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_veganistisch",
+    "values": [
+     "Veganistisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_vegetarisch",
+    "values": [
+     "Vegetarisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_suiker",
+    "values": [
+     "Laag suiker"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_vet",
+    "values": [
+     "Laag vet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_zout",
+    "values": [
+     "Laag zout"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_gluten",
+    "values": [
+     "Geen gluten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lactose",
+    "values": [
+     "Geen lactose"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_selderij",
+    "values": [
+     "Geen selderij"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_eieren",
+    "values": [
+     "Geen eieren"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_vis",
+    "values": [
+     "Geen vis"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lupine",
+    "values": [
+     "Geen lupine"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_melk",
+    "values": [
+     "Geen melk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_mosterd",
+    "values": [
+     "Geen mosterd"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_pindas",
+    "values": [
+     "Geen pinda's"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sesam",
+    "values": [
+     "Geen sesam"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_soja",
+    "values": [
+     "Geen soja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sulfiet",
+    "values": [
+     "Geen sulfiet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_noten",
+    "values": [
+     "Geen noten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_kreeftachtigen",
+    "values": [
+     "Geen kreeftachtigen (schaaldieren)"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_schelpdieren",
+    "values": [
+     "Geen schelpdieren (schaaldieren)"
+    ],
+    "icon": null
+   }
+  ],
+  "imagesV2": [
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303638363633?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   }
+  ],
+  "imagePack": [
+   {
+    "angle": "HERO",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303638363633?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303638363633?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130303638363633?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   }
+  ],
+  "nutritionalInfo": null,
+  "variants": [
+   {
+    "type": "SECONDARY",
+    "label": "4 stuks",
+    "product": {
+     "id": 611832,
+     "title": "Spa Touch cherry bruisend 4-pack",
+     "salesUnitSize": "4 stuks"
+    }
+   },
+   {
+    "type": "SECONDARY",
+    "label": "6 stuks",
+    "product": {
+     "id": 611833,
+     "title": "Spa Touch cherry bruisend 6-pack",
+     "salesUnitSize": "6 stuks"
+    }
+   }
+  ],
+  "tradeItem": {
+   "gtin": "05410013813620",
+   "nutritions": [
+    {
+     "basisQuantity": "100.0 Milliliter",
+     "basisQuantityDescription": "",
+     "preparationState": "Onbereide",
+     "servingSize": null,
+     "nutrients": [
+      {
+       "name": "Energie",
+       "value": "0.0 kcal (1.0 kJ)",
+       "type": "ENER-",
+       "dailyValue": null
+      },
+      {
+       "name": "Vet",
+       "value": "0.0 g",
+       "type": "FAT",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan verzadigd",
+       "value": "0.0 g",
+       "type": "FASAT",
+       "dailyValue": null
+      },
+      {
+       "name": "Koolhydraten",
+       "value": "0.0 g",
+       "type": "CHOAVL",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan suikers",
+       "value": "0.0 g",
+       "type": "SUGAR-",
+       "dailyValue": null
+      },
+      {
+       "name": "Eiwitten",
+       "value": "0.0 g",
+       "type": "PRO-",
+       "dailyValue": null
+      },
+      {
+       "name": "Zout",
+       "value": "0.0 g",
+       "type": "SALTEQ",
+       "dailyValue": null
+      }
+     ]
+    }
+   ],
+   "ingredients": {
+    "statement": "INGREDIENTEN: Koolzuurhoudend natuurlijk mineraalwater 99,9% (bron : Marie-Henriette), natuurlijke kers en appel aroma’s.",
+    "allergens": null
+   },
+   "contents": {
+    "statement": null,
+    "netContents": [
+     "100.0 Centiliter"
+    ]
+   },
+   "usage": {
+    "instructions": [
+     "Gekoeld drinken"
+    ]
+   },
+   "storage": {
+    "instructions": [
+     "Ten minste houdbaar tot einde: zie fles. Gekoeld drinken. Na opening 3 dagen houdbaar. Bewaar uit de zon, in een nette, droge, koele en geurloze omgeving."
+    ]
+   },
+   "origin": null,
+   "description": {
+    "descriptions": [
+     "Gearomatiseerde drank met natuurlijk aroma van kers en op basis van koolzuurhoudend natuurlijk mineraalwate",
+     "No kcal. Zonder suikers en zonder zoetstoffen."
+    ]
+   },
+   "feedingInstructions": null
+  }
+ },
+ "packaged-jar-216290": {
+  "id": 216290,
+  "hqId": 810957,
+  "title": "Kesbeke Amsterdamse augurkjes zoetzuur",
+  "brand": "Kesbeke",
+  "category": "Groente, aardappelen/Augurken",
+  "salesUnitSize": "0,58 l",
+  "summary": "Middelgrote augurken op zoetzure azijn.",
+  "privateLabel": false,
+  "icons": [
+   "NUTRISCORE_A",
+   "AVAILABLE_IN_STORE"
+  ],
+  "webPath": "/producten/product/wi216290/kesbeke-amsterdamse-augurkjes-zoetzuur",
+  "isSample": false,
+  "isSponsored": null,
+  "isDeactivated": false,
+  "isMedicine": false,
+  "shopType": "AH",
+  "additionalInformation": "<p> Lekker zoetzuur op de specifieke zoete Kesbeke-smaak.  </p>",
+  "hasListPrice": false,
+  "ageCheck": false,
+  "taxonomies": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen",
+    "slug": "groente-aardappelen",
+    "parents": [
+     0
+    ],
+    "children": [
+     5159,
+     8552,
+     1262,
+     1789,
+     7086,
+     1342,
+     1768,
+     5897,
+     10151,
+     1419,
+     1709,
+     5898,
+     1945,
+     1385,
+     1628,
+     19790,
+     44383,
+     2723,
+     5883,
+     1125
+    ]
+   },
+   {
+    "id": 2723,
+    "name": "Groenteconserven",
+    "slug": "groenteconserven",
+    "parents": [
+     6401,
+     6409,
+     1125
+    ],
+    "children": [
+     20896,
+     9438,
+     10513,
+     20906,
+     20907,
+     20909,
+     9444,
+     10365,
+     2250,
+     2228,
+     9684,
+     4524,
+     10507
+    ]
+   },
+   {
+    "id": 2250,
+    "name": "Augurken, uitjes",
+    "slug": "augurken-uitjes",
+    "parents": [
+     2723
+    ],
+    "children": [
+     896,
+     1630,
+     9442
+    ]
+   },
+   {
+    "id": 896,
+    "name": "Augurken",
+    "slug": "augurken",
+    "parents": [
+     2250
+    ],
+    "children": []
+   }
+  ],
+  "taxonomyPath": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen"
+   },
+   {
+    "id": 2723,
+    "name": "Groenteconserven"
+   },
+   {
+    "id": 2250,
+    "name": "Augurken, uitjes"
+   },
+   {
+    "id": 896,
+    "name": "Augurken"
+   }
+  ],
+  "priceV2": {
+   "now": {
+    "amount": 2.35,
+    "formatted": "€2.35",
+    "formattedV2": "€2.35"
+   },
+   "was": {
+    "amount": 2.35,
+    "formatted": "€2.35",
+    "formattedV2": "€2.35"
+   },
+   "discount": null,
+   "promotionLabel": null,
+   "promotionLabels": [],
+   "unitInfo": {
+    "description": "LT",
+    "price": {
+     "amount": 7.83,
+     "formatted": "€7.83",
+     "formattedV2": "€7.83"
+    }
+   }
+  },
+  "price": {
+   "now": {
+    "amount": 2.35,
+    "formatted": "€ 2,35",
+    "formattedV2": "€2.35"
+   },
+   "was": {
+    "amount": 2.35,
+    "formatted": "€ 2,35",
+    "formattedV2": "€2.35"
+   },
+   "discount": null,
+   "unitInfo": {
+    "description": "LT",
+    "price": {
+     "amount": 7.83,
+     "formatted": "€ 7,83",
+     "formattedV2": "€7.83"
+    }
+   }
+  },
+  "listPrice": null,
+  "availability": {
+   "isOrderable": true,
+   "isVisible": true,
+   "availabilityLabel": null,
+   "maxUnits": null,
+   "online": {
+    "status": "AVAILABLE",
+    "availableFrom": null
+   }
+  },
+  "properties": [
+   {
+    "code": "np_soort",
+    "values": [
+     "augurken"
+    ],
+    "icon": null
+   },
+   {
+    "code": "np_smaak",
+    "values": [
+     "zoetzuur"
+    ],
+    "icon": null
+   },
+   {
+    "code": "np_vorm",
+    "values": [
+     "heel"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_taste",
+    "values": [
+     "Augurk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_store_department",
+    "values": [
+     "Houdbaar"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_free_of_sugar",
+    "values": [
+     "Nee"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_grape",
+    "values": [],
+    "icon": null
+   },
+   {
+    "code": "da_a_taste_experience",
+    "values": [
+     "Zoet",
+     "Zuur"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_regionalism",
+    "values": [
+     "Amsterdams"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_salted_or_not_salted",
+    "values": [
+     "Gezouten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_sugar_added_or_no_sugar_added",
+    "values": [
+     "Geen toegevoegde suikers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "nutriscore",
+    "values": [
+     "A"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_veganistisch",
+    "values": [
+     "Veganistisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_vegetarisch",
+    "values": [
+     "Vegetarisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_suiker",
+    "values": [
+     "Laag suiker"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_vet",
+    "values": [
+     "Laag vet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_zout",
+    "values": [
+     "Laag zout"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_gluten",
+    "values": [
+     "Geen gluten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lactose",
+    "values": [
+     "Geen lactose"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_selderij",
+    "values": [
+     "Geen selderij"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_eieren",
+    "values": [
+     "Geen eieren"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_vis",
+    "values": [
+     "Geen vis"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lupine",
+    "values": [
+     "Geen lupine"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_melk",
+    "values": [
+     "Geen melk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_exclude_intolerance_geen_mosterd",
+    "values": [
+     "Geen mosterd"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_pindas",
+    "values": [
+     "Geen pinda's"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sesam",
+    "values": [
+     "Geen sesam"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_soja",
+    "values": [
+     "Geen soja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sulfiet",
+    "values": [
+     "Geen sulfiet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_noten",
+    "values": [
+     "Geen noten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_kreeftachtigen",
+    "values": [
+     "Geen kreeftachtigen (schaaldieren)"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_schelpdieren",
+    "values": [
+     "Geen schelpdieren (schaaldieren)"
+    ],
+    "icon": null
+   }
+  ],
+  "imagesV2": [
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130313835333637?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   }
+  ],
+  "imagePack": [
+   {
+    "angle": "ANGLE_2D1",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130313835333637?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130313835333637?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_4354523130313835333637?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   }
+  ],
+  "nutritionalInfo": null,
+  "variants": [],
+  "tradeItem": {
+   "gtin": "08711271110887",
+   "nutritions": [
+    {
+     "basisQuantity": "100.0 Gram",
+     "basisQuantityDescription": "",
+     "preparationState": "Onbereide",
+     "servingSize": null,
+     "nutrients": [
+      {
+       "name": "Energie",
+       "value": "71.0 kJ (17.0 kcal)",
+       "type": "ENER-",
+       "dailyValue": null
+      },
+      {
+       "name": "Vet",
+       "value": "0.4 g",
+       "type": "FAT",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan verzadigd",
+       "value": "0.0 g",
+       "type": "FASAT",
+       "dailyValue": null
+      },
+      {
+       "name": "Koolhydraten",
+       "value": "1.1 g",
+       "type": "CHOAVL",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan suikers",
+       "value": "0.9 g",
+       "type": "SUGAR-",
+       "dailyValue": null
+      },
+      {
+       "name": "Voedingsvezel",
+       "value": "1.5 g",
+       "type": "FIBTG",
+       "dailyValue": null
+      },
+      {
+       "name": "Eiwitten",
+       "value": "1.5 g",
+       "type": "PRO-",
+       "dailyValue": null
+      },
+      {
+       "name": "Zout",
+       "value": "0.25 g",
+       "type": "SALTEQ",
+       "dailyValue": null
+      }
+     ]
+    }
+   ],
+   "ingredients": {
+    "statement": "Ingrediënten: augurk, water, azijn, MOSTERDZAAD, zout, zoetstof: sacharine, aroma, kleurstof: riboflavine (vitamine B).",
+    "allergens": {
+     "contains": [
+      "Mosterd"
+     ],
+     "mayContain": null,
+     "freeFrom": null,
+     "list": null
+    }
+   },
+   "contents": {
+    "statement": null,
+    "netContents": [
+     "580.0 Milliliter"
+    ]
+   },
+   "usage": null,
+   "storage": {
+    "instructions": [
+     "Na opening gekoeld bewaren, beperkt houdbaar"
+    ]
+   },
+   "origin": null,
+   "description": {
+    "descriptions": [
+     "Augurken, zoetzuur met zoetstof"
+    ]
+   },
+   "feedingInstructions": null
+  }
+ },
+ "per-piece-629727": {
+  "id": 629727,
+  "hqId": 103960,
+  "title": "AH Buitenbeentjes Paprika rood",
+  "brand": "AH Buitenbeentjes",
+  "category": "Groente, aardappelen/Paprika",
+  "salesUnitSize": "per stuk",
+  "summary": "Het buitenbeentje paprika ziet er misschien nét even anders uit, maar doet niets onder in smaak, kwaliteit of houdbaarheid. De samenstelling (kleur paprika) kan verschillen.",
+  "privateLabel": true,
+  "icons": [
+   "NUTRISCORE_A",
+   "AVAILABLE_IN_STORE"
+  ],
+  "webPath": "/producten/product/wi629727/ah-buitenbeentjes-paprika-rood",
+  "isSample": false,
+  "isSponsored": null,
+  "isDeactivated": false,
+  "isMedicine": false,
+  "shopType": "AH",
+  "additionalInformation": null,
+  "hasListPrice": false,
+  "ageCheck": false,
+  "taxonomies": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen",
+    "slug": "groente-aardappelen",
+    "parents": [
+     0
+    ],
+    "children": [
+     5159,
+     8552,
+     1262,
+     1789,
+     7086,
+     1342,
+     1768,
+     5897,
+     10151,
+     1419,
+     1709,
+     5898,
+     1945,
+     1385,
+     1628,
+     19790,
+     44383,
+     2723,
+     5883,
+     1125
+    ]
+   },
+   {
+    "id": 1768,
+    "name": "Paprika, courgette, aubergine",
+    "slug": "paprika-courgette-aubergine",
+    "parents": [
+     6401,
+     1125
+    ],
+    "children": [
+     1397,
+     5214,
+     2709
+    ]
+   },
+   {
+    "id": 1397,
+    "name": "Paprika",
+    "slug": "paprika",
+    "parents": [
+     1768
+    ],
+    "children": []
+   }
+  ],
+  "taxonomyPath": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen"
+   },
+   {
+    "id": 1768,
+    "name": "Paprika, courgette, aubergine"
+   },
+   {
+    "id": 1397,
+    "name": "Paprika"
+   }
+  ],
+  "priceV2": {
+   "now": {
+    "amount": 0.85,
+    "formatted": "€0.85",
+    "formattedV2": "€0.85"
+   },
+   "was": {
+    "amount": 0.85,
+    "formatted": "€0.85",
+    "formattedV2": "€0.85"
+   },
+   "discount": null,
+   "promotionLabel": null,
+   "promotionLabels": [],
+   "unitInfo": null
+  },
+  "price": {
+   "now": {
+    "amount": 0.85,
+    "formatted": "€ 0,85",
+    "formattedV2": "€0.85"
+   },
+   "was": {
+    "amount": 0.85,
+    "formatted": "€ 0,85",
+    "formattedV2": "€0.85"
+   },
+   "discount": null,
+   "unitInfo": null
+  },
+  "listPrice": null,
+  "availability": {
+   "isOrderable": true,
+   "isVisible": true,
+   "availabilityLabel": null,
+   "maxUnits": null,
+   "online": {
+    "status": "AVAILABLE",
+    "availableFrom": null
+   }
+  },
+  "properties": [
+   {
+    "code": "da_taste",
+    "values": [
+     "Paprika"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_store_department",
+    "values": [
+     "Vers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_free_of_sugar",
+    "values": [
+     "Nee"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_salted_or_not_salted",
+    "values": [
+     "Ongezouten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_sugar_added_or_no_sugar_added",
+    "values": [
+     "Geen toegevoegde suikers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "nutriscore",
+    "values": [
+     "A"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_veganistisch",
+    "values": [
+     "Veganistisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_vegetarisch",
+    "values": [
+     "Vegetarisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_vet",
+    "values": [
+     "Laag vet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_zout",
+    "values": [
+     "Laag zout"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_gluten",
+    "values": [
+     "Geen gluten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lactose",
+    "values": [
+     "Geen lactose"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_selderij",
+    "values": [
+     "Geen selderij"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_eieren",
+    "values": [
+     "Geen eieren"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_vis",
+    "values": [
+     "Geen vis"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lupine",
+    "values": [
+     "Geen lupine"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_melk",
+    "values": [
+     "Geen melk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_mosterd",
+    "values": [
+     "Geen mosterd"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_pindas",
+    "values": [
+     "Geen pinda's"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sesam",
+    "values": [
+     "Geen sesam"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_soja",
+    "values": [
+     "Geen soja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sulfiet",
+    "values": [
+     "Geen sulfiet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_noten",
+    "values": [
+     "Geen noten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_kreeftachtigen",
+    "values": [
+     "Geen kreeftachtigen (schaaldieren)"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_schelpdieren",
+    "values": [
+     "Geen schelpdieren (schaaldieren)"
+    ],
+    "icon": null
+   }
+  ],
+  "imagesV2": [
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_413652664e617955516d3249733133543275506a6f77?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   }
+  ],
+  "imagePack": [
+   {
+    "angle": "ANGLE_2D1",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_413652664e617955516d3249733133543275506a6f77?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_413652664e617955516d3249733133543275506a6f77?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_413652664e617955516d3249733133543275506a6f77?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   }
+  ],
+  "nutritionalInfo": null,
+  "variants": [],
+  "tradeItem": {
+   "gtin": "08719587386903",
+   "nutritions": [
+    {
+     "basisQuantity": "100.0 Gram",
+     "basisQuantityDescription": "",
+     "preparationState": "Onbereide",
+     "servingSize": "100.0 Gram",
+     "nutrients": [
+      {
+       "name": "Energie",
+       "value": "105.0 kJ (25.0 kcal)",
+       "type": "ENER-",
+       "dailyValue": null
+      },
+      {
+       "name": "Vet",
+       "value": "0.1 g",
+       "type": "FAT",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan verzadigd",
+       "value": "0.0 g",
+       "type": "FASAT",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan onverzadigd",
+       "value": "0.1 g",
+       "type": "X_FUNS",
+       "dailyValue": null
+      },
+      {
+       "name": "Koolhydraten",
+       "value": "4.3 g",
+       "type": "CHOAVL",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan suikers",
+       "value": "4.3 g",
+       "type": "SUGAR-",
+       "dailyValue": null
+      },
+      {
+       "name": "Voedingsvezel",
+       "value": "1.8 g",
+       "type": "FIBTG",
+       "dailyValue": null
+      },
+      {
+       "name": "Eiwitten",
+       "value": "0.8 g",
+       "type": "PRO-",
+       "dailyValue": null
+      },
+      {
+       "name": "Zout",
+       "value": "0.0 g",
+       "type": "SALTEQ",
+       "dailyValue": null
+      },
+      {
+       "name": "Folaat",
+       "value": "41.0 µg",
+       "type": "FOL",
+       "dailyValue": "20.0%"
+      },
+      {
+       "name": "Vitamine B6 / Pyridoxine",
+       "value": "0.29 mg",
+       "type": "VITB6-",
+       "dailyValue": "20.0%"
+      },
+      {
+       "name": "Vitamine C",
+       "value": "150.0 mg",
+       "type": "VITC-",
+       "dailyValue": "187.0%"
+      },
+      {
+       "name": "Vitamine E",
+       "value": "3.1 mg",
+       "type": "VITE-",
+       "dailyValue": "25.0%"
+      }
+     ]
+    }
+   ],
+   "ingredients": {
+    "statement": "Ingrediënten: \nWaarvan toegevoegde suikers 0.00g per 100 gram en waarvan toegevoegd zout 0.00g per 100 gram",
+    "allergens": {
+     "contains": null,
+     "mayContain": null,
+     "freeFrom": [
+      "Schaaldieren",
+      "Eieren",
+      "Vis",
+      "Melk",
+      "Pinda's",
+      "Sesamzaad",
+      "Sulfieten",
+      "Glutenbevattende Granen",
+      "Soja",
+      "Selderij",
+      "Mosterd",
+      "Gerst",
+      "Khorasan",
+      "Haver",
+      "Spelt",
+      "Lactose",
+      "Lupine",
+      "Rogge",
+      "Amandel",
+      "Cashewnoot",
+      "Hazelnoot",
+      "Macadamianoot",
+      "Pecannoot",
+      "Paranoot",
+      "Pistachenoot",
+      "Walnoot",
+      "Weekdieren",
+      "Tarwe"
+     ],
+     "list": null
+    }
+   },
+   "contents": {
+    "statement": null,
+    "netContents": [
+     "1.0 Stuks"
+    ]
+   },
+   "usage": {
+    "instructions": []
+   },
+   "storage": {
+    "instructions": [
+     "Bewaren: buiten de koelkast."
+    ]
+   },
+   "origin": {
+    "provenance": [
+     "#Maand;\tOorsprong",
+     "#Januari;\tMarokko / Spanje",
+     "#Februari;\tMarokko / Spanje",
+     "#Maart;\tMarokko / Spanje",
+     "#April;\tMarokko / Spanje",
+     "#Mei;\tMarokko / Spanje",
+     "#Juni;\tMarokko / Spanje",
+     "#Juli;\tMarokko / Spanje",
+     "#Augustus;\tMarokko / Spanje",
+     "#September;\tMarokko / Spanje",
+     "#Oktober;\tMarokko / Spanje",
+     "#November;\tMarokko / Spanje",
+     "#December;\tMarokko / Spanje",
+     "Het land van oorsprong kan door onvoorziene omstandigheden afwijken van deze kalender."
+    ]
+   },
+   "description": {
+    "descriptions": [
+     "Rode paprika",
+     "Inhoud: 1 stuk"
+    ]
+   },
+   "feedingInstructions": null
+  }
+ },
+ "per-piece-premium-discount-466127": {
+  "id": 466127,
+  "hqId": 715890,
+  "title": "AH Biologisch Broccoli",
+  "brand": "AH Biologisch",
+  "category": "Groente, aardappelen/Broccoli",
+  "salesUnitSize": "per stuk",
+  "summary": "Deze biologische broccoli is lekker knapperig. Kook de broccoli in slechts een paar minuten of roerbak in kleine roosjes dan blijven ze extra knapperig.",
+  "privateLabel": true,
+  "icons": [
+   "NUTRISCORE_A",
+   "LOCALLY_PRODUCED",
+   "ORGANIC",
+   "AVAILABLE_IN_STORE"
+  ],
+  "webPath": "/producten/product/wi466127/ah-biologisch-broccoli",
+  "isSample": false,
+  "isSponsored": null,
+  "isDeactivated": false,
+  "isMedicine": false,
+  "shopType": "AH",
+  "additionalInformation": "<p>  . </p>\n  <p>  .  </p>",
+  "hasListPrice": false,
+  "ageCheck": false,
+  "taxonomies": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen",
+    "slug": "groente-aardappelen",
+    "parents": [
+     0
+    ],
+    "children": [
+     5159,
+     8552,
+     1262,
+     1789,
+     7086,
+     1342,
+     1768,
+     5897,
+     10151,
+     1419,
+     1709,
+     5898,
+     1945,
+     1385,
+     1628,
+     19790,
+     44383,
+     2723,
+     5883,
+     1125
+    ]
+   },
+   {
+    "id": 5898,
+    "name": "Bloemkool, broccoli, spruitjes",
+    "slug": "bloemkool-broccoli-spruitjes",
+    "parents": [
+     6401,
+     1125
+    ],
+    "children": [
+     5193,
+     5195,
+     1586
+    ]
+   },
+   {
+    "id": 5195,
+    "name": "Broccoli",
+    "slug": "broccoli",
+    "parents": [
+     5898
+    ],
+    "children": []
+   }
+  ],
+  "taxonomyPath": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen"
+   },
+   {
+    "id": 5898,
+    "name": "Bloemkool, broccoli, spruitjes"
+   },
+   {
+    "id": 5195,
+    "name": "Broccoli"
+   }
+  ],
+  "priceV2": {
+   "now": {
+    "amount": 2.51,
+    "formatted": "€2.51",
+    "formattedV2": "€2.51"
+   },
+   "was": {
+    "amount": 2.79,
+    "formatted": "€2.79",
+    "formattedV2": "€2.79"
+   },
+   "discount": {
+    "type": "Normal",
+    "title": "Bio Premium Stuks",
+    "description": "10% KORTING",
+    "subtitle": null,
+    "promotionType": "PERSONAL",
+    "tieredOffer": [],
+    "segmentId": 803465,
+    "segmentType": "PREMIUM",
+    "theme": "PREMIUM",
+    "productCount": 1753
+   },
+   "promotionLabel": {
+    "type": "PREMIUM",
+    "tiers": [
+     {
+      "mechanism": "PERCENTAGE",
+      "description": "10% korting",
+      "amount": null,
+      "price": null,
+      "percentage": 10.0,
+      "count": null,
+      "freeCount": null,
+      "unit": null
+     }
+    ]
+   },
+   "promotionLabels": [
+    {
+     "title": "Premium",
+     "variant": "PREMIUM",
+     "topText": "10%",
+     "centerText": null,
+     "bottomText": "korting"
+    }
+   ],
+   "unitInfo": null
+  },
+  "price": {
+   "now": {
+    "amount": 2.51,
+    "formatted": "€ 2,51",
+    "formattedV2": "€2.51"
+   },
+   "was": {
+    "amount": 2.79,
+    "formatted": "€ 2,79",
+    "formattedV2": "€2.79"
+   },
+   "discount": {
+    "type": "Normal",
+    "description": "10% KORTING",
+    "segmentId": 803465
+   },
+   "unitInfo": null
+  },
+  "listPrice": null,
+  "availability": {
+   "isOrderable": true,
+   "isVisible": true,
+   "availabilityLabel": null,
+   "maxUnits": null,
+   "online": {
+    "status": "AVAILABLE",
+    "availableFrom": null
+   }
+  },
+  "properties": [
+   {
+    "code": "np_biologisch",
+    "values": [
+     "biologisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_kenmerk",
+    "values": [
+     "biologisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_cutting_method",
+    "values": [
+     "Stuk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_taste",
+    "values": [
+     "Broccoli"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_store_department",
+    "values": [
+     "Vers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_free_of_sugar",
+    "values": [
+     "Ja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "np_lokaal",
+    "values": [
+     "nederland"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_salted_or_not_salted",
+    "values": [
+     "Ongezouten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_sugar_added_or_no_sugar_added",
+    "values": [
+     "Geen toegevoegde suikers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "nutriscore",
+    "values": [
+     "A"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_veganistisch",
+    "values": [
+     "Veganistisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_vegetarisch",
+    "values": [
+     "Vegetarisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_suiker",
+    "values": [
+     "Laag suiker"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_vet",
+    "values": [
+     "Laag vet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_laag_zout",
+    "values": [
+     "Laag zout"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_gluten",
+    "values": [
+     "Geen gluten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lactose",
+    "values": [
+     "Geen lactose"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_selderij",
+    "values": [
+     "Geen selderij"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_eieren",
+    "values": [
+     "Geen eieren"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_vis",
+    "values": [
+     "Geen vis"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lupine",
+    "values": [
+     "Geen lupine"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_melk",
+    "values": [
+     "Geen melk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_mosterd",
+    "values": [
+     "Geen mosterd"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_pindas",
+    "values": [
+     "Geen pinda's"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sesam",
+    "values": [
+     "Geen sesam"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_soja",
+    "values": [
+     "Geen soja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sulfiet",
+    "values": [
+     "Geen sulfiet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_noten",
+    "values": [
+     "Geen noten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_kreeftachtigen",
+    "values": [
+     "Geen kreeftachtigen (schaaldieren)"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_schelpdieren",
+    "values": [
+     "Geen schelpdieren (schaaldieren)"
+    ],
+    "icon": null
+   }
+  ],
+  "imagesV2": [
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_7a6278725f39727854566d4d744c306f4c5370783177?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   },
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_457953354d334e6c526461634172734c6a4950693477?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   }
+  ],
+  "imagePack": [
+   {
+    "angle": "ANGLE_2D1",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_7a6278725f39727854566d4d744c306f4c5370783177?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_7a6278725f39727854566d4d744c306f4c5370783177?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_7a6278725f39727854566d4d744c306f4c5370783177?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   },
+   {
+    "angle": "ANGLE_5D2",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_457953354d334e6c526461634172734c6a4950693477?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_457953354d334e6c526461634172734c6a4950693477?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_457953354d334e6c526461634172734c6a4950693477?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   }
+  ],
+  "nutritionalInfo": null,
+  "variants": [],
+  "tradeItem": {
+   "gtin": "08718907172820",
+   "nutritions": [
+    {
+     "basisQuantity": "100.0 Gram",
+     "basisQuantityDescription": "250 gram",
+     "preparationState": "Onbereide",
+     "servingSize": "100.0 Gram",
+     "nutrients": [
+      {
+       "name": "Energie",
+       "value": "112.0 kJ (27.0 kcal)",
+       "type": "ENER-",
+       "dailyValue": null
+      },
+      {
+       "name": "Vet",
+       "value": "0.7 g",
+       "type": "FAT",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan verzadigd",
+       "value": "0.1 g",
+       "type": "FASAT",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan onverzadigd",
+       "value": "0.4 g",
+       "type": "X_FUNS",
+       "dailyValue": null
+      },
+      {
+       "name": "Koolhydraten",
+       "value": "0.7 g",
+       "type": "CHOAVL",
+       "dailyValue": null
+      },
+      {
+       "name": "waarvan suikers",
+       "value": "0.5 g",
+       "type": "SUGAR-",
+       "dailyValue": null
+      },
+      {
+       "name": "Voedingsvezel",
+       "value": "3.1 g",
+       "type": "FIBTG",
+       "dailyValue": null
+      },
+      {
+       "name": "Eiwitten",
+       "value": "2.9 g",
+       "type": "PRO-",
+       "dailyValue": null
+      },
+      {
+       "name": "Zout",
+       "value": "0.03 g",
+       "type": "SALTEQ",
+       "dailyValue": null
+      },
+      {
+       "name": "Vitamine K",
+       "value": "185.0 µg",
+       "type": "VITK",
+       "dailyValue": "246.0%"
+      }
+     ]
+    }
+   ],
+   "ingredients": {
+    "statement": "Ingrediënten: \nWaarvan toegevoegde suikers 0.00g per 100 gram en waarvan toegevoegd zout 0.00g per 100 gram\nEU Landbouw",
+    "allergens": {
+     "contains": null,
+     "mayContain": null,
+     "freeFrom": [
+      "Schaaldieren",
+      "Eieren",
+      "Vis",
+      "Melk",
+      "Pinda's",
+      "Sesamzaad",
+      "Sulfieten",
+      "Glutenbevattende Granen",
+      "Soja",
+      "Selderij",
+      "Mosterd",
+      "Gerst",
+      "Khorasan",
+      "Haver",
+      "Spelt",
+      "Lactose",
+      "Lupine",
+      "Rogge",
+      "Amandel",
+      "Cashewnoot",
+      "Hazelnoot",
+      "Macadamianoot",
+      "Pecannoot",
+      "Paranoot",
+      "Pistachenoot",
+      "Walnoot",
+      "Weekdieren",
+      "Tarwe"
+     ],
+     "list": null
+    }
+   },
+   "contents": {
+    "statement": null,
+    "netContents": [
+     "400.0 Gram"
+    ]
+   },
+   "usage": null,
+   "storage": {
+    "instructions": [
+     "na aankoop bewaren in de koelkast."
+    ]
+   },
+   "origin": {
+    "provenance": [
+     "Klasse: 1",
+     "#Maand;\tOorsprong",
+     "#Januari;\tSpanje",
+     "#Februari;\tSpanje",
+     "#Maart;\tSpanje",
+     "#April;\tSpanje",
+     "#Mei;\tNederland / Spanje",
+     "#Juni;\tNederland",
+     "#Juli;\tNederland",
+     "#Augustus;\tNederland",
+     "#September;\tNederland",
+     "#Oktober;\tNederland / Spanje",
+     "#November;\tSpanje",
+     "#December;\tSpanje",
+     "Het land van oorsprong kan door onvoorziene omstandigheden afwijken van deze kalender."
+    ]
+   },
+   "description": {
+    "descriptions": [
+     "Broccoli*",
+     "*Van biologische oorsprong.",
+     "Skal 001920",
+     "EU-bio-logo",
+     "NL-BIO-01"
+    ]
+   },
+   "feedingInstructions": null
+  }
+ },
+ "virtual-bundle-624161": {
+  "id": 624161,
+  "hqId": null,
+  "title": "Knorr Good potatoes broccoli en kaas 6-pack",
+  "brand": "Knorr",
+  "category": "Pasta, rijst, wereldkeuken/Hollandse maaltijdpakketten, mixen",
+  "salesUnitSize": "6 stuks",
+  "summary": null,
+  "privateLabel": false,
+  "icons": [
+   "AVAILABLE_IN_STORE"
+  ],
+  "webPath": "/producten/product/wi624161/knorr-good-potatoes-broccoli-en-kaas-6-pack",
+  "isSample": false,
+  "isSponsored": null,
+  "isDeactivated": false,
+  "isMedicine": false,
+  "shopType": "AH",
+  "additionalInformation": "Dit pakket wordt als losse artikelen geleverd.",
+  "hasListPrice": false,
+  "ageCheck": false,
+  "taxonomies": [
+   {
+    "id": 1796,
+    "name": "Pasta, rijst, wereldkeuken",
+    "slug": "pasta-rijst-wereldkeuken",
+    "parents": [
+     0
+    ],
+    "children": [
+     1405,
+     1451,
+     1326,
+     1014,
+     10206,
+     2235,
+     2239,
+     4182,
+     21300,
+     4539,
+     2246,
+     2229
+    ]
+   },
+   {
+    "id": 2229,
+    "name": "Maaltijdpakketten, maaltijdmixen",
+    "slug": "maaltijdpakketten-maaltijdmixen",
+    "parents": [
+     1796
+    ],
+    "children": [
+     4461,
+     4435,
+     1178,
+     1566,
+     2238,
+     6186,
+     4432,
+     4506,
+     4545,
+     2231,
+     21088,
+     1303,
+     10207
+    ]
+   },
+   {
+    "id": 2231,
+    "name": "Hollandse maaltijdpakketten, mixen",
+    "slug": "hollandse-maaltijdpakketten-mixen",
+    "parents": [
+     2246,
+     2229,
+     1303
+    ],
+    "children": []
+   }
+  ],
+  "taxonomyPath": [
+   {
+    "id": 1796,
+    "name": "Pasta, rijst, wereldkeuken"
+   },
+   {
+    "id": 2229,
+    "name": "Maaltijdpakketten, maaltijdmixen"
+   },
+   {
+    "id": 2231,
+    "name": "Hollandse maaltijdpakketten, mixen"
+   }
+  ],
+  "priceV2": {
+   "now": {
+    "amount": 8.93,
+    "formatted": "€8.93",
+    "formattedV2": "€8.93"
+   },
+   "was": {
+    "amount": 13.74,
+    "formatted": "€13.74",
+    "formattedV2": "€13.74"
+   },
+   "discount": {
+    "type": "Bundle",
+    "title": null,
+    "description": "35% volume voordeel",
+    "subtitle": null,
+    "promotionType": "AHONLINE",
+    "tieredOffer": null,
+    "segmentId": null,
+    "segmentType": "AH_ONLINE_ONLY",
+    "theme": "BONUS",
+    "productCount": null
+   },
+   "promotionLabel": {
+    "type": "ONLINE",
+    "tiers": [
+     {
+      "mechanism": "BUNDLE_BULK",
+      "description": "35% volume voordeel",
+      "amount": null,
+      "price": null,
+      "percentage": 35.0,
+      "count": null,
+      "freeCount": null,
+      "unit": null
+     }
+    ]
+   },
+   "promotionLabels": [
+    {
+     "title": "online",
+     "variant": "DISCOUNT",
+     "topText": "35%",
+     "centerText": "volume",
+     "bottomText": "voordeel"
+    }
+   ],
+   "unitInfo": {
+    "description": null,
+    "price": {
+     "amount": 13.74,
+     "formatted": "€13.74",
+     "formattedV2": "€13.74"
+    }
+   }
+  },
+  "price": {
+   "now": {
+    "amount": 8.93,
+    "formatted": "€ 8,93",
+    "formattedV2": "€8.93"
+   },
+   "was": {
+    "amount": 13.74,
+    "formatted": "€ 13,74",
+    "formattedV2": "€13.74"
+   },
+   "discount": {
+    "type": "Bundle",
+    "description": "35% volume voordeel",
+    "segmentId": null
+   },
+   "unitInfo": {
+    "description": null,
+    "price": {
+     "amount": 13.74,
+     "formatted": "€ 13,74",
+     "formattedV2": "€13.74"
+    }
+   }
+  },
+  "listPrice": null,
+  "availability": {
+   "isOrderable": true,
+   "isVisible": true,
+   "availabilityLabel": null,
+   "maxUnits": null,
+   "online": {
+    "status": "AVAILABLE",
+    "availableFrom": null
+   }
+  },
+  "properties": [],
+  "imagesV2": [
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_6e465f794e6f727454656548496a6f504a354d636a41?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   }
+  ],
+  "imagePack": [
+   {
+    "angle": "ANGLE_2D1",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_6e465f794e6f727454656548496a6f504a354d636a41?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_6e465f794e6f727454656548496a6f504a354d636a41?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_6e465f794e6f727454656548496a6f504a354d636a41?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   }
+  ],
+  "nutritionalInfo": null,
+  "variants": [
+   {
+    "type": "PRIMARY",
+    "label": "los",
+    "product": {
+     "id": 606900,
+     "title": "Knorr Good potatoes broccoli en kaas",
+     "salesUnitSize": "50 g"
+    }
+   },
+   {
+    "type": "SECONDARY",
+    "label": "2 stuks",
+    "product": {
+     "id": 624159,
+     "title": "Knorr Good potatoes broccoli en kaas 2-pack",
+     "salesUnitSize": "2 stuks"
+    }
+   },
+   {
+    "type": "SECONDARY",
+    "label": "4 stuks",
+    "product": {
+     "id": 624160,
+     "title": "Knorr Good potatoes broccoli en kaas 4-pack",
+     "salesUnitSize": "4 stuks"
+    }
+   }
+  ],
+  "tradeItem": null
+ },
+ "weighed-loose-210154": {
+  "id": 210154,
+  "hqId": 20961,
+  "title": "AH Broccoli",
+  "brand": "AH",
+  "category": "Groente, aardappelen/Broccoli",
+  "salesUnitSize": "los per 500 g",
+  "summary": "Let op: dit product wordt in de winkel gewogen om de exacte prijs vast te stellen",
+  "privateLabel": true,
+  "icons": [
+   "PRICE_FAVORITE",
+   "NUTRISCORE_A",
+   "LOCALLY_PRODUCED",
+   "AVAILABLE_IN_STORE"
+  ],
+  "webPath": "/producten/product/wi210154/ah-broccoli",
+  "isSample": false,
+  "isSponsored": null,
+  "isDeactivated": false,
+  "isMedicine": false,
+  "shopType": "AH",
+  "additionalInformation": null,
+  "hasListPrice": false,
+  "ageCheck": false,
+  "taxonomies": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen",
+    "slug": "groente-aardappelen",
+    "parents": [
+     0
+    ],
+    "children": [
+     5159,
+     8552,
+     1262,
+     1789,
+     7086,
+     1342,
+     1768,
+     5897,
+     10151,
+     1419,
+     1709,
+     5898,
+     1945,
+     1385,
+     1628,
+     19790,
+     44383,
+     2723,
+     5883,
+     1125
+    ]
+   },
+   {
+    "id": 5898,
+    "name": "Bloemkool, broccoli, spruitjes",
+    "slug": "bloemkool-broccoli-spruitjes",
+    "parents": [
+     6401,
+     1125
+    ],
+    "children": [
+     5193,
+     5195,
+     1586
+    ]
+   },
+   {
+    "id": 5195,
+    "name": "Broccoli",
+    "slug": "broccoli",
+    "parents": [
+     5898
+    ],
+    "children": []
+   }
+  ],
+  "taxonomyPath": [
+   {
+    "id": 6401,
+    "name": "Groente, aardappelen"
+   },
+   {
+    "id": 5898,
+    "name": "Bloemkool, broccoli, spruitjes"
+   },
+   {
+    "id": 5195,
+    "name": "Broccoli"
+   }
+  ],
+  "priceV2": {
+   "now": {
+    "amount": 0.99,
+    "formatted": "€0.99",
+    "formattedV2": "€0.99"
+   },
+   "was": {
+    "amount": 1.29,
+    "formatted": "€1.29",
+    "formattedV2": "€1.29"
+   },
+   "discount": {
+    "type": "Normal",
+    "title": "AH Broccoli",
+    "description": "500 GRAM VOOR 0.99",
+    "subtitle": null,
+    "promotionType": "NATIONAL",
+    "tieredOffer": [],
+    "segmentId": 833319,
+    "segmentType": "AH",
+    "theme": "BONUS",
+    "productCount": 2
+   },
+   "promotionLabel": {
+    "type": null,
+    "tiers": [
+     {
+      "mechanism": "WEIGHT",
+      "description": "per 500 GRAM voor €0.99",
+      "amount": null,
+      "price": 0.99,
+      "percentage": null,
+      "count": 500,
+      "freeCount": null,
+      "unit": "GRAM"
+     }
+    ]
+   },
+   "promotionLabels": [
+    {
+     "title": null,
+     "variant": "DISCOUNT",
+     "topText": "500 gram",
+     "centerText": null,
+     "bottomText": "0.99"
+    }
+   ],
+   "unitInfo": null
+  },
+  "price": {
+   "now": {
+    "amount": 1.29,
+    "formatted": "€ 1,29",
+    "formattedV2": "€1.29"
+   },
+   "was": {
+    "amount": 1.29,
+    "formatted": "€ 1,29",
+    "formattedV2": "€1.29"
+   },
+   "discount": null,
+   "unitInfo": {
+    "description": "KG",
+    "price": {
+     "amount": 2.58,
+     "formatted": "€ 2,58",
+     "formattedV2": "€2.58"
+    }
+   }
+  },
+  "listPrice": null,
+  "availability": {
+   "isOrderable": false,
+   "isVisible": true,
+   "availabilityLabel": "Alleen in de winkel",
+   "maxUnits": null,
+   "online": {
+    "status": "AVAILABLE",
+    "availableFrom": null
+   }
+  },
+  "properties": [
+   {
+    "code": "np_goedkoopje",
+    "values": [
+     "prijsfavoriet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_taste",
+    "values": [
+     "Broccoli"
+    ],
+    "icon": null
+   },
+   {
+    "code": "da_store_department",
+    "values": [
+     "Vers"
+    ],
+    "icon": null
+   },
+   {
+    "code": "np_lokaal",
+    "values": [
+     "nederland"
+    ],
+    "icon": null
+   },
+   {
+    "code": "nutriscore",
+    "values": [
+     "A"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_veganistisch",
+    "values": [
+     "Veganistisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_dieet_vegetarisch",
+    "values": [
+     "Vegetarisch"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_exclude_dieet_laag_vet",
+    "values": [
+     "Laag vet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_exclude_dieet_laag_zout",
+    "values": [
+     "Laag zout"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_gluten",
+    "values": [
+     "Geen gluten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lactose",
+    "values": [
+     "Geen lactose"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_selderij",
+    "values": [
+     "Geen selderij"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_eieren",
+    "values": [
+     "Geen eieren"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_vis",
+    "values": [
+     "Geen vis"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_lupine",
+    "values": [
+     "Geen lupine"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_melk",
+    "values": [
+     "Geen melk"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_mosterd",
+    "values": [
+     "Geen mosterd"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_pindas",
+    "values": [
+     "Geen pinda's"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sesam",
+    "values": [
+     "Geen sesam"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_soja",
+    "values": [
+     "Geen soja"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_sulfiet",
+    "values": [
+     "Geen sulfiet"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_noten",
+    "values": [
+     "Geen noten"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_kreeftachtigen",
+    "values": [
+     "Geen kreeftachtigen (schaaldieren)"
+    ],
+    "icon": null
+   },
+   {
+    "code": "sp_include_intolerance_geen_schelpdieren",
+    "values": [
+     "Geen schelpdieren (schaaldieren)"
+    ],
+    "icon": null
+   }
+  ],
+  "imagesV2": [
+   {
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_335750456439566751696531384f7277616567364577?revLabel=1&rendition=200x200_WEBP&fileType=binary"
+    }
+   }
+  ],
+  "imagePack": [
+   {
+    "angle": "ANGLE_2D1",
+    "small": {
+     "url": "https://static.ah.nl/dam/product/AHI_335750456439566751696531384f7277616567364577?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+     "width": 200,
+     "height": 200
+    },
+    "medium": {
+     "url": "https://static.ah.nl/dam/product/AHI_335750456439566751696531384f7277616567364577?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+     "width": 400,
+     "height": 400
+    },
+    "large": {
+     "url": "https://static.ah.nl/dam/product/AHI_335750456439566751696531384f7277616567364577?revLabel=1&rendition=800x800_WEBP&fileType=binary",
+     "width": 800,
+     "height": 800
+    }
+   }
+  ],
+  "nutritionalInfo": null,
+  "variants": [],
+  "tradeItem": {
+   "gtin": "08718265123717",
+   "nutritions": null,
+   "ingredients": null,
+   "contents": {
+    "statement": null,
+    "netContents": [
+     "1.0 Stuks"
+    ]
+   },
+   "usage": null,
+   "storage": null,
+   "origin": null,
+   "description": {
+    "descriptions": [
+     "Broccoli"
+    ]
+   },
+   "feedingInstructions": null
+  }
+ }
+}

@@ -1,0 +1,175 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0002",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 580192,
+          "quantity": 1,
+          "name": "BIO BASILICU",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 715084,
+          "quantity": 2,
+          "name": "AH MOZZAREL",
+          "weight": null,
+          "price": {
+            "amount": 2.09
+          },
+          "amount": {
+            "amount": 4.18
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 728697,
+          "quantity": 1,
+          "name": "PETIT ST MRG",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 0.99
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 55200,
+          "quantity": 1,
+          "name": "SAINT NECTAI",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 6.99
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 610689,
+          "quantity": 1,
+          "name": "BIO STOKBR",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 509666,
+          "quantity": 2,
+          "name": "ARLA SKYR",
+          "weight": null,
+          "price": {
+            "amount": 2.19
+          },
+          "amount": {
+            "amount": 4.38
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 6859,
+          "quantity": 1,
+          "name": "SPA TOUCH",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.79
+          },
+          "deposit": {
+            "amount": 0.25
+          },
+          "indicators": null
+        }
+      ],
+      "discounts": [
+        {
+          "type": "BONUS",
+          "name": "BIOPREMIUMST",
+          "amount": {
+            "amount": -0.4
+          }
+        }
+      ],
+      "discountTotal": {
+        "amount": 0.4
+      },
+      "stamps": {
+        "quantity": 20,
+        "amount": {
+          "amount": 2
+        }
+      },
+      "promotions": [
+        {
+          "name": "eSPAARZEGELS PREMIUM",
+          "quantity": 8
+        },
+        {
+          "name": "MIJN AH MILES",
+          "quantity": 8
+        }
+      ],
+      "payments": [
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 24.16
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 1.81
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 1.81
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 24.16
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

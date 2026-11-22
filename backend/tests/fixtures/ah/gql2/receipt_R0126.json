@@ -1,0 +1,333 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0126",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 602895,
+          "quantity": 1,
+          "name": "AH BIMI",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusBox",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 596488,
+          "quantity": 1,
+          "name": "CHERRYTOMAAT",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.79
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 17180,
+          "quantity": 1,
+          "name": "LIGUORI",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.39
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 2451,
+          "quantity": 1,
+          "name": "AH SPEKJES",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.59
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            },
+            {
+              "name": "discountPercentage",
+              "discount": null,
+              "percentage": 35
+            }
+          ]
+        },
+        {
+          "id": 581905,
+          "quantity": 1,
+          "name": "AH EIEREN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 7504,
+          "quantity": 1,
+          "name": "LIPTON",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.29
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 800190,
+          "quantity": 1,
+          "name": "ROYAL BITLEM",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 0.85
+          },
+          "deposit": {
+            "amount": 0.15
+          },
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 17403,
+          "quantity": 1,
+          "name": "XOXO SODA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.79
+          },
+          "deposit": {
+            "amount": 0.15
+          },
+          "indicators": []
+        },
+        {
+          "id": 17402,
+          "quantity": 1,
+          "name": "XOXO SODA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.79
+          },
+          "deposit": {
+            "amount": 0.15
+          },
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 738748,
+          "quantity": 1,
+          "name": "OETKER PIZZA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 723520,
+          "quantity": 1,
+          "name": "PERLA CAPS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "type": "KRAS",
+          "name": "ROYALCLUB&RI",
+          "amount": {
+            "amount": -0.85
+          }
+        },
+        {
+          "type": "KRAS",
+          "name": "DR.OETKERMIN",
+          "amount": {
+            "amount": -3.99
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "BIO PREMIUM",
+          "amount": {
+            "amount": -0.25
+          }
+        },
+        {
+          "type": "KRAS",
+          "name": "XOXO33CL",
+          "amount": {
+            "amount": -1.79
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "TERRAPREMIUM",
+          "amount": {
+            "amount": -0.26
+          }
+        },
+        {
+          "type": "KRAS",
+          "name": "ALLEPERLASUP",
+          "amount": {
+            "amount": -3.49
+          }
+        },
+        {
+          "type": "KRAS",
+          "name": "LIPTONGRSTRA",
+          "amount": {
+            "amount": -3.29
+          }
+        },
+        {
+          "type": "BBOX",
+          "name": "ASPBROC",
+          "amount": {
+            "amount": -0.45
+          }
+        },
+        {
+          "type": "KRAS",
+          "name": "ALLELIGUORIP",
+          "amount": {
+            "amount": -2.39
+          }
+        },
+        {
+          "type": "35% K",
+          "name": "AH SPEKJES",
+          "amount": {
+            "amount": -0.82
+          }
+        }
+      ],
+      "discountTotal": {
+        "amount": 17.58
+      },
+      "stamps": {
+        "quantity": 22,
+        "amount": {
+          "amount": 2.2
+        }
+      },
+      "promotions": [
+        {
+          "name": "eSPAARZEGELS PREMIUM",
+          "quantity": 2
+        },
+        {
+          "name": "MIJN AH MILES PREMIUM",
+          "quantity": 8
+        }
+      ],
+      "payments": [
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 13.52
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 0.9
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 0.9
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 13.52
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

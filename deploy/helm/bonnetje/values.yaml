@@ -1,0 +1,115 @@
+image:
+  repository: ghcr.io/ykpdang/bonnetje
+  # Defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Name of an existing Secret in the release namespace. It must hold these keys:
+#   BONNETJE_DATABASE_URL            app role (not the table owner), used by api and worker
+#   BONNETJE_DATABASE_MIGRATION_URL  owner role, used only by the migration Job
+#   BONNETJE_SESSION_SECRET          at least 32 random characters
+#   BONNETJE_TOKEN_ENCRYPTION_KEY    Fernet key
+# and may hold these:
+#   BONNETJE_OIDC_CLIENT_SECRET      OIDC client secret, when OIDC login is used
+#   BONNETJE_SETUP_TOKEN             token to create the first admin, at least 24
+#                                    characters; when left out, the api makes a random one
+#                                    and prints it once in its log
+# Postgres is external; the chart does not install a database.
+existingSecret: ""
+
+# Non-secret settings, passed as BONNETJE_<NAME> environment variables. Empty ones are left
+# out, so the application's default applies.
+config:
+  AUTH_MODE: "normal"
+  PUBLIC_URL: ""
+  # OIDC login is offered when both are set.
+  OIDC_ISSUER: ""
+  OIDC_CLIENT_ID: ""
+  # The name on the login button. Defaults to the first part of the issuer host name.
+  OIDC_PROVIDER_NAME: ""
+  # IP addresses or networks (comma-separated) of the ingress controller pods. Only they may
+  # tell the api the real client address, which the login limit per address uses. The
+  # default trusts every private range, which holds the pod network of common clusters
+  # (10.42.0.0/16 on k3s, 10.244.0.0/16 on kubeadm with flannel). That is safe while the api
+  # Service is a ClusterIP reached only through the ingress; any pod in the cluster can then
+  # claim any client address, though. Narrow it to the ingress controller's pod network
+  # where you can. If it leaves out the ingress controller, every visitor shares its
+  # address, and failed logins from anyone make everyone's logins wait up to 10 seconds.
+  TRUSTED_PROXIES: "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+
+  # Admin-page settings. You can change these on the Admin page. Set one here only to fix
+  # it from cluster config: it is then locked on the Admin page.
+  # SYNC_HOUR: "6"
+  # NOTIFICATIONS_ENABLED: "true"
+  # NOTIFICATIONS_ALLOW_PRIVATE: "false"
+  # NOTIFICATIONS_MAX_TARGETS: "10"
+  # CATALOGUE_ENABLED: "true"
+  # CATALOGUE_INTERVAL_DAYS: "7"
+  # CATALOGUE_REQUESTS_PER_DAY: "400"
+  # SIMILAR_REQUESTS_PER_DAY: "30"
+  # ASSORTMENT_REQUESTS_PER_DAY: "300"
+  # SESSION_DAYS: "30"
+  # AUTH_LOCAL: "true"
+
+  # Other settings (DB_APP_ROLE, AH_*, DEV_ALLOWED_HOSTS) are listed in
+  # docs/configuration.md. Set them here the same way, without the BONNETJE_ prefix.
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+  tls: []
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+api:
+  replicas: 1
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# The worker always runs as a single replica with the Recreate strategy.
+worker:
+  # On SIGTERM the worker finishes its current sync (at most 50 minutes), so a Recreate
+  # upgrade waits for it. Keep this above that limit.
+  terminationGracePeriodSeconds: 3100
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+migrate:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi

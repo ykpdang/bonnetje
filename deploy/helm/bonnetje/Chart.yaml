@@ -1,0 +1,6 @@
+apiVersion: v2
+name: bonnetje
+description: Albert Heijn spend tracker (api, sync worker and migration hook)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

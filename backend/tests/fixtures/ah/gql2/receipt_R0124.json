@@ -1,0 +1,121 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0124",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 824119,
+          "quantity": 1,
+          "name": "AVIKO FRIES",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.49
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 807584,
+          "quantity": 1,
+          "name": "TAPENADE",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.09
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 722517,
+          "quantity": 1,
+          "name": "AH SLAGROOM",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.49
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 783867,
+          "quantity": 1,
+          "name": "GALBANI MASC",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.39
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 819967,
+          "quantity": 1,
+          "name": "KIPSTUCKJES",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 4.25
+          },
+          "deposit": null,
+          "indicators": []
+        }
+      ],
+      "discounts": null,
+      "discountTotal": {
+        "amount": 0
+      },
+      "stamps": {
+        "quantity": 28,
+        "amount": {
+          "amount": 2.8
+        }
+      },
+      "promotions": [
+        {
+          "name": "MIJN AH MILES PREMIUM",
+          "quantity": 10
+        }
+      ],
+      "payments": [
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 17.51
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 1.21
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 1.21
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 17.51
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

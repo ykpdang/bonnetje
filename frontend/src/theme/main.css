@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    background: var(--color-surface);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* A white card on the off-white ground. */
+@utility card {
+  background-color: var(--color-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* A select or other form field next to TextInput. */
+@utility field {
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-base);
+  background-color: var(--color-raised);
+  color: var(--color-fg);
+  padding: 7px 12px;
+}
+
+/* A row of toggle buttons; the pressed one is filled with the soft accent. */
+@utility segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-base);
+  background-color: var(--color-raised);
+  box-shadow: var(--shadow-card);
+}
+
+@utility segment {
+  padding: 4px 12px;
+  border-radius: 4px;
+  color: var(--color-muted);
+  &:hover {
+    color: var(--color-fg);
+  }
+  &[aria-pressed="true"] {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+    font-weight: 600;
+  }
+}
+
+/* A small text tab in a card header; the pressed one is underlined. */
+@utility tab-switch {
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+  &:hover {
+    color: var(--color-fg);
+  }
+  &[aria-pressed="true"] {
+    border-bottom-color: var(--color-fg);
+    color: var(--color-fg);
+    font-weight: 700;
+  }
+}
+
+/* The small uppercase label above a column or a number. */
+@utility caps {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

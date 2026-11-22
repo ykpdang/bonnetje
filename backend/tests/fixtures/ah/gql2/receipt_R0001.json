@@ -1,0 +1,222 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0001",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 103960,
+          "quantity": 4,
+          "name": "PAPRIKA ROOD",
+          "weight": null,
+          "price": {
+            "amount": 0.85
+          },
+          "amount": {
+            "amount": 3.4
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 810957,
+          "quantity": 1,
+          "name": "KES AUGURKEN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.35
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 9601,
+          "quantity": 1,
+          "name": "AH GRANOLA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.89
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 68597,
+          "quantity": 2,
+          "name": "RIJSTWAFELS",
+          "weight": null,
+          "price": {
+            "amount": 1.59
+          },
+          "amount": {
+            "amount": 3.18
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 842195,
+          "quantity": 1,
+          "name": "AH MELK",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.95
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 581905,
+          "quantity": 1,
+          "name": "BIO EIEREN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.79
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 791486,
+          "quantity": 1,
+          "name": "HAKAPPELMOES",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.19
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 804995,
+          "quantity": 1,
+          "name": "CAMP KWARK",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.99
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 5128,
+          "quantity": 1,
+          "name": "ZONNEBL OLIE",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.18
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 549733,
+          "quantity": 1,
+          "name": "AARDAPPELEN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.29
+          },
+          "deposit": null,
+          "indicators": null
+        }
+      ],
+      "discounts": [
+        {
+          "type": "BONUS",
+          "name": "BIOPREMIUMST",
+          "amount": {
+            "amount": -0.48
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "HAK",
+          "amount": {
+            "amount": -1.3
+          }
+        }
+      ],
+      "discountTotal": {
+        "amount": 1.78
+      },
+      "stamps": {
+        "quantity": 22,
+        "amount": {
+          "amount": 2.2
+        }
+      },
+      "promotions": [
+        {
+          "name": "eSPAARZEGELS PREMIUM",
+          "quantity": 8
+        },
+        {
+          "name": "MIJN AH MILES",
+          "quantity": 9
+        }
+      ],
+      "payments": [
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 25.63
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 1.93
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 1.93
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 25.63
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

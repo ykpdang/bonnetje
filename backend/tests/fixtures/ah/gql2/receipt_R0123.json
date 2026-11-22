@@ -1,0 +1,457 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0123",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 589512,
+          "quantity": 1,
+          "name": "AA DRINK",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.25
+          },
+          "deposit": {
+            "amount": 0.15
+          },
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 707065,
+          "quantity": 1,
+          "name": "DZH KAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.39
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 817843,
+          "quantity": 1,
+          "name": "VEG SLAGER",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.99
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 731985,
+          "quantity": 1,
+          "name": "AH KAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.79
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 835063,
+          "quantity": 1,
+          "name": "MOZZARELLA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 4.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusBox",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 821412,
+          "quantity": 1,
+          "name": "YOGHURT",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.45
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 686327,
+          "quantity": 1,
+          "name": "TESA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 8.69
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 825249,
+          "quantity": 1,
+          "name": "ARLA MELK",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.39
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 688372,
+          "quantity": 1,
+          "name": "ITALIAANSE",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 0.99
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 847992,
+          "quantity": 1,
+          "name": "GEITENKAAS H",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.69
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 855919,
+          "quantity": 1,
+          "name": "FTO RIJST",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 21267,
+          "quantity": 1,
+          "name": "AH BIO CITR",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 527671,
+          "quantity": 1,
+          "name": "RIBRUNDERLAP",
+          "weight": {
+            "amount": 0.864,
+            "unit": "KG"
+          },
+          "price": {
+            "amount": 14.99
+          },
+          "amount": {
+            "amount": 12.95
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 840764,
+          "quantity": 1,
+          "name": "LAMSBOUTPLAK",
+          "weight": {
+            "amount": 0.325,
+            "unit": "KG"
+          },
+          "price": {
+            "amount": 33.3
+          },
+          "amount": {
+            "amount": 10.82
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "discountPercentage",
+              "discount": null,
+              "percentage": 35
+            }
+          ]
+        },
+        {
+          "id": 796299,
+          "quantity": 1,
+          "name": "TROSTOMAAT",
+          "weight": {
+            "amount": 0.109,
+            "unit": "KG"
+          },
+          "price": {
+            "amount": 2.38
+          },
+          "amount": {
+            "amount": 0.26
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 602895,
+          "quantity": 2,
+          "name": "AH BIMI",
+          "weight": null,
+          "price": {
+            "amount": 2.99
+          },
+          "amount": {
+            "amount": 5.98
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 738410,
+          "quantity": 1,
+          "name": "GELE UIEN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.09
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 806127,
+          "quantity": 1,
+          "name": "KNOFLOOK",
+          "weight": {
+            "amount": 0.068,
+            "unit": "KG"
+          },
+          "price": {
+            "amount": 10.68
+          },
+          "amount": {
+            "amount": 0.73
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 596488,
+          "quantity": 1,
+          "name": "CHERRYTOMAAT",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.79
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 745534,
+          "quantity": 1,
+          "name": "AARDBEI NED",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 3.69
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 794408,
+          "quantity": 1,
+          "name": "ROMAINE SLA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 644401,
+          "quantity": 1,
+          "name": "AH VELDSLA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.09
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 508672,
+          "quantity": 1,
+          "name": "KOMKOMMER",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 0.89
+          },
+          "deposit": null,
+          "indicators": []
+        }
+      ],
+      "discounts": [
+        {
+          "type": "KRAS",
+          "name": "AA,SPORTWATE",
+          "amount": {
+            "amount": -1.25
+          }
+        },
+        {
+          "type": "BBOX",
+          "name": "ZANETTI",
+          "amount": {
+            "amount": -0.75
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "ALLEGVPSLA",
+          "amount": {
+            "amount": -0.42
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "BIO PREMIUM",
+          "amount": {
+            "amount": -0.69
+          }
+        },
+        {
+          "type": "35% K",
+          "name": "LAMSBOUTPLAK",
+          "amount": {
+            "amount": -3.79
+          }
+        }
+      ],
+      "discountTotal": {
+        "amount": 6.9
+      },
+      "stamps": {
+        "quantity": 154,
+        "amount": {
+          "amount": 15.4
+        }
+      },
+      "promotions": [
+        {
+          "name": "MIJN AH MILES PREMIUM",
+          "quantity": 60
+        }
+      ],
+      "payments": [
+        {
+          "method": "KOOPZEGELS",
+          "amount": {
+            "amount": 52
+          }
+        },
+        {
+          "method": "EMBALLAGE",
+          "amount": {
+            "amount": 1.1
+          }
+        },
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 35.93
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 6.86
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 5.35
+            }
+          },
+          {
+            "percentage": 21,
+            "amount": {
+              "amount": 1.51
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 89.03
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

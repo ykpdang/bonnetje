@@ -1,0 +1,197 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0109",
+      "products": [
+        {
+          "id": 75115,
+          "quantity": 4,
+          "name": "KASTEELBIER",
+          "weight": null,
+          "price": {
+            "amount": 2.19
+          },
+          "amount": {
+            "amount": 8.76
+          },
+          "deposit": {
+            "amount": 0.4
+          },
+          "indicators": []
+        },
+        {
+          "id": 600043,
+          "quantity": 1,
+          "name": "MINI APPELTA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.7
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 5478,
+          "quantity": 1,
+          "name": "AH CHILIKAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 9934,
+          "quantity": 1,
+          "name": "AH TOSTIKAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 815380,
+          "quantity": 1,
+          "name": "WITTE PITA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 0.75
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 508672,
+          "quantity": 2,
+          "name": "KOMKOMMER",
+          "weight": null,
+          "price": {
+            "amount": 0.95
+          },
+          "amount": {
+            "amount": 1.9
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 653889,
+          "quantity": 1,
+          "name": "ROOMKAAS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.19
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 847992,
+          "quantity": 1,
+          "name": "GEITENKAAS H",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.69
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 788168,
+          "quantity": 1,
+          "name": "KLUITSLA",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.29
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 536657,
+          "quantity": 1,
+          "name": "AUTODROP",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.99
+          },
+          "deposit": null,
+          "indicators": []
+        },
+        {
+          "id": 581905,
+          "quantity": 1,
+          "name": "AH EIEREN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": null,
+              "percentage": null
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "type": "BONUS",
+          "name": "IVW",
+          "amount": {
+            "amount": -0.5
+          }
+        },
+        {
+          "type": "BONUS",
+          "name": "BIO PREMIUM",
+          "amount": {
+            "amount": -0.25
+          }
+        }
+      ],
+      "stamps": {
+        "quantity": 56,
+        "amount": {
+          "amount": 5.6
+        }
+      },
+      "total": {
+        "amount": 34.99
+      },
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+legacy/
+.env
+.venv/
+__pycache__/
+*.py[oc]
+.ruff_cache/
+.pytest_cache/
+node_modules/
+dist/
+dev-dist/
+*.har
+.idea/
+.superpowers/
+docs/superpowers/
+.claude/worktrees/

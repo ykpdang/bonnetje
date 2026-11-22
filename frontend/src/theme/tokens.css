@@ -1,0 +1,252 @@
+/*
+ * Design tokens. Every color, font, spacing, radius and shadow value lives here.
+ *
+ * The block is "static" so Tailwind keeps every variable in the built CSS,
+ * including those that only JavaScript reads (charts, category colors).
+ *
+ * The look is calm and plain: a warm off-white ground, white cards with a
+ * faint shadow, stone greys for text and one burnt-orange accent.
+ */
+@theme static {
+  --font-sans: "Figtree Variable", Figtree, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+
+  --radius-base: 6px;
+  --radius-card: 8px;
+
+  /* Warm greys (stone). */
+  --color-gray-50: #f6f6f4;
+  --color-gray-100: #f0efec;
+  --color-gray-200: #e7e5e1;
+  --color-gray-300: #d6d3d1;
+  --color-gray-400: #a8a29e;
+  --color-gray-500: #716a65;
+  --color-gray-600: #57534e;
+  --color-gray-700: #44403c;
+  --color-gray-800: #292524;
+  --color-gray-900: #1c1917;
+  --color-gray-950: #161412;
+
+  --color-accent: #c2410c;
+  /* Darker accent for text on the soft accent fill. */
+  --color-accent-strong: #9a3412;
+  --color-accent-soft: #ffedd5;
+  /* Text on an accent fill, such as a primary button. */
+  --color-on-accent: #ffffff;
+
+  /* "up" is spending more (worse), "down" spending less (better). */
+  --color-up: #b91c1c;
+  --color-down: #15803d;
+  --color-warn: #92400e;
+  --color-warn-soft: #fef3c7;
+  --color-danger: #b91c1c;
+
+  /* The fill behind a bar row, and behind one that is over its limit. */
+  --color-bar: #ffedd5;
+  --color-bar-bad: #fee9e9;
+
+  /* The comparison line of a chart, drawn dashed. */
+  --color-chart-base: var(--color-gray-500);
+
+  /* Daily spending heatmap, from no spending to the most. */
+  --color-heat-0: var(--color-gray-100);
+  --color-heat-1: #fed7aa;
+  --color-heat-2: #fdba74;
+  --color-heat-3: #f97316;
+  --color-heat-4: #c2410c;
+
+  /*
+   * Category palette, light mode. Mirrored in palette.ts. Warm hues lead, and
+   * neighbouring colors differ in lightness as well as hue.
+   */
+  --color-cat-0: #c2410c;
+  --color-cat-1: #115e59;
+  --color-cat-2: #a16207;
+  --color-cat-3: #312e81;
+  --color-cat-4: #ea580c;
+  --color-cat-5: #0e7490;
+  --color-cat-6: #7c2d12;
+  --color-cat-7: #4d7c0f;
+  --color-cat-8: #9f1239;
+  --color-cat-9: #1d4ed8;
+  --color-cat-10: #db2777;
+  --color-cat-11: #6b21a8;
+  --color-cat-12: #b45309;
+  --color-cat-13: #15803d;
+  --color-cat-14: #a21caf;
+  --color-cat-15: #854d0e;
+
+  /* Nutri-Score tiles, green to red, with the letter color on top of them. */
+  --color-nutri-a: #166534;
+  --color-nutri-b: #3f6212;
+  --color-nutri-c: #854d0e;
+  --color-nutri-d: #9a3412;
+  --color-nutri-e: #991b1b;
+  --color-nutri-unknown: var(--color-gray-600);
+  --color-on-nutri: #ffffff;
+
+  /* Neutral tones for buckets that are not categories. */
+  --color-cat-unknown: var(--color-gray-500);
+  --color-cat-deposit: var(--color-gray-400);
+  --color-cat-stamps: var(--color-gray-600);
+  --color-cat-adjustment: var(--color-gray-300);
+  --color-cat-other: var(--color-gray-700);
+
+  /* Semantic colors, light mode. Redefined for dark mode below. */
+  --color-surface: var(--color-gray-50);
+  --color-raised: #ffffff;
+  --color-fg: var(--color-gray-900);
+  --color-muted: var(--color-gray-500);
+  --color-line: var(--color-gray-200);
+  /* The border of form fields, a step darker than other lines. */
+  --color-edge: var(--color-gray-300);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* The dark tokens apply when the system is dark and the light theme is not chosen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-accent: #fb923c;
+    --color-accent-strong: #fdba74;
+    --color-accent-soft: #4a2a14;
+    --color-on-accent: #1c1917;
+
+    --color-up: #f87171;
+    --color-down: #4ade80;
+    --color-warn: #fbbf24;
+    --color-warn-soft: #3a2c0e;
+    --color-danger: #f87171;
+
+    --color-bar: #45291a;
+    --color-bar-bad: #4c1f1f;
+
+    --color-chart-base: #78716c;
+
+    --color-heat-0: #2a2622;
+    --color-heat-1: #5c2e12;
+    --color-heat-2: #9a3412;
+    --color-heat-3: #ea580c;
+    --color-heat-4: #fdba74;
+
+    --color-cat-0: #fb923c;
+    --color-cat-1: #2dd4bf;
+    --color-cat-2: #eab308;
+    --color-cat-3: #a5b4fc;
+    --color-cat-4: #fdba74;
+    --color-cat-5: #22d3ee;
+    --color-cat-6: #d4a373;
+    --color-cat-7: #a3e635;
+    --color-cat-8: #fda4af;
+    --color-cat-9: #60a5fa;
+    --color-cat-10: #f472b6;
+    --color-cat-11: #c084fc;
+    --color-cat-12: #f59e0b;
+    --color-cat-13: #4ade80;
+    --color-cat-14: #e879f9;
+    --color-cat-15: #ca8a04;
+
+    --color-nutri-a: #4ade80;
+    --color-nutri-b: #a3e635;
+    --color-nutri-c: #facc15;
+    --color-nutri-d: #fb923c;
+    --color-nutri-e: #f87171;
+    --color-nutri-unknown: var(--color-gray-400);
+    --color-on-nutri: #1c1917;
+
+    --color-cat-unknown: var(--color-gray-400);
+    --color-cat-deposit: var(--color-gray-500);
+    --color-cat-stamps: var(--color-gray-300);
+    --color-cat-adjustment: var(--color-gray-600);
+    --color-cat-other: var(--color-gray-200);
+
+    --color-surface: var(--color-gray-950);
+    --color-raised: #211e1b;
+    --color-fg: var(--color-gray-100);
+    --color-muted: var(--color-gray-400);
+    --color-line: #36322d;
+    --color-edge: #4a4540;
+
+    /* A shadow does not show on a dark ground; a faint ring marks the card. */
+    --shadow-card: 0 0 0 1px #2e2a26;
+  }
+}
+
+/* The dark theme chosen in Settings. Keep in step with the block above. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-accent: #fb923c;
+  --color-accent-strong: #fdba74;
+  --color-accent-soft: #4a2a14;
+  --color-on-accent: #1c1917;
+
+  --color-up: #f87171;
+  --color-down: #4ade80;
+  --color-warn: #fbbf24;
+  --color-warn-soft: #3a2c0e;
+  --color-danger: #f87171;
+
+  --color-bar: #45291a;
+  --color-bar-bad: #4c1f1f;
+
+  --color-chart-base: #78716c;
+
+  --color-heat-0: #2a2622;
+  --color-heat-1: #5c2e12;
+  --color-heat-2: #9a3412;
+  --color-heat-3: #ea580c;
+  --color-heat-4: #fdba74;
+
+  --color-cat-0: #fb923c;
+  --color-cat-1: #2dd4bf;
+  --color-cat-2: #eab308;
+  --color-cat-3: #a5b4fc;
+  --color-cat-4: #fdba74;
+  --color-cat-5: #22d3ee;
+  --color-cat-6: #d4a373;
+  --color-cat-7: #a3e635;
+  --color-cat-8: #fda4af;
+  --color-cat-9: #60a5fa;
+  --color-cat-10: #f472b6;
+  --color-cat-11: #c084fc;
+  --color-cat-12: #f59e0b;
+  --color-cat-13: #4ade80;
+  --color-cat-14: #e879f9;
+  --color-cat-15: #ca8a04;
+
+  --color-nutri-a: #4ade80;
+  --color-nutri-b: #a3e635;
+  --color-nutri-c: #facc15;
+  --color-nutri-d: #fb923c;
+  --color-nutri-e: #f87171;
+  --color-nutri-unknown: var(--color-gray-400);
+  --color-on-nutri: #1c1917;
+
+  --color-cat-unknown: var(--color-gray-400);
+  --color-cat-deposit: var(--color-gray-500);
+  --color-cat-stamps: var(--color-gray-300);
+  --color-cat-adjustment: var(--color-gray-600);
+  --color-cat-other: var(--color-gray-200);
+
+  --color-surface: var(--color-gray-950);
+  --color-raised: #211e1b;
+  --color-fg: var(--color-gray-100);
+  --color-muted: var(--color-gray-400);
+  --color-line: #36322d;
+  --color-edge: #4a4540;
+
+  /* A shadow does not show on a dark ground; a faint ring marks the card. */
+  --shadow-card: 0 0 0 1px #2e2a26;
+}
+
+/* The light theme chosen in Settings; the tokens above are the light values. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}

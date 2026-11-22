@@ -1,0 +1,25 @@
+# Actions are pinned to commit SHAs and base images to digests. Dependabot proposes small updates
+# once a month: patches for the actions, and new digests (security fixes) for the images. Moving to
+# a new major version of an action, or a new Python or Node version, is done by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      images:
+        patterns: ["*"]

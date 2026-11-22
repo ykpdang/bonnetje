@@ -1,0 +1,187 @@
+{
+  "data": {
+    "posReceiptDetails": {
+      "id": "R0005",
+      "storeType": "AH_REGULAR",
+      "coupons": null,
+      "products": [
+        {
+          "id": 846705,
+          "quantity": 1,
+          "name": "CHAMPIGNONS",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.49
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 831599,
+          "quantity": 1,
+          "name": "ITAL KR MIX",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.79
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 4727,
+          "quantity": 1,
+          "name": "CITROEN",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.59
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 6859,
+          "quantity": 1,
+          "name": "SPA TOUCH",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.79
+          },
+          "deposit": {
+            "amount": 0.25
+          },
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 33032,
+          "quantity": 1,
+          "name": "SPA TOUCH",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 1.85
+          },
+          "deposit": {
+            "amount": 0.25
+          },
+          "indicators": [
+            {
+              "name": "bonusDiscount",
+              "discount": "B",
+              "percentage": null
+            }
+          ]
+        },
+        {
+          "id": 808632,
+          "quantity": 1,
+          "name": "AH WATER KZH",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 0.47
+          },
+          "deposit": {
+            "amount": 0.25
+          },
+          "indicators": null
+        },
+        {
+          "id": 720377,
+          "quantity": 1,
+          "name": "AH KOOKROOM",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 0.98
+          },
+          "deposit": null,
+          "indicators": null
+        },
+        {
+          "id": 509666,
+          "quantity": 1,
+          "name": "ARLA SKYR",
+          "weight": null,
+          "price": null,
+          "amount": {
+            "amount": 2.19
+          },
+          "deposit": null,
+          "indicators": null
+        }
+      ],
+      "discounts": [
+        {
+          "type": "BONUS",
+          "name": "SPATOUCH1L",
+          "amount": {
+            "amount": -1.66
+          }
+        }
+      ],
+      "discountTotal": {
+        "amount": 1.66
+      },
+      "stamps": {
+        "quantity": 10,
+        "amount": {
+          "amount": 1
+        }
+      },
+      "promotions": [
+        {
+          "name": "eSPAARZEGELS PREMIUM",
+          "quantity": 2
+        },
+        {
+          "name": "MIJN AH MILES",
+          "quantity": 4
+        }
+      ],
+      "payments": [
+        {
+          "method": "PINNEN",
+          "amount": {
+            "amount": 13.24
+          }
+        }
+      ],
+      "vat": {
+        "total": {
+          "amount": {
+            "amount": 0.95
+          }
+        },
+        "levels": [
+          {
+            "percentage": 9,
+            "amount": {
+              "amount": 0.95
+            }
+          }
+        ]
+      },
+      "total": {
+        "amount": 13.24
+      },
+      "change": null,
+      "address": {
+        "street": "Teststraat",
+        "houseNumber": "1",
+        "postalCode": "1234AB",
+        "city": "Teststad",
+        "countryCode": "NLD"
+      }
+    }
+  }
+}
