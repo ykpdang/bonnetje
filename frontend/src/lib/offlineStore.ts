@@ -62,6 +62,10 @@ export function indexedDbStore(name: string): KeyValueStore {
   };
 }
 
+/** A store in the IndexedDB database `name` when the browser has IndexedDB, else in memory. */
+export function deviceStore(name: string): KeyValueStore {
+  return typeof indexedDB === "undefined" ? memoryStore() : indexedDbStore(name);
+}
+
 /** The app's store. */
-export const offlineStore: KeyValueStore =
-  typeof indexedDB === "undefined" ? memoryStore() : indexedDbStore("bonnetje-offline");
+export const offlineStore = deviceStore("bonnetje-offline");
