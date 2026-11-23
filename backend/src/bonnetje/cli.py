@@ -36,14 +36,22 @@ python -m bonnetje.cli setup-token
     Make a new setup token for creating the first admin, print it, and make the previous
     one stop working. The exit code is 1 when a user exists already or BONNETJE_SETUP_TOKEN
     is set (that token is the setup token then).
+
+python -m bonnetje.cli demo-profile <user uuid> [--out <path>]
+    Write the pattern file of that user's shopping, which the public demo makes up its
+    receipts from (see bonnetje.demo_profile), to the path or else to stdout. Today is
+    Amsterdam's. The exit code is 1 when the user does not exist or has no receipts.
 """
 
 import argparse
 import asyncio
+import json
 import logging
 import sys
 from collections.abc import Awaitable
 from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
 from uuid import UUID
 
 from bonnetje.ah.client import AHError
@@ -51,6 +59,8 @@ from bonnetje.api.auth import make_setup_token
 from bonnetje.app_settings import effective, load_saved
 from bonnetje.config import get_settings
 from bonnetje.db.engine import dispose_engine
+from bonnetje.demo_profile import NoTrips, UnknownUser, build_profile
+from bonnetje.periods import AMSTERDAM
 from bonnetje.rebuild import check_ah, rebuild
 from bonnetje.startup import StartupError, load_settings
 from bonnetje.sync.catalogue import SliceResult, run_slice
@@ -94,7 +104,25 @@ def _parser() -> argparse.ArgumentParser:
     crawl_parser.add_argument("--requests", type=int, help="the most requests to send")
     crawl_parser.add_argument("--new", action="store_true", help="start a new crawl even if the last is recent")
     commands.add_parser("setup-token", help="make a new token for creating the first admin")
+    demo_parser = commands.add_parser("demo-profile", help="write the pattern file the public demo is made from")
+    demo_parser.add_argument("user", type=UUID, help="whose shopping to describe")
+    demo_parser.add_argument("--out", type=Path, help="the file to write (default: stdout)")
     return parser
+
+
+def _demo_profile(user: UUID, out: Path | None) -> int:
+    today = datetime.now(AMSTERDAM).date()
+    try:
+        profile = asyncio.run(_run(build_profile(user, today)))
+    except (UnknownUser, NoTrips) as error:
+        print(error, file=sys.stderr)
+        return 1
+    text = json.dumps(profile, ensure_ascii=False, indent=2) + "\n"
+    if out is None:
+        sys.stdout.write(text)
+    else:
+        out.write_text(text, encoding="utf-8")
+    return 0
 
 
 def _setup_token() -> int:
@@ -205,6 +233,8 @@ def main(argv: list[str] | None = None) -> int:
         return _crawl(args.requests, args.new)
     if args.command == "setup-token":
         return _setup_token()
+    if args.command == "demo-profile":
+        return _demo_profile(args.user, args.out)
     try:
         problems = asyncio.run(_run(check_ah(args.user, get_settings())))
     except AccountNotLinked:
