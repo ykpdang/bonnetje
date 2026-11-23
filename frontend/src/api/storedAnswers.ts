@@ -14,7 +14,7 @@ import { offlineStore } from "../lib/offlineStore";
 export const ME_PATH = "/api/me";
 const USER_KEY = "user";
 
-interface StoredAnswer {
+export interface StoredAnswer {
   body: unknown;
   /** When the answer arrived, in milliseconds since 1970. */
   storedAt: number;
@@ -92,12 +92,11 @@ export function remember(address: string, body: unknown) {
 }
 
 /**
- * The stored answer of address for the current user. Using it makes
- * storedSince no later than when it arrived.
+ * The stored answer of address for the current user, without using it.
  *
  * :return: the answer, or undefined when none is stored or storage fails.
  */
-export async function recall(address: string): Promise<StoredAnswer | undefined> {
+export async function findStored(address: string): Promise<StoredAnswer | undefined> {
   if (address !== ME_PATH && userCheck) await userCheck;
   let found: unknown;
   try {
@@ -108,8 +107,22 @@ export async function recall(address: string): Promise<StoredAnswer | undefined>
   } catch {
     return undefined;
   }
-  if (!isStoredAnswer(found)) return undefined;
-  since.value = since.value === null ? found.storedAt : Math.min(since.value, found.storedAt);
+  return isStoredAnswer(found) ? found : undefined;
+}
+
+/** Note that a stored answer is shown: storedSince becomes no later than when it arrived. */
+export function showStored(answer: StoredAnswer) {
+  since.value = since.value === null ? answer.storedAt : Math.min(since.value, answer.storedAt);
+}
+
+/**
+ * The stored answer of address for the current user, noted as shown.
+ *
+ * :return: the answer, or undefined when none is stored or storage fails.
+ */
+export async function recall(address: string): Promise<StoredAnswer | undefined> {
+  const found = await findStored(address);
+  if (found) showStored(found);
   return found;
 }
 

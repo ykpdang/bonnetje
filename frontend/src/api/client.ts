@@ -1,4 +1,13 @@
-import { checkUser, ME_PATH, recall, remember } from "./storedAnswers";
+import {
+  checkUser,
+  findStored,
+  forgetStoredAnswers,
+  ME_PATH,
+  recall,
+  remember,
+  showStored,
+  type StoredAnswer,
+} from "./storedAnswers";
 
 /** Error raised for any non-2xx API response. */
 export class ApiError extends Error {
@@ -78,16 +87,57 @@ function isJson(res: Response): boolean {
   return /^application\/json\b/i.test(res.headers.get("Content-Type") ?? "");
 }
 
+/** How long a GET with a stored answer waits for the network before it uses that answer. */
+const SLOW_MS = 5000;
+
+/**
+ * Fetch, but use the stored answer of url when the network has not answered
+ * within SLOW_MS; the request is then aborted. Without a stored answer it waits
+ * as long as the network takes.
+ *
+ * :return: the response, or the stored answer.
+ * :raises TypeError: when the server cannot be reached first.
+ */
+function fetchOrStored(url: string, init: RequestInit): Promise<{ res: Response } | { stored: StoredAnswer }> {
+  const controller = new AbortController();
+  const sent = fetch(url, { ...init, signal: controller.signal });
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(async () => {
+      const stored = await findStored(url);
+      if (done || !stored) return;
+      done = true;
+      controller.abort();
+      showStored(stored);
+      resolve({ stored });
+    }, SLOW_MS);
+    sent.then(
+      (res) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve({ res });
+      },
+      (error: unknown) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 /**
  * Send an API request.
  *
- * Non-GET requests carry the CSRF header. A 401 from the API sends the browser
- * to log in, returning to the current path afterwards. A 401 from /auth/ (a
- * wrong password) is only raised.
+ * Non-GET requests carry the CSRF header. A 401 from the API deletes the stored
+ * answers and sends the browser to log in, returning to the current path
+ * afterwards. A 401 from /auth/ (a wrong password) is only raised.
  *
  * The JSON answers of GET requests to /api/ are stored on the device. When such
- * a request cannot reach the server, the stored answer of the same address is
- * returned instead, if there is one.
+ * a request cannot reach the server, or gets no answer within SLOW_MS while an
+ * answer is stored, the stored answer of the same address is returned instead.
  *
  * :return: the parsed JSON body, or undefined for an empty response.
  * :raises ApiError: for any non-2xx status.
@@ -115,9 +165,12 @@ async function send<T>(method: string, path: string, opts: RequestOptions): Prom
     body = opts.form;
   }
 
+  const init: RequestInit = { method, headers, body, credentials: "same-origin" };
   let res: Response;
   try {
-    res = await fetch(url, { method, headers, body, credentials: "same-origin" });
+    const answer = storable ? await fetchOrStored(url, init) : { res: await fetch(url, init) };
+    if ("stored" in answer) return answer.stored.body as T;
+    res = answer.res;
   } catch (error) {
     const stored = storable ? await recall(url) : undefined;
     if (stored) return stored.body as T;
@@ -125,6 +178,8 @@ async function send<T>(method: string, path: string, opts: RequestOptions): Prom
   }
 
   if (res.status === 401 && !path.startsWith("/auth/")) {
+    // The session has ended, as on logout; its stored data must not outlive it.
+    await forgetStoredAnswers();
     await goToLogin();
   }
   if (!res.ok) {

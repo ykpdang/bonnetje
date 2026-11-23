@@ -208,6 +208,90 @@ describe("request without a connection", () => {
     expect(assign).toHaveBeenCalledWith("/login?next=%2Freceipts");
   });
 
+  it("deletes everything stored on a 401, before going to log in", async () => {
+    server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json([1])));
+    await request("GET", "/api/me");
+    await request("GET", "/api/lines");
+    window.history.replaceState(null, "", "/receipts");
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign: vi.fn() } as Location);
+    server.use(
+      http.get("/api/lines", () => HttpResponse.json({ detail: "not_authenticated" }, { status: 401 })),
+      http.get("/auth/config", () => HttpResponse.json({ methods: ["local"], setup_required: false })),
+    );
+    await request("GET", "/api/lines").catch(() => undefined);
+    server.use(http.get("/api/*", noConnection));
+    await expect(request("GET", "/api/me")).rejects.toThrow(TypeError);
+  });
+
+  describe("on a slow network", () => {
+    /** Answer GET /api/lines only once the returned function is called. */
+    function slowLines(body: string[]) {
+      let answer = () => {};
+      const gate = new Promise<void>((resolve) => (answer = resolve));
+      server.use(
+        http.get("/api/lines", async () => {
+          await gate;
+          return HttpResponse.json(body);
+        }),
+      );
+      return answer;
+    }
+
+    /** Track whether a promise has settled, and with what. */
+    function watch<T>(promise: Promise<T>) {
+      const state: { done: boolean; value?: T; error?: unknown } = { done: false };
+      promise.then(
+        (value) => Object.assign(state, { done: true, value }),
+        (error: unknown) => Object.assign(state, { done: true, error }),
+      );
+      return state;
+    }
+
+    it("uses the stored answer after 5 seconds without an answer", async () => {
+      server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json(["stored"])));
+      await request("GET", "/api/me");
+      await request("GET", "/api/lines");
+      const answer = slowLines(["fresh"]);
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+      const lines = watch(request("GET", "/api/lines"));
+      await vi.advanceTimersByTimeAsync(4900);
+      expect(lines.done).toBe(false);
+      await vi.advanceTimersByTimeAsync(100);
+      await vi.waitFor(() => expect(lines.done).toBe(true));
+      expect(lines.value).toEqual(["stored"]);
+      expect(storedSince.value).not.toBeNull();
+      answer();
+    });
+
+    it("uses a fresh answer that arrives within 5 seconds", async () => {
+      server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json(["stored"])));
+      await request("GET", "/api/me");
+      await request("GET", "/api/lines");
+      const answer = slowLines(["fresh"]);
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+      const lines = watch(request("GET", "/api/lines"));
+      await vi.advanceTimersByTimeAsync(4000);
+      answer();
+      await vi.waitFor(() => expect(lines.done).toBe(true));
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(lines.value).toEqual(["fresh"]);
+      expect(storedSince.value).toBeNull();
+    });
+
+    it("waits for the network as long as it takes when nothing is stored", async () => {
+      server.use(http.get("/api/me", me("a")));
+      await request("GET", "/api/me");
+      const answer = slowLines(["fresh"]);
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+      const lines = watch(request("GET", "/api/lines"));
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(lines.done).toBe(false);
+      answer();
+      await vi.waitFor(() => expect(lines.done).toBe(true));
+      expect(lines.value).toEqual(["fresh"]);
+    });
+  });
+
   it("deletes everything stored when /api/me names another user, before any stored answer is used", async () => {
     server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json(["of a"])));
     await request("GET", "/api/me");
