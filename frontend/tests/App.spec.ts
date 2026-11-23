@@ -53,6 +53,24 @@ describe("App", () => {
     expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(true);
   });
 
+  it("shows nothing of the app while sending a logged-out visitor to log in", async () => {
+    const db = makeDb(fixtures);
+    db.viewer = null;
+    server.use(...handlers(db));
+    const assign = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, pathname: "/", assign } as Location);
+    const wrapper = await mountAt("/");
+    expect(assign).toHaveBeenCalled();
+    expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(false);
+    expect(wrapper.find("main").exists()).toBe(false);
+  });
+
+  it("shows the app shell when loading the user fails for another reason", async () => {
+    server.use(http.get("/api/me", () => HttpResponse.json({ detail: "internal" }, { status: 500 })));
+    const wrapper = await mountAt("/settings");
+    expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(true);
+  });
+
   it("starts without a connection with the stored user, without sending the browser to log in", async () => {
     const me = { id: "u", email: null, display_name: "Stored Dana", username: null, is_admin: false, households: [] };
     server.use(http.get("/api/me", () => HttpResponse.json(me)));

@@ -1,4 +1,5 @@
 import { ref, type Ref } from "vue";
+import { ApiError } from "../api/client";
 import { getMe } from "../api/endpoints";
 import type { Me } from "../api/types";
 
@@ -21,6 +22,22 @@ function fetchMe(): Promise<Me> {
     if (pending === request) pending = null;
   });
   return request;
+}
+
+/**
+ * Wait until the current user is known.
+ *
+ * :return: false when the visitor is not logged in (the browser is then on its way to
+ *     log in), else true, also when loading the user failed for another reason.
+ */
+export async function checkLoggedIn(): Promise<boolean> {
+  if (me.value) return true;
+  try {
+    await (pending ?? fetchMe());
+    return true;
+  } catch (error) {
+    return !(error instanceof ApiError && error.status === 401);
+  }
 }
 
 /** Forget the shared user, so the next caller fetches it again. */
