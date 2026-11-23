@@ -198,6 +198,8 @@ export const utcDay = (day: string) => {
 };
 const dayString = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 export const addDays = (day: string, n: number) => dayString(utcDay(day) + n * 86_400_000);
+/** Days from one day to a later one. */
+export const daysBetween = (from: string, to: string) => (utcDay(to) - utcDay(from)) / 86_400_000;
 /** 0 = Monday. */
 export const weekday = (day: string) => (new Date(utcDay(day)).getUTCDay() + 6) % 7;
 

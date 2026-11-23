@@ -1,8 +1,9 @@
 import type { AhAccount, Finding, Line, Platform, Product, Receipt } from "../api/types";
-import type { MockDb } from "../mocks/db";
+import type { MockDb, MockOffer } from "../mocks/db";
 import { LOGIN_URLS } from "../mocks/fixtures";
 import {
   addDays,
+  daysBetween,
   int,
   median,
   mulberry32,
@@ -12,26 +13,25 @@ import {
   STORES,
   toUtcIso,
   UNKNOWN_ITEMS,
-  utcDay,
   uuid,
   weekday,
 } from "../mocks/generate";
 import { priced } from "../mocks/prices";
 import { pathOf } from "../mocks/resolve";
+import { demoHabits } from "./habits";
 import type { DemoPattern, DemoProduct } from "./pattern";
 
 /**
  * The demo's receipts, made up from a pattern file.
  *
- * A household of three shops up to today, over as many days as the pattern's history, with the pattern's last
- * trip on today. The demo user follows the
- * pattern as it is. The other two each buy about half of the products, on their own weekdays and hours, with
- * smaller or larger trips. A trip's size is drawn from the pattern's trip sizes; its products are drawn from
- * those bought around that day, weighted by how often they were bought. Lines are priced by the product's price
- * change points.
+ * A household of three shops up to now, over as many days as the pattern's history, with the pattern's last
+ * trip on today. The demo user follows the pattern as it is. The other two each buy about half of the products,
+ * on their own weekdays and hours, with smaller or larger trips. A trip's size is drawn from the pattern's trip
+ * sizes; its products are drawn from those bought around that day, weighted by how often they were bought. Lines
+ * are priced by the product's price change points. The habits are the demo user's, and a few of the demo user's
+ * regular products are on offer.
  */
 
-const DAY_MS = 86_400_000;
 /** The demo user first; size scales the pattern's trip sizes. */
 const MEMBERS = [
   { name: "Sanne", size: 1, platform: "ios" },
@@ -47,6 +47,15 @@ const OWN_WEIGHT = 0.75;
 const USUAL_STORE_SHARE = 0.8;
 /** A deposit return is a number of bottles of this deposit. */
 const BOTTLE_CENTS = 25;
+/** The offers put on the demo user's regular products, most often on Bonus first; one per product. */
+const OFFERS: ((title: string, cents: number) => MockOffer)[] = [
+  (title, cents) => ({ kind: "bonus", label: "25% korting", offer_title: title, mechanism: "PERCENTAGE", share: 0.25, now_cents: Math.round(cents * 0.75) }),
+  (title, cents) => ({ kind: "bonus", label: `2 voor ${((cents * 1.5) / 100).toFixed(2)}`, offer_title: title, mechanism: "X_FOR_Y", share: 0.25, now_cents: null }),
+  (title, cents) => ({ kind: "premium", label: "10% korting", offer_title: title, mechanism: "PERCENTAGE", share: 0.1, now_cents: Math.round(cents * 0.9) }),
+  () => ({ kind: "personal", label: "1+1 gratis", offer_title: null, mechanism: "X_PLUS_Y_FREE", share: 0.5, now_cents: null }),
+];
+/** Days a product must be bought on in the last year to get an offer, as the offers count a staple. */
+const OFFER_MIN_DAYS = 2;
 
 /** The days a price rise, a lapsed staple and a new regular are looked for in. */
 const RISE_DAYS = 60;
@@ -180,6 +189,39 @@ function drawProducts(rng: Rng, candidates: DemoProduct[], count: number): DemoP
 }
 
 /**
+ * The time of a trip, never after now.
+ *
+ * On the day of now, only hours that end before now are drawn; when the member has no weight in those, the
+ * last of them is used.
+ *
+ * :param hours: The member's hour weights.
+ * :return: The UTC timestamp.
+ */
+function tripTime(rng: Rng, day: string, hours: number[], now: string): string {
+  let weights = hours;
+  if (day === now.slice(0, 10)) {
+    const before = hours.map((_, hour) => toUtcIso(day, hour, 59) < now);
+    weights = hours.map((w, hour) => (before[hour] ? w : 0));
+    if (!weights.some((w) => w > 0)) weights = before.map((ok, hour) => (ok && !before[hour + 1] ? 1 : 0));
+  }
+  return toUtcIso(day, weighted(rng, weights), int(rng, 0, 59));
+}
+
+/**
+ * Offers on the demo user's regular products that are most often on Bonus.
+ *
+ * :param bought: The days the demo user bought each product in the last year, by webshop id.
+ * :return: The offers by webshop id.
+ */
+function offersFor(products: DemoProduct[], bought: Map<number, Set<string>>): Record<number, MockOffer> {
+  const regular = products
+    .filter((p) => !p.weighed && (bought.get(p.webshop_id)?.size ?? 0) >= OFFER_MIN_DAYS)
+    .sort((a, b) => b.bonus_share - a.bonus_share || b.trip_share - a.trip_share)
+    .slice(0, OFFERS.length);
+  return Object.fromEntries(regular.map((p, i) => [p.webshop_id, OFFERS[i](p.title, p.prices.at(-1)![1])]));
+}
+
+/**
  * Generate the demo's database from a pattern file.
  *
  * The history ends on today. The same pattern, today and seed always give the same data.
@@ -279,7 +321,7 @@ export function generateDemo(pattern: DemoPattern, today: string, seed = 1): Moc
       tripDays(rng, member.weekday, pattern.trips.per_week, start, today).map((day) => ({
         member,
         day,
-        at: toUtcIso(day, weighted(rng, member.hour), int(rng, 0, 59)),
+        at: tripTime(rng, day, member.hour, now),
       })),
     )
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
@@ -361,7 +403,7 @@ export function generateDemo(pattern: DemoPattern, today: string, seed = 1): Moc
 
   for (const { member, day, at } of trips) {
     const receiptId = db.receipts.length + 1;
-    const ago = (utcDay(today) - utcDay(day)) / DAY_MS + offset;
+    const ago = daysBetween(day, today) + offset;
     const size = Math.max(1, Math.round(pick(rng, pattern.trips.sizes) * member.size));
     let unknown = 0;
     for (let i = 0; i < size; i++) if (rng() < pattern.unknown_line_share) unknown++;
@@ -390,6 +432,15 @@ export function generateDemo(pattern: DemoPattern, today: string, seed = 1): Moc
   }
 
   db.anomalies = findings(db, pattern, today, historyDays, dayOf);
+  db.habits = demoHabits(db, db.viewer!, today);
+  const yearStart = addDays(today, -364);
+  const boughtDays = new Map<number, Set<string>>();
+  for (const l of db.lines) {
+    const day = dayOf.get(l.receipt_id)!;
+    if (l.user_id !== db.viewer || l.webshop_id === null || day < yearStart) continue;
+    boughtDays.set(l.webshop_id, (boughtDays.get(l.webshop_id) ?? new Set()).add(day));
+  }
+  db.offers = offersFor(products, boughtDays);
   return db;
 }
 
@@ -416,7 +467,7 @@ function findings(
     const list = bought.get(l.webshop_id) ?? [];
     list.push({
       day,
-      ago: (utcDay(today) - utcDay(day)) / DAY_MS,
+      ago: daysBetween(day, today),
       price: l.shelf_price_cents!,
       units: l.weight_amount ?? l.quantity,
       net: l.net_cents,

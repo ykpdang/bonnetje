@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Finding, Line, Me, Receipt } from "../../src/api/types";
+import type { Finding, Habits, Line, Me, Receipt, StapleOffers } from "../../src/api/types";
 import { generateDemo } from "../../src/demo/generate";
 import type { DemoPattern, DemoProduct } from "../../src/demo/pattern";
 import { amsterdamDay } from "../../src/lib/periods";
@@ -164,6 +164,44 @@ describe("generateDemo", () => {
       expect(r.total_cents).toBe(lines.reduce((s, l) => s + l.net_cents + l.deposit_cents, 0));
       expect(r.discount_total_cents).toBe(lines.reduce((s, l) => s + l.discount_share_cents, 0));
     }
+  });
+});
+
+describe("generateDemo habits, offers and times", () => {
+  it("has no receipt after now", () => {
+    for (let i = 0; i < 7; i++) {
+      const data = generateDemo(pattern, addDays(TODAY, i));
+      expect(data.receipts.filter((r) => r.purchased_at >= data.now).map((r) => r.purchased_at)).toEqual([]);
+    }
+  });
+
+  it("builds the habits from the demo user's trips and products", async () => {
+    server.use(...handlers(makeDb(db)));
+    const res = await fetch(`/api/habits?scope=me&date=${TODAY}`);
+    expect(res.status).toBe(200);
+    const habits = (await res.json()) as Habits;
+    // A trip is the receipts of one buyer less than an hour apart, in the year up to today.
+    const from = addDays(TODAY, -364);
+    const times = receiptsOf(db, demoUser)
+      .filter((r) => amsterdamDay(r.purchased_at) >= from)
+      .map((r) => Date.parse(r.purchased_at))
+      .sort((a, b) => a - b);
+    expect(habits.trips).toBe(times.filter((t, i) => i === 0 || t - times[i - 1] >= 3_600_000).length);
+    expect(habits.staples.length).toBeGreaterThan(0);
+    const known = new Set(db.products.map((p) => p.webshop_id));
+    const named = [...habits.staples, ...(habits.follow_ups?.items ?? [])].map((item) => item.webshop_id);
+    expect(named.filter((id) => id === null || !known.has(id))).toEqual([]);
+    expect(habits.rhythm?.now.trips_per_week).toBeGreaterThan(0);
+  });
+
+  it("puts offers on the demo user's regular products that are often on Bonus", async () => {
+    server.use(...handlers(makeDb(db)));
+    const res = await fetch("/api/offers?scope=me");
+    expect(res.status).toBe(200);
+    const offers = (await res.json()) as StapleOffers;
+    const known = new Set(db.products.map((p) => p.webshop_id));
+    expect(offers.items.map((o) => o.webshop_id)).toContain(1009);
+    expect(offers.items.filter((o) => !known.has(o.webshop_id))).toEqual([]);
   });
 });
 
