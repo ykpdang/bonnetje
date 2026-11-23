@@ -6,7 +6,11 @@ import "@fontsource-variable/figtree";
 import "./theme/main.css";
 
 async function start() {
-  if (import.meta.env.DEV && import.meta.env.VITE_MOCK === "1") {
+  // The literal check lets the normal build leave the demo and its data out.
+  if (import.meta.env.VITE_DEMO === "1") {
+    const { startDemo } = await import("./demo/start");
+    await startDemo();
+  } else if (import.meta.env.DEV && import.meta.env.VITE_MOCK === "1") {
     try {
       const { worker } = await import("./mocks/browser");
       await worker.start({ onUnhandledFrame: "bypass" });

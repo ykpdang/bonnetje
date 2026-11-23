@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { http, HttpResponse } from "msw";
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from "vue-router";
@@ -163,6 +163,15 @@ describe("InvitePage", () => {
     await mountAt(InvitePage, "/invite/goodtoken");
     await settle();
     expect(window.location.pathname).toBe("/invite");
+  });
+
+  it("keeps the base path when it takes the token out of the address bar", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    serveInvite("goodtoken");
+    window.history.replaceState(null, "", "/bonnetje/invite/goodtoken");
+    await mountAt(InvitePage, "/invite/goodtoken");
+    await settle();
+    expect(window.location.pathname).toBe("/bonnetje/invite");
   });
 
   it("escapes HTML in the household and inviter names", async () => {

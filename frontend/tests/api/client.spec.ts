@@ -57,6 +57,27 @@ describe("request", () => {
     expect(assign).toHaveBeenCalledWith("/login?next=%2Freceipts%3Fx%3D1");
   });
 
+  it("401 keeps the base path on the way to log in and back", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    const assign = unauthenticated("/bonnetje/receipts", { methods: ["local"], registration_open: false, setup_required: false });
+    await request("GET", "/api/me").catch(() => {});
+    expect(assign).toHaveBeenCalledWith("/bonnetje/login?next=%2Fbonnetje%2Freceipts");
+  });
+
+  it("401 sends the browser to setup under the base path", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    const assign = unauthenticated("/bonnetje/", { methods: ["local"], registration_open: false, setup_required: true });
+    await request("GET", "/api/me").catch(() => {});
+    expect(assign).toHaveBeenCalledWith("/bonnetje/setup");
+  });
+
+  it("401 on a login page under the base path is only raised", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    const assign = unauthenticated("/bonnetje/login", { methods: ["local"], registration_open: false, setup_required: false });
+    await request("GET", "/api/me").catch(() => {});
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it("401 sends the browser to the server's login when only OIDC is on", async () => {
     const assign = unauthenticated("/receipts?x=1", { methods: ["oidc"], registration_open: false, setup_required: false });
     await request("GET", "/api/me").catch(() => {});
@@ -106,6 +127,11 @@ describe("request", () => {
     ["/a\nb", "/"],
   ])("safeNext(%j) is %j", (value, expected) => {
     expect(safeNext(value)).toBe(expected);
+  });
+
+  it("safeNext falls back to the start page under the base path", () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    expect(safeNext("//evil.example")).toBe("/bonnetje/");
   });
 
   it("error body becomes ApiError", async () => {

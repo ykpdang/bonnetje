@@ -248,6 +248,17 @@ describe("AppShell", () => {
       expect(replace).toHaveBeenCalledWith("/bye");
     });
 
+    it("ends on the start page under the base path in the demo, whose server is the mock", async () => {
+      vi.stubEnv("BASE_URL", "/bonnetje/");
+      const replace = vi.fn();
+      vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, replace } as Location);
+      const user = await mountAt("/", false, true);
+      await open(user, "account-button");
+      document.body.querySelector<HTMLElement>('[data-test="account-menu"] [data-test="menu-logout"]')!.click();
+      await settled();
+      expect(replace).toHaveBeenCalledWith("/bonnetje/");
+    });
+
     it("deletes the data stored for use without a connection", async () => {
       vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, replace: vi.fn() } as Location);
       server.use(http.post("/auth/logout", () => HttpResponse.json({ redirect: "/bye" })));

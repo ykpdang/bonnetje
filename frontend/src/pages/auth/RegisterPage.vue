@@ -35,7 +35,7 @@ const access = useAsync(async (): Promise<{ ok: boolean; expires: string | null 
 
 /** Take the used link out of the address bar; the token stays in this page's memory. */
 onMounted(() => {
-  if (invite.value) window.history.replaceState(window.history.state, "", "/register");
+  if (invite.value) window.history.replaceState(window.history.state, "", `${import.meta.env.BASE_URL}register`);
 });
 
 const account = ref(emptyAccount());
@@ -48,7 +48,7 @@ async function submit() {
   try {
     await register(cleanAccount(account.value), invite.value ?? undefined);
     // replace: the used invite link must not stay in the history
-    window.location.replace("/");
+    window.location.replace(import.meta.env.BASE_URL);
   } catch (e) {
     error.value = errorText(e);
   } finally {

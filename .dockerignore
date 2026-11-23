@@ -6,6 +6,7 @@ docs
 **/node_modules
 **/.venv
 **/dist
+**/dist-demo
 **/dev-dist
 **/__pycache__
 **/.pytest_cache

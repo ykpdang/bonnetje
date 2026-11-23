@@ -343,6 +343,25 @@ describe("your data", () => {
     expect(db.users.some((u) => u.id === USER_A)).toBe(false);
   });
 
+  it.each([
+    ["1", "/bonnetje/"],
+    [undefined, "/bonnetje/login"],
+  ])("goes under the base path after deleting the account (demo %s)", async (demo, target) => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    vi.stubEnv("VITE_DEMO", demo);
+    serve();
+    const assign = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign } as Location);
+    const wrapper = await mountPage();
+    await wrapper.find('[data-test="delete-account"]').trigger("click");
+    await settled();
+    type('[data-test="delete-confirm"]', "anna@example.com");
+    await settled();
+    (find('[data-test="confirm-delete"]') as HTMLButtonElement).click();
+    await settled();
+    expect(assign).toHaveBeenCalledWith(target);
+  });
+
   it("deletes the data stored for use without a connection with the account", async () => {
     serve();
     vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign: vi.fn() } as Location);

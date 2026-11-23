@@ -7,6 +7,10 @@
     "message": "Je bent offline",
     "storedData": "Je bent offline. Je ziet de gegevens van {time}."
   },
+  "demo": {
+    "banner": "Demo met verzonnen gegevens. Wijzigingen worden niet bewaard.",
+    "repo": "Broncode op GitHub"
+  },
   "nav": {
     "main": "Hoofdmenu",
     "overview": "Overzicht",

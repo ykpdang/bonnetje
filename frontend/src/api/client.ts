@@ -43,31 +43,34 @@ export function isPublicPath(path: string): boolean {
 /**
  * Keep a path to return to after login only when it stays on this site.
  *
- * :return: the path, or "/" for anything a browser could read as another host.
+ * :return: the path, or the start page under the base path for anything a browser could read as another host.
  */
 export function safeNext(value: string | null | undefined): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
-  if ([...value].some((c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f)) return "/";
+  const start = import.meta.env.BASE_URL;
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return start;
+  if ([...value].some((c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f)) return start;
   return value;
 }
 
 /**
  * Where to log in, returning to `next` afterwards.
  *
- * The app's own login page when the server has local accounts or still needs its
- * first admin; else the server's /auth/login, which goes to the login provider
- * (or logs in at once in dev mode).
+ * The app's own login page, under the base path, when the server has local accounts
+ * or still needs its first admin; else the server's /auth/login, which goes to the
+ * login provider (or logs in at once in dev mode).
  *
+ * :param next: The address to return to, base path included.
  * :return: the address to send the browser to.
  */
 export async function loginTarget(next: string): Promise<string> {
+  const base = import.meta.env.BASE_URL;
   const query = `next=${encodeURIComponent(next)}`;
   try {
     const res = await fetch("/auth/config", { credentials: "same-origin" });
     if (res.ok) {
       const config = (await res.json()) as { methods?: string[]; setup_required?: boolean };
-      if (config.setup_required) return "/setup";
-      if (config.methods?.includes("local")) return `/login?${query}`;
+      if (config.setup_required) return `${base}setup`;
+      if (config.methods?.includes("local")) return `${base}login?${query}`;
     }
   } catch {
     // Without the config, the server's login is the safe choice.
@@ -78,7 +81,9 @@ export async function loginTarget(next: string): Promise<string> {
 /** Send the browser to log in, unless it is on a page that works without a session. */
 async function goToLogin() {
   const { pathname, search } = window.location;
-  if (isPublicPath(pathname)) return;
+  const base = import.meta.env.BASE_URL;
+  const route = pathname.startsWith(base) ? `/${pathname.slice(base.length)}` : pathname;
+  if (isPublicPath(route)) return;
   window.location.assign(await loginTarget(pathname + search));
 }
 

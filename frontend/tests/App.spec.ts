@@ -71,6 +71,22 @@ describe("App", () => {
     expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(true);
   });
 
+  describe("demo banner", () => {
+    const banner = (wrapper: VueWrapper) => wrapper.find('[data-test="demo-banner"]');
+
+    it.each(["/settings", "/login"])("shows on %s in the demo, with a link to the repo", async (path) => {
+      vi.stubEnv("VITE_DEMO", "1");
+      const wrapper = await mountAt(path);
+      expect(banner(wrapper).text()).toContain("Demo with made-up data. Changes are not saved.");
+      expect(banner(wrapper).find("a").attributes("href")).toBe("https://github.com/ykpdang/bonnetje");
+    });
+
+    it.each(["/settings", "/login"])("is not on %s outside the demo", async (path) => {
+      const wrapper = await mountAt(path);
+      expect(banner(wrapper).exists()).toBe(false);
+    });
+  });
+
   it("starts without a connection with the stored user, without sending the browser to log in", async () => {
     const me = { id: "u", email: null, display_name: "Stored Dana", username: null, is_admin: false, households: [] };
     server.use(http.get("/api/me", () => HttpResponse.json(me)));

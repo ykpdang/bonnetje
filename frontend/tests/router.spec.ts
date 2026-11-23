@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { reloadOnChunkError, routes, setTitles } from "../src/router";
+import { reloadOnChunkError, routes, setTitles, skipLoginInDemo } from "../src/router";
 
 const Blank = { render: () => null };
 
@@ -34,6 +34,38 @@ describe("unknown addresses", () => {
     await router.push("/no/such/page");
     expect(router.currentRoute.value.name).toBe("not-found");
     expect(document.title).toBe("Page not found · Bonnetje");
+  });
+});
+
+describe("login pages in the demo", () => {
+  const blankRouter = () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: routes.map((r) => ({ ...r, component: Blank }) as typeof r),
+    });
+    skipLoginInDemo(router);
+    return router;
+  };
+  const publicPaths = ["/login?next=%2Freceipts", "/register", "/register/abc", "/setup", "/reset-password/abc"];
+
+  it.each(publicPaths)("%s leads to the overview", async (path) => {
+    vi.stubEnv("VITE_DEMO", "1");
+    const router = blankRouter();
+    await router.push(path);
+    expect(router.currentRoute.value.fullPath).toBe("/");
+  });
+
+  it.each(publicPaths)("%s stays outside the demo", async (path) => {
+    const router = blankRouter();
+    await router.push(path);
+    expect(router.currentRoute.value.fullPath).toBe(path);
+  });
+
+  it("leaves the app's own pages alone in the demo", async () => {
+    vi.stubEnv("VITE_DEMO", "1");
+    const router = blankRouter();
+    await router.push("/receipts");
+    expect(router.currentRoute.value.fullPath).toBe("/receipts");
   });
 });
 
@@ -73,6 +105,16 @@ describe("reloadOnChunkError", () => {
     await router.push("/");
     await router.push("/broken").catch(() => undefined);
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it("reloads the address under the base path", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    const assign = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign } as Location);
+    const router = brokenRouter();
+    reloadOnChunkError(router);
+    await router.push("/broken?x=1").catch(() => undefined);
+    expect(assign).toHaveBeenCalledWith("/bonnetje/broken?x=1");
   });
 
   it("ignores other errors", async () => {

@@ -38,7 +38,7 @@ async function run(action: () => Promise<string>) {
 const createLocal = () =>
   run(async () => {
     await setupLocal(token.value.trim(), cleanAccount(account.value));
-    return "/";
+    return import.meta.env.BASE_URL;
   });
 
 const startOidc = () => run(async () => (await setupOidc(token.value.trim())).redirect);

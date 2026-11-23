@@ -26,7 +26,7 @@ const valid = useAsync(async () => {
 });
 
 /** Take the used link out of the address bar; the token stays in this page's memory. */
-onMounted(() => window.history.replaceState(window.history.state, "", "/reset-password"));
+onMounted(() => window.history.replaceState(window.history.state, "", `${import.meta.env.BASE_URL}reset-password`));
 
 const password = ref("");
 const repeat = ref("");
@@ -43,7 +43,7 @@ async function submit() {
   try {
     await resetPassword(token, password.value);
     // replace: the used reset link must not stay in the history
-    window.location.replace("/");
+    window.location.replace(import.meta.env.BASE_URL);
   } catch (e) {
     error.value = errorText(e);
   } finally {

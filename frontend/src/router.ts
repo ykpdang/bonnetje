@@ -182,10 +182,12 @@ function storeTarget(path: string | null) {
  *
  * The reload happens once per address: if the same address fails again right
  * after, the error stays. Any successful navigation resets this.
+ *
+ * :param reload: Loads the app at a route's path; by default under the base path.
  */
 export function reloadOnChunkError(
   router: Router,
-  reload: (path: string) => void = (path) => window.location.assign(path),
+  reload: (path: string) => void = (path) => window.location.assign(import.meta.env.BASE_URL + path.slice(1)),
 ) {
   router.onError((error: unknown, to) => {
     if (!(error instanceof Error) || !CHUNK_ERROR.test(error.message)) return;
@@ -198,11 +200,17 @@ export function reloadOnChunkError(
   });
 }
 
+/** In the demo the visitor is always logged in, so the login and account pages lead to the overview. */
+export function skipLoginInDemo(router: Router) {
+  router.beforeEach((to) => (import.meta.env.VITE_DEMO === "1" && to.meta.public ? { name: "overview" } : true));
+}
+
 export const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   // A link to a section of a page, such as /products/bonus#offers, scrolls to it.
   scrollBehavior: (to) => (to.hash ? { el: to.hash } : false),
 });
 setTitles(router);
 reloadOnChunkError(router);
+skipLoginInDemo(router);

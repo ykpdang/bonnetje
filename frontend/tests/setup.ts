@@ -52,6 +52,7 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   locale.value = defaultLocale;
   if (!hasDom) return;
   document.body.innerHTML = "";

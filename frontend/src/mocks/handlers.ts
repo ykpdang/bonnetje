@@ -367,7 +367,8 @@ export function handlers(db: MockDb): RequestHandler[] {
       if (request.headers.get("X-Requested-With") !== "bonnetje") {
         return json({ detail: "csrf", message: "Missing X-Requested-With header" }, 403);
       }
-      return json({ redirect: "/" });
+      // The session stays, so the start page opens logged in again, as the demo has no login.
+      return json({ redirect: import.meta.env.BASE_URL });
     }),
     ...accountHandlers(db),
     ...appSettingHandlers(db),

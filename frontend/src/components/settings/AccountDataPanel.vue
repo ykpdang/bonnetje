@@ -56,7 +56,9 @@ async function confirmDelete() {
   try {
     await deleteAccount(typed.value.trim());
     await forgetStoredAnswers();
-    window.location.assign("/login");
+    // The demo has no login: a reload starts it again with fresh data.
+    const base = import.meta.env.BASE_URL;
+    window.location.assign(import.meta.env.VITE_DEMO === "1" ? base : `${base}login`);
   } catch (e) {
     error.value = errorText(e);
   } finally {

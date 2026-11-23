@@ -7,6 +7,10 @@
     "message": "You're offline",
     "storedData": "You're offline. Showing data from {time}."
   },
+  "demo": {
+    "banner": "Demo with made-up data. Changes are not saved.",
+    "repo": "Source on GitHub"
+  },
   "nav": {
     "main": "Main navigation",
     "overview": "Overview",

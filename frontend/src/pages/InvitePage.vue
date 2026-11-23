@@ -37,7 +37,7 @@ async function load() {
     preview.value = await previewInvite(token);
     state.value = "ready";
     // Logged in by now, so a login redirect no longer needs the token in the address.
-    window.history.replaceState(window.history.state, "", "/invite");
+    window.history.replaceState(window.history.state, "", `${import.meta.env.BASE_URL}invite`);
   } catch (e) {
     state.value = isInvalid(e) ? "invalid" : "loadFailed";
   }

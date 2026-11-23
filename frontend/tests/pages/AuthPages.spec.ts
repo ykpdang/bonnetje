@@ -184,6 +184,16 @@ describe("SetupPage", () => {
     expect(accountsOf(db).byUser[db.users[0].id].is_admin).toBe(true);
   });
 
+  it("logs in to the start page under the base path", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    serve(empty);
+    const assign = spyAssign();
+    const wrapper = await mountAt(SetupPage, "/setup");
+    await fill(wrapper, SETUP_TOKEN, "a long enough password");
+    await submit(wrapper, "setup-form");
+    expect(assign).toHaveBeenCalledWith("/bonnetje/");
+  });
+
   it("refuses a wrong setup token", async () => {
     serve(empty);
     const wrapper = await mountAt(SetupPage, "/setup");
@@ -252,6 +262,18 @@ describe("RegisterPage", () => {
     expect(window.location.pathname).toBe("/register");
   });
 
+  it("keeps the base path in the address bar and after registering", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    serve(invite("tok1"));
+    window.history.replaceState(null, "", "/bonnetje/register/tok1");
+    const wrapper = await mountAt(RegisterPage, "/register/tok1");
+    expect(window.location.pathname).toBe("/bonnetje/register");
+    const replace = spyReplace();
+    await fill(wrapper, "carol");
+    await submit(wrapper, "register-form");
+    expect(replace).toHaveBeenCalledWith("/bonnetje/");
+  });
+
   it("creates an account with an invite and logs in", async () => {
     const db = serve(invite("tok1"));
     const replace = spyReplace();
@@ -311,6 +333,18 @@ describe("ResetPasswordPage", () => {
     window.history.replaceState(null, "", "/reset-password/r1");
     await mountAt(ResetPasswordPage, "/reset-password/r1");
     expect(window.location.pathname).toBe("/reset-password");
+  });
+
+  it("keeps the base path in the address bar and after the reset", async () => {
+    vi.stubEnv("BASE_URL", "/bonnetje/");
+    serve(link("r1"));
+    window.history.replaceState(null, "", "/bonnetje/reset-password/r1");
+    const wrapper = await mountAt(ResetPasswordPage, "/reset-password/r1");
+    expect(window.location.pathname).toBe("/bonnetje/reset-password");
+    const replace = spyReplace();
+    await fill(wrapper, "a brand new password");
+    await submit(wrapper, "reset-form");
+    expect(replace).toHaveBeenCalledWith("/bonnetje/");
   });
 
   it("sets the new password and logs in", async () => {
