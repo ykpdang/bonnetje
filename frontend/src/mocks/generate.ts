@@ -15,8 +15,9 @@ import { resolveLine } from "./resolve";
 const TIME_ZONE = "Europe/Amsterdam";
 const DEFAULT_TODAY = "2026-11-21";
 const MONTHS_BACK = 15;
-const STORES = ["AH Centrum, Amsterdam", "AH Oost, Amsterdam", "AH Jordaan, Amsterdam", "AH XL, Zaandam"];
-const UNKNOWN_ITEMS: [number, string][] = [
+export const STORES = ["AH Centrum, Amsterdam", "AH Oost, Amsterdam", "AH Jordaan, Amsterdam", "AH XL, Zaandam"];
+/** Receipt lines without a known product: hq id and receipt text. */
+export const UNKNOWN_ITEMS: [number, string][] = [
   [800001, "DIV ARTIKEL"],
   [800002, "ZEGEL"],
   [800003, "AH BONUSBOX"],
@@ -160,7 +161,7 @@ const CATALOG: Top[] = [
 // ---- seeded randomness ----
 
 /** A small seeded PRNG. :return: a function giving floats in [0, 1). */
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -171,11 +172,11 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-type Rng = () => number;
-const int = (rng: Rng, min: number, max: number) => min + Math.floor(rng() * (max - min + 1));
-const pick = <T>(rng: Rng, items: T[]): T => items[Math.floor(rng() * items.length)];
+export type Rng = () => number;
+export const int = (rng: Rng, min: number, max: number) => min + Math.floor(rng() * (max - min + 1));
+export const pick = <T>(rng: Rng, items: T[]): T => items[Math.floor(rng() * items.length)];
 
-function shuffle<T>(rng: Rng, items: T[]): T[] {
+export function shuffle<T>(rng: Rng, items: T[]): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -184,21 +185,21 @@ function shuffle<T>(rng: Rng, items: T[]): T[] {
   return out;
 }
 
-function uuid(rng: Rng): string {
+export function uuid(rng: Rng): string {
   const hex = (n: number) => Array.from({ length: n }, () => int(rng, 0, 15).toString(16)).join("");
   return `${hex(8)}-${hex(4)}-4${hex(3)}-${(8 + int(rng, 0, 3)).toString(16)}${hex(3)}-${hex(12)}`;
 }
 
 // ---- dates ----
 
-const utcDay = (day: string) => {
+export const utcDay = (day: string) => {
   const [y, m, d] = day.split("-").map(Number);
   return Date.UTC(y, m - 1, d);
 };
 const dayString = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const addDays = (day: string, n: number) => dayString(utcDay(day) + n * 86_400_000);
+export const addDays = (day: string, n: number) => dayString(utcDay(day) + n * 86_400_000);
 /** 0 = Monday. */
-const weekday = (day: string) => (new Date(utcDay(day)).getUTCDay() + 6) % 7;
+export const weekday = (day: string) => (new Date(utcDay(day)).getUTCDay() + 6) % 7;
 
 function startDay(today: string): string {
   const [y, m, d] = today.split("-").map(Number);
@@ -206,7 +207,8 @@ function startDay(today: string): string {
   return addDays(dayString(first.getTime()), -weekday(dayString(first.getTime())));
 }
 
-function toUtcIso(day: string, hour: number, minute: number): string {
+/** An Amsterdam day and time as a UTC timestamp. */
+export function toUtcIso(day: string, hour: number, minute: number): string {
   const [y, m, d] = day.split("-").map(Number);
   return new Date(+new TZDate(y, m - 1, d, hour, minute, TIME_ZONE)).toISOString().replace(".000Z", "Z");
 }
@@ -482,7 +484,7 @@ interface Planted {
 }
 
 /** The middle value of a non-empty list. */
-function median(xs: number[]): number {
+export function median(xs: number[]): number {
   const sorted = [...xs].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
