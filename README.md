@@ -2,6 +2,8 @@
 
 A self-hosted dashboard that shows what you spend at Albert Heijn, per category, week and month. It reads the receipts in your own Albert Heijn account.
 
+**Try the demo:** <https://ykpdang.github.io/bonnetje/>. It runs in your browser on generated data. Nothing is sent anywhere. See [docs/demo.md](docs/demo.md).
+
 > This is an unofficial project, not affiliated with Albert Heijn or Ahold Delhaize. It uses the same private API as the Albert Heijn app, which Albert Heijn can change or close at any time.
 
 ## What it does
