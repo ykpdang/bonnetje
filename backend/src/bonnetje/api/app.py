@@ -20,7 +20,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from bonnetje.api import auth, local_auth
-from bonnetje.api.deps import current_user, require_csrf
+from bonnetje.api.deps import current_user, renewed_cookie_middleware, require_csrf
 from bonnetje.api.errors import (
     ApiError,
     error_response,
@@ -248,6 +248,7 @@ def create_app(settings: Settings, static_dir: Path | None = None, *, startup_ch
         same_site="lax",
         https_only=settings.auth_mode != "dev",
     )
+    app.middleware("http")(renewed_cookie_middleware)
     app.middleware("http")(_csrf_middleware)
     if settings.auth_mode == "dev":
         app.middleware("http")(_dev_local_only_middleware(dev_hosts(settings)))

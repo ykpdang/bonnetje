@@ -195,6 +195,54 @@ async def test_session_renews_when_used_after_a_day(api_client: httpx.AsyncClien
     assert abs(expires_at - (datetime.now(UTC) + timedelta(days=30))) < timedelta(minutes=1)
 
 
+async def make_renewal_due(owner_url: str, token: str) -> None:
+    await owner_fetch(
+        owner_url,
+        "update web_session set expires_at = now() + interval '10 days' where token_hash = $1",
+        token_hash(token),
+    )
+
+
+async def test_renewed_cookie_reaches_routes_with_their_own_response(
+    api_client: httpx.AsyncClient, owner_url: str
+) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await make_renewal_due(owner_url, token)
+
+    response = await api_client.delete("/api/ah-account")
+
+    assert response.status_code == 204
+    cookie = response.headers["set-cookie"]
+    assert f"{SESSION_COOKIE}={token}" in cookie
+    assert "Max-Age=2592000" in cookie
+
+
+async def test_renewed_cookie_reaches_error_responses(api_client: httpx.AsyncClient, owner_url: str) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await make_renewal_due(owner_url, token)
+
+    response = await api_client.get("/api/receipts/999999999")
+
+    assert response.status_code == 404
+    assert f"{SESSION_COOKIE}={token}" in response.headers["set-cookie"]
+
+
+async def test_renewal_does_not_undo_a_deleted_session_cookie(api_client: httpx.AsyncClient, owner_url: str) -> None:
+    token = api_client.cookies[SESSION_COOKIE]
+    await make_renewal_due(owner_url, token)
+    me = (await api_client.get("/api/me")).json()
+    await make_renewal_due(owner_url, token)
+
+    response = await api_client.request("DELETE", "/api/account", json={"confirm": me["email"] or me["display_name"]})
+
+    assert response.status_code == 204
+    cookies = response.headers.get_list("set-cookie")
+    assert [cookie for cookie in cookies if cookie.startswith(f"{SESSION_COOKIE}=")] == [
+        cookie for cookie in cookies if cookie.startswith(f'{SESSION_COOKIE}=""')
+    ]
+    assert len(cookies) >= 1
+
+
 async def test_session_used_within_a_day_is_not_written(api_client: httpx.AsyncClient, owner_url: str) -> None:
     token = api_client.cookies[SESSION_COOKIE]
     before = await session_expiry(owner_url, token)

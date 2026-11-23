@@ -1,6 +1,6 @@
 """FastAPI dependencies shared by the /api routes."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Annotated
 from uuid import UUID
 
@@ -19,6 +19,7 @@ __all__ = [
     "Db",
     "current_user",
     "db",
+    "renewed_cookie_middleware",
     "require_csrf",
     "resolve_scope",
     "visible_user_ids",
@@ -29,14 +30,14 @@ CSRF_VALUE = "bonnetje"
 SAFE_METHODS = frozenset({"GET", "HEAD"})
 
 
-async def current_user(request: Request, response: Response) -> UUID:
+async def current_user(request: Request) -> UUID:
     """Return the logged-in user from the session cookie.
 
-    Using a session renews it (see use_session); the response then carries the session
-    cookie again, so the browser's copy lasts as long as the session.
+    Using a session renews it (see use_session). A renewal is noted on the request, and
+    renewed_cookie_middleware then puts the session cookie on whatever response goes out,
+    so the browser's copy lasts as long as the session.
 
     :param request: The request.
-    :param response: The response, to renew the session cookie on.
     :return: The user id.
     :raises ApiError: 401 not_authenticated without a valid, unexpired session.
     """
@@ -47,8 +48,28 @@ async def current_user(request: Request, response: Response) -> UUID:
         raise ApiError(401, "not_authenticated", "Not authenticated")
     user_id, renewed = used
     if renewed and token:
-        set_session_cookie(response, settings, token)
+        request.state.renewed_session = (settings, token)
     return user_id
+
+
+async def renewed_cookie_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+    """Put a renewed session's cookie on the response, whatever the route returned.
+
+    A response that already sets the session cookie (a new login, a deleted account) keeps
+    its own.
+
+    :param request: The request.
+    :param call_next: The rest of the app.
+    :return: The response.
+    """
+    response = await call_next(request)
+    renewed = getattr(request.state, "renewed_session", None)
+    if renewed is not None:
+        prefix = f"{SESSION_COOKIE}="
+        if not any(value.startswith(prefix) for value in response.headers.getlist("set-cookie")):
+            settings, token = renewed
+            set_session_cookie(response, settings, token)
+    return response
 
 
 async def db(user_id: Annotated[UUID, Depends(current_user)]) -> AsyncIterator[AsyncSession]:
