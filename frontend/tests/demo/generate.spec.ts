@@ -167,6 +167,60 @@ describe("generateDemo", () => {
   });
 });
 
+/** The hour of a timestamp in Amsterdam. */
+const amsterdamHour = (iso: string) =>
+  Number(new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", hourCycle: "h23" }));
+
+describe("generateDemo early in the month", () => {
+  // The fixture's demo user never shops on Tuesday or Sunday.
+  it.each(["2026-12-01", "2026-11-01", "2026-03-01"])("has a receipt of the demo user on %s, a day without weight", (today) => {
+    const data = generateDemo(pattern, today);
+    const days = receiptsOf(data, data.viewer!).map((r) => amsterdamDay(r.purchased_at));
+    expect(days.filter((d) => d.startsWith(today.slice(0, 7)))).not.toEqual([]);
+    expect(data.receipts.filter((r) => r.purchased_at >= data.now)).toEqual([]);
+  });
+});
+
+describe("generateDemo at the visitor's time", () => {
+  it("makes now the time given, with trips on today only before it, at 09:00", () => {
+    for (let i = 0; i < 7; i++) {
+      const today = addDays(TODAY, i);
+      // 09:00 in Amsterdam.
+      const now = `${today}T08:00:00Z`;
+      const data = generateDemo(pattern, today, 1, now);
+      expect(data.now).toBe(now);
+      expect(data.receipts.filter((r) => r.purchased_at >= now).map((r) => r.purchased_at)).toEqual([]);
+    }
+    const saturday = generateDemo(pattern, TODAY, 1, `${TODAY}T08:00:00Z`);
+    expect(saturday.receipts.filter((r) => amsterdamDay(r.purchased_at) === TODAY)).not.toEqual([]);
+  });
+
+  it("puts no trip on today just after midnight, nor on the evening before", () => {
+    // 00:05 in Amsterdam.
+    const now = "2026-11-20T23:05:00Z";
+    const data = generateDemo(pattern, TODAY, 1, now);
+    expect(data.receipts.filter((r) => r.purchased_at >= now).map((r) => r.purchased_at)).toEqual([]);
+    expect(data.receipts.filter((r) => amsterdamDay(r.purchased_at) === TODAY)).toEqual([]);
+    // The fixture has trips from 09:00 to 20:00 only.
+    const hours = new Set(data.receipts.map((r) => amsterdamHour(r.purchased_at)));
+    expect([...hours].filter((h) => h < 9 || h > 19)).toEqual([]);
+  });
+
+  it("keeps the demo user's month just after midnight on its 2nd day, by a trip on the 1st", () => {
+    // 2026-12-02 00:05 in Amsterdam; the 1st is a Tuesday, without weight.
+    const data = generateDemo(pattern, "2026-12-02", 1, "2026-12-01T23:05:00Z");
+    const days = receiptsOf(data, data.viewer!).map((r) => amsterdamDay(r.purchased_at));
+    expect(days.filter((d) => d.startsWith("2026-12"))).toEqual(["2026-12-01"]);
+  });
+
+  it("has nothing in the month just after midnight on its 1st day, but the history up to it", () => {
+    // 2026-12-01 00:05 in Amsterdam.
+    const data = generateDemo(pattern, "2026-12-01", 1, "2026-11-30T23:05:00Z");
+    expect(data.receipts.filter((r) => amsterdamDay(r.purchased_at) >= "2026-12-01")).toEqual([]);
+    expect(receiptsOf(data, data.viewer!).length).toBeGreaterThan(0);
+  });
+});
+
 describe("generateDemo habits, offers and times", () => {
   it("has no receipt after now", () => {
     for (let i = 0; i < 7; i++) {

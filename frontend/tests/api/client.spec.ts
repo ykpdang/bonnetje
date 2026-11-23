@@ -189,6 +189,28 @@ describe("request without a connection", () => {
     await expect(request("GET", "/api/me")).resolves.toEqual({ id: "a", display_name: "a" });
   });
 
+  it("never stores an answer in the demo", async () => {
+    vi.stubEnv("VITE_DEMO", "1");
+    server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json([1])));
+    await request("GET", "/api/me");
+    await request("GET", "/api/lines");
+    vi.stubEnv("VITE_DEMO", undefined);
+    server.use(http.get("/api/*", noConnection));
+    await expect(request("GET", "/api/lines")).rejects.toThrow(TypeError);
+    expect(storedSince.value).toBeNull();
+  });
+
+  it("never answers with a stored answer in the demo", async () => {
+    server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json([1])));
+    await request("GET", "/api/me");
+    await request("GET", "/api/lines");
+    vi.stubEnv("VITE_DEMO", "1");
+    server.use(http.get("/api/*", noConnection));
+    await expect(request("GET", "/api/lines")).rejects.toThrow(TypeError);
+    await expect(request("GET", "/api/me")).rejects.toThrow(TypeError);
+    expect(storedSince.value).toBeNull();
+  });
+
   it("fails as before when nothing is stored for the address", async () => {
     server.use(http.get("/api/me", me("a")), http.get("/api/lines", () => HttpResponse.json([])));
     await request("GET", "/api/me");

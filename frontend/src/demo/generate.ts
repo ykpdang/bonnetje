@@ -138,16 +138,17 @@ function otherHours(rng: Rng, weights: number[]): number[] {
 /**
  * The days a member shops on, oldest first; a day can come more than once.
  *
- * The first day with weight has a trip, so the history starts on time, and so does the month of today when one
- * of its days has weight, so this month is never empty.
+ * The first day with weight has a trip, so the history starts on time. The month of today has a trip when its
+ * days up to the last one have any: on the day with the most weight, or on the last day when none has weight.
  *
  * :param weights: The member's weekday weights.
+ * :param last: The last day a trip can be on: today, or the day before when no hour of today has ended yet.
  * :return: One day per trip.
  */
-function tripDays(rng: Rng, weights: number[], perWeek: number, start: string, today: string): string[] {
+function tripDays(rng: Rng, weights: number[], perWeek: number, start: string, today: string, last: string): string[] {
   const days: string[] = [];
   const open: string[] = [];
-  for (let day = start; day <= today; day = addDays(day, 1)) {
+  for (let day = start; day <= last; day = addDays(day, 1)) {
     const expected = perWeek * weights[weekday(day)];
     if (expected > 0) open.push(day);
     const count = Math.floor(expected) + (rng() < expected % 1 ? 1 : 0);
@@ -155,14 +156,14 @@ function tripDays(rng: Rng, weights: number[], perWeek: number, start: string, t
   }
   if (open.length && days[0] !== open[0]) days.unshift(open[0]);
   const month = today.slice(0, 7);
-  if (!days.some((day) => day.startsWith(month))) {
+  if (last.startsWith(month) && !days.some((day) => day.startsWith(month))) {
     const thisMonth = open.filter((day) => day.startsWith(month));
     // The day with the most weight; the latest of equals.
     const best = thisMonth.reduce<string | null>(
       (found, day) => (found === null || weights[weekday(day)] >= weights[weekday(found)] ? day : found),
       null,
     );
-    if (best !== null) days.push(best);
+    days.push(best ?? last);
   }
   return days;
 }
@@ -189,18 +190,29 @@ function drawProducts(rng: Rng, candidates: DemoProduct[], count: number): DemoP
 }
 
 /**
+ * Whether an hour of a day ends before now.
+ *
+ * :param day: An Amsterdam day.
+ * :param hour: An Amsterdam hour.
+ * :param now: A UTC timestamp without fractions of a second.
+ * :return: True when the hour's last minute starts before now.
+ */
+const endsBefore = (day: string, hour: number, now: string) => toUtcIso(day, hour, 59) < now;
+
+/**
  * The time of a trip, never after now.
  *
- * On the day of now, only hours that end before now are drawn; when the member has no weight in those, the
- * last of them is used.
+ * On today, only hours that end before now are drawn; when the member has no weight in those, the last of them
+ * is used.
  *
+ * :param day: The Amsterdam day of the trip; today only when its first hour ends before now.
  * :param hours: The member's hour weights.
  * :return: The UTC timestamp.
  */
-function tripTime(rng: Rng, day: string, hours: number[], now: string): string {
+function tripTime(rng: Rng, day: string, hours: number[], today: string, now: string): string {
   let weights = hours;
-  if (day === now.slice(0, 10)) {
-    const before = hours.map((_, hour) => toUtcIso(day, hour, 59) < now);
+  if (day === today) {
+    const before = hours.map((_, hour) => endsBefore(day, hour, now));
     weights = hours.map((w, hour) => (before[hour] ? w : 0));
     if (!weights.some((w) => w > 0)) weights = before.map((ok, hour) => (ok && !before[hour + 1] ? 1 : 0));
   }
@@ -224,16 +236,19 @@ function offersFor(products: DemoProduct[], bought: Map<number, Set<string>>): R
 /**
  * Generate the demo's database from a pattern file.
  *
- * The history ends on today. The same pattern, today and seed always give the same data.
+ * The history ends on today, before now. The same pattern, today, seed and now always give the same data.
  *
  * :param pattern: The pattern file.
  * :param today: The Amsterdam day the history ends on (YYYY-MM-DD).
  * :param seed: Seeds the random generator.
+ * :param now: The current time as an ISO timestamp on today in Amsterdam; 12:00 UTC on today without one.
  * :return: A complete database, logged in as the demo user.
  */
-export function generateDemo(pattern: DemoPattern, today: string, seed = 1): MockDb {
+export function generateDemo(pattern: DemoPattern, today: string, seed = 1, now = `${today}T12:00:00Z`): MockDb {
   const rng = mulberry32(seed);
-  const now = `${today}T12:00:00Z`;
+  now = new Date(now).toISOString().replace(/\.\d+Z$/, "Z");
+  // Just after midnight no hour of today has ended, so the last trip can only be on the day before.
+  const lastTripDay = endsBefore(today, 0, now) ? today : addDays(today, -1);
   const products = pattern.products.filter((p) => p.prices.length > 0);
   // The pattern counts days from the day it was written; the demo counts from the pattern's last trip, so that
   // trip falls on today and the products bought up to it can be bought up to today.
@@ -318,10 +333,10 @@ export function generateDemo(pattern: DemoPattern, today: string, seed = 1): Moc
 
   const trips = members
     .flatMap((member) =>
-      tripDays(rng, member.weekday, pattern.trips.per_week, start, today).map((day) => ({
+      tripDays(rng, member.weekday, pattern.trips.per_week, start, today, lastTripDay).map((day) => ({
         member,
         day,
-        at: tripTime(rng, day, member.hour, now),
+        at: tripTime(rng, day, member.hour, today, now),
       })),
     )
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));

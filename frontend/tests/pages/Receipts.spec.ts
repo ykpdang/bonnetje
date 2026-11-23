@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { http, HttpResponse } from "msw";
 import { createMemoryHistory, createRouter } from "vue-router";
@@ -56,6 +56,14 @@ describe("ReceiptsPage", () => {
     const link = wrapper.find("a[download]");
     expect(link.attributes("href")).toBe("/api/export.csv?scope=me&from=2026-11-01&to=2026-11-30");
     expect(link.text()).toBe("Export CSV");
+  });
+
+  it("has no CSV export in the demo, which cannot download it", async () => {
+    vi.stubEnv("VITE_DEMO", "1");
+    const wrapper = await mountAt(ReceiptsPage, LIST);
+    expect(wrapper.findAll('[data-test="receipt"]')).toHaveLength(2);
+    expect(wrapper.find("a[download]").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Export CSV");
   });
 
   it("shows an empty state without receipts", async () => {

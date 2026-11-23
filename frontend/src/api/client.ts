@@ -143,6 +143,7 @@ function fetchOrStored(url: string, init: RequestInit): Promise<{ res: Response 
  * The JSON answers of GET requests to /api/ are stored on the device. When such
  * a request cannot reach the server, or gets no answer within SLOW_MS while an
  * answer is stored, the stored answer of the same address is returned instead.
+ * The demo neither stores nor returns stored answers.
  *
  * :return: the parsed JSON body, or undefined for an empty response.
  * :raises ApiError: for any non-2xx status.
@@ -159,7 +160,8 @@ async function send<T>(method: string, path: string, opts: RequestOptions): Prom
   if (opts.params) {
     url += "?" + new URLSearchParams(opts.params).toString();
   }
-  const storable = method === "GET" && path.startsWith("/api/");
+  // The demo makes up new data on every load, so an answer of an earlier load would not fit.
+  const storable = import.meta.env.VITE_DEMO !== "1" && method === "GET" && path.startsWith("/api/");
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["X-Requested-With"] = "bonnetje";
   let body: BodyInit | undefined;

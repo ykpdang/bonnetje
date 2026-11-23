@@ -1,6 +1,6 @@
 # The public demo
 
-The demo at <https://ykpdang.github.io/bonnetje/> runs entirely in the browser. It has no backend. The receipts are made up on your device, in the style of one real user's shopping. Nothing is sent anywhere.
+The demo at <https://ykpdang.github.io/bonnetje/> runs entirely in the browser. It has no backend. The receipts are made up on your device, in the style of one real user's shopping. What you do in it stays in your browser; only the product pictures load from Albert Heijn.
 
 CI builds it with `npm run build:demo` in `frontend` and publishes it to GitHub Pages on every push to `main`, after the other checks pass. In the repository settings, Pages must use the source "GitHub Actions".
 

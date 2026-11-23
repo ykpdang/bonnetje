@@ -12,9 +12,14 @@ import FormField from "../FormField.vue";
 import Panel from "../Panel.vue";
 import TextInput from "../TextInput.vue";
 
-/** Download all of one's own data, and delete the account after typing a confirmation. */
+/**
+ * Download all of one's own data, and delete the account after typing a confirmation.
+ *
+ * The demo has no download: its data lives in the browser, and a download goes to the server.
+ */
 const { t } = useI18n();
 const { me } = useMe();
+const demo = import.meta.env.VITE_DEMO === "1";
 
 /** The server's phrase for an account without email and name; it is compared as is, so not translated. */
 const FALLBACK_PHRASE = "delete my account";
@@ -58,7 +63,7 @@ async function confirmDelete() {
     await forgetStoredAnswers();
     // The demo has no login: a reload starts it again with fresh data.
     const base = import.meta.env.BASE_URL;
-    window.location.assign(import.meta.env.VITE_DEMO === "1" ? base : `${base}login`);
+    window.location.assign(demo ? base : `${base}login`);
   } catch (e) {
     error.value = errorText(e);
   } finally {
@@ -68,7 +73,7 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <Panel :title="t('accountData.title')">
+  <Panel v-if="!demo" :title="t('accountData.title')">
     <p class="mb-md text-muted">{{ t("accountData.exportHelp") }}</p>
     <div>
       <AppButton :href="ACCOUNT_EXPORT_URL" download data-test="export-account">{{ t("accountData.export") }}</AppButton>

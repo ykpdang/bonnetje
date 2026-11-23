@@ -324,6 +324,15 @@ describe("your data", () => {
     expect(res.headers.get("Content-Type")).toBe("application/zip");
   });
 
+  it("has no data download in the demo, which cannot download it", async () => {
+    vi.stubEnv("VITE_DEMO", "1");
+    serve();
+    const wrapper = await mountPage();
+    expect(wrapper.find('[data-test="delete-account"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test="export-account"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Download everything Bonnetje stores about you");
+  });
+
   it("deletes the account after typing the email, then goes to the login page", async () => {
     const db = serve();
     const assign = vi.fn();
